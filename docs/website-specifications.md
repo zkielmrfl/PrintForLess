@@ -1,0 +1,78 @@
+# Marfs: Print for Less — Website Specifications
+
+Status: Working draft  
+Last updated: 2026-12-04
+
+## Purpose
+
+Create the official website for Marfs: Print for Less. Its main purpose is to creatively showcase the business's products, services, and previous work online. The owner can manage content without editing code.
+
+## Website pages
+
+### Home — product showcase
+
+The home page is the default landing page and showcases products currently offered by the business. Visitors can browse products by category. Each item can belong to one or more categories.
+
+Initial categories supplied by the owner: Event, Christmas, Angpao, Fridge Magnet, Pouch, Tote Bag, Pen, Lanyard, Notes, Calendar, Personalized Decor, and School. Labels can be refined with the owner. The owner can manage categories in the CMS.
+
+### Event Booking
+
+An informational showcase page. Marfs can accommodate a variety of events; present Birthday Party, Wedding, Celebrations, and Other as examples, not an exhaustive list.
+
+Showcase the past DIY/customized souvenir booth at a birthday party to help visitors understand what the service looks like. The earlier concept includes guests choosing designs for pouches or tote bags that are made on the spot; confirm details for each event with the owner.
+
+Display contact options so visitors can ask the owner about the service. No online booking, ordering, or checkout is planned for this page. Pricing and further details are to follow.
+
+### Bulk and Custom Orders
+
+Explain that the business accepts large-quantity customized printing orders within its capabilities. Highlight samples of previous bulk orders and packages. The samples are examples rather than an exhaustive list; orders and inclusions can be discussed with the owner. Pricing is to follow.
+
+### School Supplies
+
+Describe customized school supplies and showcase samples. Initial sample categories: Notebooks, Pens, Practice Materials, Lanyards, Planners, Name Tags, Name Stickers, and Sticky Notes. The owner can manage these categories and samples in the CMS.
+
+### Portrait Prints
+
+Describe photo printing for graduation pictures, family photoshoots, and other pictures. Feature selected examples of pictures previously printed by the business. Confirm permission to use client photographs publicly.
+
+### Other pages
+
+About, FAQ, and contact information were discussed previously; their final content and navigation remain to be confirmed. A separate gallery was proposed but has not been finalized, since samples also appear on the home and service pages.
+
+## Contact information
+
+Provide the owner's Facebook page, Instagram, email address, and contact number. Exact details are to be supplied. Contact links allow visitors to inquire directly; no dedicated booking or order processing is specified.
+
+## Content and categories
+
+The owner can add, edit, publish, unpublish, and remove showcase entries; upload photos; and manage categories. An entry can belong to one or more categories and may be featured on relevant pages without duplicating it. Distinguish current products from examples of past work so visitors understand what they are viewing. Page-specific descriptions, featured samples, and contact details should be manageable through the CMS where practical.
+
+Possible entry fields include title, description, images, categories, relevant service pages, and featured status. Pricing and other commercial details are to be provided later.
+
+## Publishing behavior
+
+Sanity Studio is the CMS. The owner is the sole day-to-day content manager; the developer may also have access for maintenance. When the owner publishes a change, the public website fetches published content without rebuilding. Visitors see changes when they next load or refresh, subject to caching. Code and design changes may require a deployment. Display a helpful message if content cannot be loaded.
+
+## Proposed technology stack
+
+| Component | Technology | Purpose |
+| --- | --- | --- |
+| Public website | Astro | Website pages and layout |
+| Styling | CSS; Tailwind CSS optional | Responsive styling |
+| Interactivity | TypeScript or JavaScript | Navigation, filtering, and interactive features |
+| CMS dashboard | Sanity Studio | Content editing interface |
+| Content and media | Sanity Content Lake | Product information and images |
+| Hosting | Cloudflare Workers Static Assets | Public website static files |
+| Source control | GitHub | Website and CMS configuration code |
+
+Start with free tiers where suitable and monitor Sanity usage limits. A custom domain may have a recurring cost; development and maintenance are separate. Confirm whether individual product pages require strong search visibility: server rendering could change the hosting approach while still avoiding content rebuilds.
+
+## Decisions still to make
+
+- Exact contact details, branding, business description, and photos.
+- Pricing, minimum quantities, availability, and other commercial details.
+- Final page navigation and whether a separate gallery is needed.
+- Whether school-supply categories should also be available as home-page filters, and how categories are presented to visitors.
+- Whether individual product pages require server-rendered content for search visibility.
+- Exact CMS roles, field names, and page content editable by the owner.
+- Any future ordering, automated booking, payments, or order tracking.
