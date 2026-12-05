@@ -1,0 +1,143 @@
+import { fetchShowcase, hasSanity, photoUrl, type ShowcaseEntry } from './sanity';
+
+export function mountCatalog(root: HTMLElement) {
+  const filters = root.querySelector<HTMLElement>('[data-category-filters]')!;
+  const message = root.querySelector<HTMLElement>('[data-catalog-message]')!;
+  const list = root.querySelector<HTMLUListElement>('[data-catalog-list]')!;
+  const retry = root.querySelector<HTMLButtonElement>('[data-catalog-retry]')!;
+  const reset = root.querySelector<HTMLButtonElement>('[data-category-reset]')!;
+  const dialog = root.querySelector<HTMLDialogElement>('[data-photo-dialog]')!;
+  const fullPhoto = dialog.querySelector<HTMLImageElement>('[data-photo-full]')!;
+  const description = dialog.querySelector<HTMLElement>('[data-photo-description]')!;
+  const title = dialog.querySelector<HTMLElement>('[data-photo-title]')!;
+  const kind = dialog.querySelector<HTMLElement>('[data-photo-kind]')!;
+  const close = dialog.querySelector<HTMLButtonElement>('.dialog-close')!;
+
+  let items: ShowcaseEntry[] = [];
+  let active = '';
+  let state: 'idle' | 'loading' | 'ready' | 'error' = 'idle';
+  let opener: HTMLButtonElement | undefined;
+
+  const buttons = () => [...filters.querySelectorAll<HTMLButtonElement>('[data-category]')];
+  const kindLabel = (entry: ShowcaseEntry) => entry.kind === 'product' ? 'Current product' : 'Past work';
+
+  function openPhoto(entry: ShowcaseEntry, trigger: HTMLButtonElement) {
+    opener = trigger;
+    fullPhoto.src = photoUrl(entry.image, 1440);
+    fullPhoto.alt = entry.alt || entry.title;
+    title.textContent = entry.title;
+    kind.textContent = kindLabel(entry);
+    description.textContent = entry.description ?? '';
+    description.hidden = !entry.description;
+    dialog.showModal();
+  }
+
+  function makeCard(entry: ShowcaseEntry) {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'photo-card';
+    button.addEventListener('click', () => openPhoto(entry, button));
+
+    const image = document.createElement('img');
+    image.src = photoUrl(entry.image, 640);
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+
+    const caption = document.createElement('span');
+    caption.className = 'photo-card-caption';
+    const name = document.createElement('strong');
+    name.textContent = entry.title;
+    const label = document.createElement('small');
+    label.textContent = kindLabel(entry);
+    caption.append(name, label);
+
+    button.append(image, caption);
+    item.append(button);
+    return item;
+  }
+
+  function render() {
+    const currentButtons = buttons();
+    const selected = currentButtons.find((button) => button.dataset.category === active);
+    currentButtons.forEach((button) => button.setAttribute('aria-pressed', String(button === selected)));
+
+    const visible = active ? items.filter((entry) => entry.categories.includes(active)) : items;
+    list.hidden = visible.length === 0;
+    list.replaceChildren(...visible.map(makeCard));
+    reset.hidden = !active || visible.length > 0 || state === 'loading' || state === 'error';
+    retry.hidden = state !== 'error';
+
+    if (state === 'loading') message.textContent = 'Loading photos…';
+    else if (state === 'error') message.textContent = 'The photos couldn’t load. Try again in a moment.';
+    else if (visible.length > 0) message.textContent = `${visible.length} ${visible.length === 1 ? 'photo' : 'photos'}`;
+    else if (active) message.textContent = `Photos for ${selected?.textContent?.trim()} will appear here when available.`;
+    else message.textContent = 'Photos of Marfs’ work will appear here as they’re added.';
+  }
+
+  async function load() {
+    if (state === 'loading') return;
+    const restoreFocus = document.activeElement === retry;
+    state = 'loading';
+    render();
+    if (restoreFocus) message.focus();
+
+    try {
+      const result = await fetchShowcase(root.dataset.catalog ?? 'home');
+      items = result.items;
+      if (result.categories.length > 0) {
+        const previous = buttons();
+        const focusedCategory = previous.find((button) => button === document.activeElement)?.dataset.category;
+        const all = previous[0];
+        const unique = new Map(result.categories.map((category) => [category.id, category.label]));
+        const available = [...unique].map(([id, label]) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'filter-chip';
+          button.dataset.category = id;
+          button.textContent = label;
+          return button;
+        });
+        filters.replaceChildren(all, ...available);
+        filters.hidden = false;
+        if (!unique.has(active)) active = '';
+        if (focusedCategory !== undefined) {
+          (buttons().find((button) => button.dataset.category === focusedCategory) ?? all).focus();
+        }
+      }
+      state = 'ready';
+    } catch {
+      state = 'error';
+    }
+
+    render();
+    if (restoreFocus && document.activeElement === message && state === 'error') retry.focus();
+  }
+
+  filters.hidden = buttons().length <= 1;
+  message.tabIndex = -1;
+  filters.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('button[data-category]') : null;
+    if (!(button instanceof HTMLButtonElement) || button.dataset.category === active) return;
+    active = button.dataset.category ?? '';
+    render();
+  });
+
+  reset.addEventListener('click', () => {
+    active = '';
+    render();
+    buttons()[0].focus();
+  });
+  retry.addEventListener('click', load);
+  close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    fullPhoto.removeAttribute('src');
+    opener?.focus();
+  });
+
+  if (hasSanity) void load();
+}

@@ -1,0 +1,19 @@
+---
+interface Props {
+  ink: string;
+}
+
+const { ink } = Astro.props;
+---
+<div class="press-art" data-ink={ink} aria-hidden="true">
+  <div class="art-field"></div>
+  <div class="art-guide art-guide-x"></div>
+  <div class="art-guide art-guide-y"></div>
+  <div class="art-shape art-lines"></div>
+  <div class="art-shape art-disc"></div>
+  <div class="art-shape art-fold"></div>
+  <div class="art-shape art-star"></div>
+  <div class="art-shape art-dots"></div>
+  <span class="registration-mark art-mark-top"></span>
+  <span class="registration-mark art-mark-bottom"></span>
+</div>

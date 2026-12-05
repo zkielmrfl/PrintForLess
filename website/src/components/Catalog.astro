@@ -1,0 +1,44 @@
+---
+interface Props {
+  scope: string;
+  title: string;
+  categories: readonly (readonly [string, string])[];
+}
+
+const { scope, categories, title } = Astro.props;
+const sectionId = scope === 'home' ? 'products' : 'photos';
+---
+<section class="catalog-section" id={sectionId} aria-labelledby={`${sectionId}-heading`} data-catalog={scope} tabindex="-1">
+  <div class="wrap catalog-wrap">
+    <h2 class="catalog-heading" id={`${sectionId}-heading`}>{title}</h2>
+    <div class="category-filters" role="group" aria-label="Filter by category" data-category-filters hidden>
+      <button type="button" class="filter-chip" aria-pressed="true" data-category="">All</button>
+      {categories.map(([id, label]) => (
+        <button type="button" class="filter-chip" aria-pressed="false" data-category={id}>{label}</button>
+      ))}
+    </div>
+    <div class="catalog-status">
+      <p role="status" data-catalog-message>Photos of Marfs’ work will appear here as they’re added.</p>
+      <button type="button" class="quiet-button" data-catalog-retry hidden>Retry</button>
+      <button type="button" class="quiet-button" data-category-reset hidden>Show all</button>
+    </div>
+    <ul class="photo-grid" aria-label="Showcase photos" role="list" data-catalog-list hidden></ul>
+  </div>
+  <dialog class="photo-dialog" aria-labelledby={`${sectionId}-photo-title`} data-photo-dialog>
+    <article>
+      <button type="button" class="dialog-close" aria-label="Close photo" autofocus>×</button>
+      <img alt="" data-photo-full />
+      <div class="photo-caption">
+        <p class="entry-kind" data-photo-kind></p>
+        <h3 id={`${sectionId}-photo-title`} data-photo-title></h3>
+        <p data-photo-description hidden></p>
+      </div>
+    </article>
+  </dialog>
+</section>
+
+<script>
+  import { mountCatalog } from '../lib/catalog';
+
+  document.querySelectorAll<HTMLElement>('[data-catalog]').forEach(mountCatalog);
+</script>

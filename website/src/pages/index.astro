@@ -1,0 +1,51 @@
+---
+import Catalog from '../components/Catalog.astro';
+import PrintRibbon from '../components/PrintRibbon.astro';
+import ServiceSwitcher from '../components/ServiceSwitcher.astro';
+import Site from '../layouts/Site.astro';
+import { products, services } from '../lib/content';
+---
+<Site description="Explore Marfs’ personalized printing, on-site souvenir booths, custom orders, school supplies, and photo prints.">
+  <section class="hero wrap" aria-labelledby="hero-heading">
+    <div class="hero-copy">
+      <p class="hero-kicker"><span class="registration-mark" aria-hidden="true"></span>Custom printing & keepsakes</p>
+      <h1 id="hero-heading">Your ideas,<br /><em>in print.</em></h1>
+      <p class="hero-intro">Personalized prints for parties, classrooms, and the moments you want to keep.</p>
+      <div class="hero-actions">
+        <a href="#products" class="action action-primary">Browse products <span aria-hidden="true">↘</span></a>
+        <a href="#services" class="text-link">Explore services <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <ServiceSwitcher />
+  </section>
+
+  <PrintRibbon />
+
+  <Catalog scope="home" categories={products} title="Browse products" />
+
+  <section class="services-section" id="services" aria-labelledby="services-heading" tabindex="-1">
+    <div class="wrap services-layout">
+      <div class="services-intro">
+        <h2 id="services-heading">Printing services</h2>
+        <p>Find a service for your event, project, or next print order.</p>
+        <div class="overprint" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <ul class="service-list" role="list">
+        {services.map((service) => (
+          <li>
+            <a class="service-row" data-ink={service.ink} href={`/${service.slug}/`}>
+              <span class="service-chip" aria-hidden="true"><i></i></span>
+              <div>
+                <h3>{service.name}</h3>
+                <p>{service.intro}</p>
+              </div>
+              <span class="service-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Site>

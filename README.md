@@ -1,10 +1,22 @@
-﻿# Marfs: Print for Less
+# Marfs: Print for Less
 
-The planned official website for Marfs: Print for Less, a printing business offering personalized products and services. Its purpose is to creatively showcase current products, services, and previous work, while making it easy for visitors to contact the owner.
+The official website project for Marfs: Print for Less, a printing business offering personalized products and services. It showcases current products, services, and previous work and gives visitors a way to contact the owner.
 
-**Status:** Planning and folder setup. Astro and Sanity have not been installed or configured, and the website is not yet running.
+**Status** The first Astro build includes the homepage and four public service pages. Photos, contact details, and the owner's Sanity Studio setup are pending.
 
 The detailed working requirements are in [docs/website-specifications.md](docs/website-specifications.md).
+
+## Run locally
+
+From the project root, use Node.js 22.23.4 or newer and run these commands in PowerShell.
+
+```powershell
+cd website
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open the local address printed in the terminal, usually `http://localhost:4321`. Run `npm.cmd run build` to create the static site in `website/dist/`.
 
 ## Website overview
 
@@ -35,11 +47,10 @@ The owner should be able to manage categories, products, photos, and featured wo
 
 ## Design direction
 
-- Bright, playful green and white, with glossy highlights and glass-inspired elements.
-- An interactive, responsive product showcase with category filters and engaging but restrained motion.
-- Keep text readable, controls accessible, and the experience usable on mobile and with reduced motion.
-- Use the supplied enhanced logo without changing its artwork. The original brand asset is in assets/brand/.
-- Replace concept imagery with approved photographs of the business's actual work. Obtain permission before publishing client photographs.
+- Use a playful print-shop look with warm paper, layered ink shapes, and green accents from the logo. Service palettes add violet, yellow, blue, and peach. Use translucency sparingly.
+- Help visitors explore with a color-changing service switcher, a pausable banner, and category filters. Support keyboard navigation, touch, and reduced motion.
+- Use the supplied logo artwork. The original is in `assets/brand/` and the website serves an optimized copy.
+- Use approved photos of Marfs’ actual work in the showcase. Obtain permission before publishing client photographs.
 
 ## Planned technology
 
@@ -57,9 +68,16 @@ The owner is the sole day-to-day content manager; the developer may also have ac
 
 ## Content publishing
 
-The public website is planned to fetch published content from Sanity at runtime. When the owner publishes an update, visitors should see it on their next page load or refresh, subject to the caching strategy. Content updates should not require a website rebuild. Code and design changes may require a new deployment.
+The gallery can fetch published photos and categories from Sanity at runtime after setup. Once the site is connected, owners' gallery updates appear on a new visit or refresh, subject to Sanity CDN caching. Code and design changes require a new deployment.
 
-If live content cannot load, the site should provide a helpful message and keep contact information accessible. Whether product pages need server rendering for search visibility remains open; that choice could change the hosting architecture.
+For setup, copy `website/.env.example` to `website/.env`, set the public project ID and dataset, and allow the local and deployed origins in Sanity CORS. The public dataset is for approved website content. The gallery uses these document types.
+
+| Type | Fields used by the gallery |
+| --- | --- |
+| `showcaseCategory` | `title`, `slug`, `scopes` (array of page slugs or `home`), and optional `order` |
+| `showcaseItem` | `title`, `kind` (`product` or `work`), `image` with alt text in `image.alt`, category references in `categories`, service page slugs in `services`, and optional `description` and `featured` |
+
+Home displays current products. Service pages display entries assigned to that service and label them as current products or past work. The site has a retry state for gallery loading failures. Contact links are configured in `website/src/lib/content.ts` once the owner provides the details. Whether product pages need server rendering for search visibility remains open.
 
 ## Project structure
 
@@ -83,7 +101,7 @@ Print_For_Less/
 └── README.md
 ```
 
-These directories are placeholders and may change during Astro and Sanity setup. Git does not track empty directories by itself.
+`website/` contains the Astro app. `admin/` is reserved for the owner's Sanity Studio. Git tracks directories once they contain files.
 
 ## Costs and usage
 

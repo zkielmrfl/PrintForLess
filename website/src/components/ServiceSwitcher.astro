@@ -1,0 +1,89 @@
+---
+import PressArt from './PressArt.astro';
+import { services } from '../lib/content';
+---
+<div class="service-switcher" data-service-switcher>
+  <PressArt ink={services[0].ink} />
+  <div class="switcher-controls" role="tablist" aria-label="Explore printing services" data-service-tabs hidden>
+    {services.map((service, index) => (
+      <button
+        id={`press-tab-${service.slug}`}
+        type="button"
+        role="tab"
+        aria-selected={index === 0 ? 'true' : 'false'}
+        aria-controls={`press-panel-${service.slug}`}
+        tabindex={index === 0 ? 0 : -1}
+        data-ink={service.ink}
+      >
+        <span class="ink-swatch" aria-hidden="true"></span>{service.tab}
+      </button>
+    ))}
+  </div>
+  <div class="switcher-panels">
+    {services.map((service, index) => (
+      <div id={`press-panel-${service.slug}`} data-service-panel hidden={index !== 0}>
+        <a href={`/${service.slug}/`} class="press-link">
+          <span>{service.name}</span><span class="press-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  const switcher = document.querySelector<HTMLElement>('[data-service-switcher]');
+  if (switcher) {
+    const art = switcher.querySelector<HTMLElement>('.press-art');
+    const tabList = switcher.querySelector<HTMLElement>('[data-service-tabs]');
+    const tabs = [...switcher.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...switcher.querySelectorAll<HTMLElement>('[data-service-panel]')];
+
+    function selectTab(index: number, focus = false) {
+      const tab = tabs[index];
+      tabs.forEach((button, position) => {
+        const selected = position === index;
+        button.setAttribute('aria-selected', String(selected));
+        button.tabIndex = selected ? 0 : -1;
+        panels[position].hidden = !selected;
+      });
+      if (art) art.dataset.ink = tab.dataset.ink;
+      if (focus) tab.focus();
+    }
+
+    tabs.forEach((tab, index) => {
+      panels[index].setAttribute('role', 'tabpanel');
+      panels[index].setAttribute('aria-labelledby', tab.id);
+      tab.addEventListener('click', () => selectTab(index));
+    });
+
+    tabList?.addEventListener('keydown', (event) => {
+      const index = tabs.indexOf(event.target as HTMLButtonElement);
+      if (index === -1) return;
+      const destinations = {
+        ArrowRight: (index + 1) % tabs.length,
+        ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      };
+      const next = destinations[event.key as keyof typeof destinations];
+      if (next === undefined) return;
+      event.preventDefault();
+      selectTab(next, true);
+    });
+
+    if (art) {
+      const pointerMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+      art.addEventListener('pointermove', (event) => {
+        if (!pointerMotion.matches || event.pointerType !== 'mouse') return;
+        art.style.setProperty('--pointer-x', `${(event.offsetX / art.clientWidth - .5) * 28}px`);
+        art.style.setProperty('--pointer-y', `${(event.offsetY / art.clientHeight - .5) * 28}px`);
+      });
+      art.addEventListener('pointerleave', () => {
+        art.style.removeProperty('--pointer-x');
+        art.style.removeProperty('--pointer-y');
+      });
+    }
+
+    if (tabList) tabList.hidden = false;
+  }
+</script>

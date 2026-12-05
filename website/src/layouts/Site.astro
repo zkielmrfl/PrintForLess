@@ -1,0 +1,45 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/dm-sans';
+import '../styles/site.css';
+import Brand from '../components/Brand.astro';
+import Contact from '../components/Contact.astro';
+import Header from '../components/Header.astro';
+
+interface Props {
+  title?: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const pageTitle = title ? `${title} | Marfs: Print for Less` : 'Marfs: Print for Less | Custom Printing & Keepsakes';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#faf7ef" />
+    <link rel="icon" type="image/jpeg" href="/brand/marfs-logo.jpg" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Contact />
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <Brand />
+        <nav aria-label="Footer navigation">
+          <a href="/#products">Products</a>
+          <a href="/#services">Services</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
