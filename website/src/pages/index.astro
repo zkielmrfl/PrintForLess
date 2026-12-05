@@ -6,17 +6,19 @@ import Site from '../layouts/Site.astro';
 import { products, services } from '../lib/content';
 ---
 <Site description="Explore Marfs’ personalized printing, on-site souvenir booths, custom orders, school supplies, and photo prints.">
-  <section class="hero wrap" aria-labelledby="hero-heading">
-    <div class="hero-copy">
-      <p class="hero-kicker"><span class="registration-mark" aria-hidden="true"></span>Custom printing & keepsakes</p>
-      <h1 id="hero-heading">Your ideas,<br /><em>in print.</em></h1>
-      <p class="hero-intro">Personalized prints for parties, classrooms, and the moments you want to keep.</p>
-      <div class="hero-actions">
-        <a href="#products" class="action action-primary">Browse products <span aria-hidden="true">↘</span></a>
-        <a href="#services" class="text-link">Explore services <span aria-hidden="true">↓</span></a>
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-grid wrap">
+      <div class="hero-copy">
+        <p class="hero-kicker">Made personal <span aria-hidden="true">·</span> Made with care</p>
+        <h1 id="hero-heading">Little things,<br /><em>big smiles.</em></h1>
+        <p class="hero-intro">From everyday essentials to event keepsakes, explore a world of custom prints made for your moments.</p>
+        <div class="hero-actions">
+          <a href="#products" class="action action-primary">Explore the collection <span aria-hidden="true">↘</span></a>
+          <a href="#services" class="text-link">See what we do</a>
+        </div>
       </div>
+      <ServiceSwitcher />
     </div>
-    <ServiceSwitcher />
   </section>
 
   <PrintRibbon />

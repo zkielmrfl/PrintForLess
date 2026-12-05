@@ -47,9 +47,9 @@ The owner should be able to manage categories, products, photos, and featured wo
 
 ## Design direction
 
-- Use a playful print-shop look with warm paper, layered ink shapes, and green accents from the logo. Service palettes add violet, yellow, blue, and peach. Use translucency sparingly.
-- Help visitors explore with a color-changing service switcher, a pausable banner, and category filters. Support keyboard navigation, touch, and reduced motion.
-- Use the supplied logo artwork. The original is in `assets/brand/` and the website serves an optimized copy.
+- Use a playful print-shop look with a mint hero, a sticky glass header, a layered service collage, and a two-column contact footer. Service palettes add violet, yellow, blue, and peach.
+- Help visitors explore with the interactive service collage, category filters, and a banner that moves briefly into view. Support keyboard navigation, touch, and reduced motion.
+- Use the supplied logo artwork. The original is in `assets/brand/` and the website clips the outer background from the optimized copy when displaying it.
 - Use approved photos of Marfs’ actual work in the showcase. Obtain permission before publishing client photographs.
 
 ## Planned technology

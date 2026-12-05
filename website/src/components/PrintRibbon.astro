@@ -3,32 +3,26 @@ const phrases = ['Personalized prints', 'Thoughtful keepsakes', 'Made for your m
 ---
 <div class="print-ribbon" data-ribbon>
   <p class="sr-only">{phrases.join('. ')}.</p>
+  <div class="ribbon-rest" aria-hidden="true">
+    {phrases.map((phrase) => <span>{phrase}</span>)}
+  </div>
   <div class="ribbon-window" aria-hidden="true">
     <div class="ribbon-track">
-      {Array.from({ length: 6 }, (_, index) => (
-        <div class:list={['ribbon-copy', { 'ribbon-duplicate': index > 0 }]}>
+      {Array.from({ length: 6 }, () => (
+        <div class="ribbon-copy">
           {phrases.map((phrase) => <span>{phrase}<b>✳</b></span>)}
         </div>
       ))}
     </div>
   </div>
-  <button type="button" class="ribbon-toggle" aria-label="Pause banner" data-ribbon-toggle hidden>
-    <span aria-hidden="true">Ⅱ</span>
-  </button>
 </div>
 
 <script>
   const ribbon = document.querySelector<HTMLElement>('[data-ribbon]');
-  const toggle = ribbon?.querySelector<HTMLButtonElement>('[data-ribbon-toggle]');
-  if (ribbon && toggle) {
-    ribbon.dataset.playing = 'true';
-    toggle.hidden = false;
-    toggle.addEventListener('click', () => {
-      const willPlay = ribbon.dataset.playing === 'false';
-      ribbon.dataset.playing = String(willPlay);
-      toggle.setAttribute('aria-label', willPlay ? 'Pause banner' : 'Play banner');
-      const symbol = toggle.querySelector('span');
-      if (symbol) symbol.textContent = willPlay ? 'Ⅱ' : '▶';
-    });
+  if (ribbon && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      ribbon.toggleAttribute('data-roll', entry.isIntersecting && entry.intersectionRatio >= .5);
+    }, { threshold: .5 });
+    observer.observe(ribbon);
   }
 </script>

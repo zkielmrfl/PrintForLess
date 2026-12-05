@@ -1,22 +1,25 @@
 ---
 import { contactLinks } from '../lib/content';
 ---
-<section id="contact" class="contact-section" aria-labelledby="contact-heading" tabindex="-1">
-  <div class="wrap contact-paper">
-    <div>
-      <h2 id="contact-heading">Have something in mind?</h2>
-      {contactLinks.length > 0
-        ? <p>Tell Marfs what you’d like to print, how many you need, and when you need them.</p>
-        : <p>Marfs’ contact details will be available here soon.</p>
-      }
-    </div>
-    {contactLinks.length > 0 && (
+<div class="footer-main wrap">
+  <section id="about" class="footer-about" aria-label="About Marfs" tabindex="-1">
+    <p class="footer-label">About Marfs</p>
+    <h2>Have something<br />in mind?</h2>
+    <p>Marfs makes personalized prints and keepsakes for everyday use and special occasions.</p>
+  </section>
+  <section id="contact" class="footer-contact" aria-labelledby="contact-heading" tabindex="-1">
+    <h2 id="contact-heading">Let’s make something personal.</h2>
+    {contactLinks.length > 0 ? (
       <ul class="contact-links" role="list">
         {contactLinks.map(({ label, href }) => (
-          <li><a class="action" href={href}>{label}<span aria-hidden="true">↗</span></a></li>
+          <li><a href={href}>{label}<span aria-hidden="true"> ↗</span></a></li>
         ))}
       </ul>
+    ) : (
+      <>
+        <p class="contact-channels">Facebook · Instagram · Email · Phone</p>
+        <p>Marfs’ contact details will be available here soon.</p>
+      </>
     )}
-    <div class="contact-mark" aria-hidden="true">✳</div>
-  </div>
-</section>
+  </section>
+</div>

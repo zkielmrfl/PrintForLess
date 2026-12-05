@@ -1,11 +1,10 @@
 ---
 import Brand from './Brand.astro';
 
-const isHome = Astro.url.pathname === '/';
 const navigation = [
-  { href: '/', label: 'Home', current: isHome },
   { href: '/#products', label: 'Products' },
   { href: '/#services', label: 'Services' },
+  { href: '#about', label: 'About' },
   { href: '#contact', label: 'Contact' },
 ];
 ---
@@ -13,17 +12,16 @@ const navigation = [
   <div class="site-header-inner wrap">
     <Brand />
     <nav class="site-nav" aria-label="Main navigation">
-      {navigation.map(({ href, label, current }) => (
-        <a href={href} aria-current={current ? 'page' : undefined} class:list={{ 'nav-contact': label === 'Contact' }}>
-          {label}{label === 'Contact' && <span aria-hidden="true">↗</span>}
-        </a>
+      {navigation.map(({ href, label }) => (
+        <a href={href}>{label}</a>
       ))}
     </nav>
+    <a href="#contact" class="action action-primary header-cta">Say hello <span aria-hidden="true">↗</span></a>
     <details class="mobile-menu">
       <summary>Menu <span class="menu-icon" aria-hidden="true"></span></summary>
       <nav aria-label="Main navigation">
-        {navigation.map(({ href, label, current }) => (
-          <a href={href} aria-current={current ? 'page' : undefined}>{label}</a>
+        {navigation.map(({ href, label }) => (
+          <a href={href}>{label}</a>
         ))}
       </nav>
     </details>
