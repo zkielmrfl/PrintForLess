@@ -1,0 +1,152 @@
+---
+import PressArt from './PressArt.astro';
+import { services } from '../lib/content';
+
+function tornPaperEdge(side: 'top' | 'bottom') {
+  const segments = 92;
+  return Array.from({ length: segments + 1 }, (_, point) => {
+    const index = side === 'top' ? point : segments - point;
+    const contour = index + (side === 'top' ? 0 : 7.5);
+    const fibers = ((index * index * 17 + index * 13 + 7) % 19 - 9) / 2.8;
+    const depth = Math.max(4, 19 + 9 * Math.sin(contour * .063) + 5 * Math.sin(contour * .26) + 2 * Math.sin(contour * 1.27) + fibers);
+    const x = (index / segments * 100).toFixed(2) + '%';
+    const inset = depth.toFixed(1) + 'px';
+    return `${x} ${side === 'top' ? inset : `calc(100% - ${inset})`}`;
+  }).join(', ');
+}
+
+const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPaperEdge('bottom')};`;
+---
+<section
+  class="services-section"
+  id="services"
+  aria-labelledby="services-heading"
+  tabindex="-1"
+  data-services
+  style={paperEdges}
+>
+  <div class="service-stock" aria-hidden="true"></div>
+  <div class="wrap services-layout">
+    <h2 id="services-heading">Printing Services</h2>
+    <div class="service-gallery" data-service-gallery>
+      <ul class="service-cards" id="service-cards" role="list">
+        {services.map((service) => (
+          <li>
+            <a class="service-card" href={`/${service.slug}/`}>
+              <PressArt ink={service.ink} />
+              <div class="service-card-copy">
+                <div class="service-card-title">
+                  <h3>{service.name}</h3>
+                  <span aria-hidden="true">↗</span>
+                </div>
+                <p>{service.intro}</p>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="service-controls" role="group" aria-label="Browse printing services" data-service-controls hidden>
+        <button type="button" aria-label="Previous service" aria-controls="service-cards"><span aria-hidden="true">‹</span></button>
+        <button type="button" aria-label="Next service" aria-controls="service-cards"><span aria-hidden="true">›</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="service-paper" data-service-paper aria-hidden="true" hidden>
+    <div class="paper-half paper-top">
+      <span class="registration-mark paper-registration"></span>
+    </div>
+    <div class="paper-half paper-bottom">
+      <span class="registration-mark paper-registration"></span>
+    </div>
+    <div class="paper-cut-line"></div>
+    <div class="paper-scissors">
+      <span class="scissor-arm scissor-arm-bottom"></span>
+      <span class="scissor-arm scissor-arm-top"></span>
+      <span class="scissor-pivot"></span>
+    </div>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('[data-services]');
+  const gallery = section?.querySelector<HTMLElement>('[data-service-gallery]');
+  const paper = section?.querySelector<HTMLElement>('[data-service-paper]');
+  const cards = gallery?.querySelector<HTMLElement>('#service-cards');
+  const controls = gallery?.querySelector<HTMLElement>('[data-service-controls]');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (cards && controls) {
+    const [previous, next] = controls.querySelectorAll<HTMLButtonElement>('button');
+    const updateControls = () => {
+      const end = cards.scrollWidth - cards.clientWidth;
+      controls.hidden = end < 2;
+      previous.setAttribute('aria-disabled', String(cards.scrollLeft < 2));
+      next.setAttribute('aria-disabled', String(cards.scrollLeft >= end - 2));
+    };
+
+    const step = (direction: number) => {
+      const [first, second] = cards.children;
+      const distance = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+      const target = (Math.round(cards.scrollLeft / distance) + direction) * distance;
+      cards.scrollTo({ left: target, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    };
+
+    previous.addEventListener('click', () => {
+      if (previous.getAttribute('aria-disabled') !== 'true') step(-1);
+    });
+    next.addEventListener('click', () => {
+      if (next.getAttribute('aria-disabled') !== 'true') step(1);
+    });
+    cards.addEventListener('scroll', updateControls, { passive: true });
+    window.addEventListener('resize', updateControls);
+    updateControls();
+  }
+
+  if (section && gallery && paper && !reducedMotion.matches) {
+    let frame = 0;
+    let previousProgress = -1;
+    const clamp = (value: number) => Math.max(0, Math.min(1, value));
+
+    const reveal = () => {
+      paper.hidden = true;
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', queueDraw);
+      window.removeEventListener('resize', queueDraw);
+      gallery.removeEventListener('focusin', reveal);
+      reducedMotion.removeEventListener('change', reveal);
+    };
+
+    const draw = () => {
+      frame = 0;
+      const bounds = section.getBoundingClientRect();
+      const center = bounds.top + bounds.height / 2;
+      const progress = clamp((innerHeight * .9 - center) / (innerHeight * .38));
+      if (progress === 1) {
+        reveal();
+        return;
+      }
+      if (progress === previousProgress) return;
+      previousProgress = progress;
+
+      const cut = clamp(progress / .74);
+      const separation = clamp((progress - .74) / .26);
+      const opening = 4 + 13 * Math.sin(cut * Math.PI * 9) ** 2;
+      paper.style.setProperty('--cut-position', cut.toFixed(4));
+      paper.style.setProperty('--paper-separation', (separation ** 2).toFixed(4));
+      paper.style.setProperty('--scissor-opening', `${opening.toFixed(2)}deg`);
+      paper.hidden = false;
+    };
+
+    const queueDraw = () => {
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+
+    window.addEventListener('scroll', queueDraw, { passive: true });
+    window.addEventListener('resize', queueDraw);
+    gallery.addEventListener('focusin', reveal);
+    reducedMotion.addEventListener('change', reveal);
+    draw();
+  }
+
+</script>
