@@ -612,6 +612,20 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
 .catalog-section { padding-block: clamp(3.5rem, 5.55vw, 6rem); }
 .catalog-heading { margin-bottom: clamp(1.6rem, 3vw, 2.8rem); }
 
+[data-catalog='home'] {
+  padding-block: clamp(4.65rem, 11.5vw, 10.25rem) clamp(4.6rem, 10.5vw, 9.25rem);
+  background:
+    radial-gradient(ellipse 58% 15rem at 50% clamp(7rem, 14vw, 12.5rem), #fffdf2e5, #fffdf255 64%, transparent),
+    #f3f2e4 url('/decor/origami-paper.webp') center 42% / cover no-repeat;
+  color: var(--hero-ink);
+}
+
+[data-catalog='home'] .catalog-heading {
+  font-size: clamp(2.1rem, 5.55vw, 4.85rem);
+  text-align: center;
+  text-wrap: balance;
+}
+
 .category-filters {
   display: flex;
   align-items: center;
@@ -619,6 +633,12 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
   gap: .5rem;
   padding-bottom: 1.35rem;
   border-bottom: 1px solid var(--line);
+}
+
+[data-catalog='home'] .category-filters {
+  justify-content: center;
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .filter-chip {
@@ -647,6 +667,17 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
 }
 .catalog-heading + .catalog-status { padding-top: 0; }
 .category-filters[hidden] + .catalog-status { padding-top: 0; }
+
+.catalog-section[data-catalog='home'] .catalog-status {
+  width: fit-content;
+  max-width: 100%;
+  margin: 1rem auto 0;
+  padding: .52rem .85rem;
+  border: 1px solid #45654435;
+  border-radius: .78rem;
+  background: var(--paper-light);
+}
+
 .quiet-button {
   min-height: 2.75rem;
   padding: .2rem .5rem;
