@@ -12,7 +12,7 @@ Create the official website for Marfs: Print for Less. Its main purpose is to cr
 
 Use a playful print-shop style with a soft mint introduction, a sticky glass header, and green accents drawn from the logo. Give the four services their own supporting colors so the site can suit a range of audiences and occasions. Display the supplied logo as a circular mark with its outer background removed in the header. Close each page with the two-column About and Contact layout from the earlier mockup.
 
-The homepage opens with a staggered collage of interactive service tiles. A short moving banner separates the introduction from the product catalog and settles into readable text. Category controls and the photo viewer support touch and keyboard input. Honor visitors’ reduced-motion preferences.
+The homepage opens with a staggered collage of interactive service tiles. A continuously scrolling banner separates the introduction from the product catalog. It moves more slowly when reduced motion is enabled. Category controls and the photo viewer support touch and keyboard input.
 
 The website’s illustrations are decorative interface art. The catalog and service showcases use owner-approved photos and descriptions of real work.
 

@@ -1,28 +1,14 @@
 ---
 const phrases = ['Personalized prints', 'Thoughtful keepsakes', 'Made for your moments'];
+const repeat = [...phrases, ...phrases, ...phrases];
 ---
-<div class="print-ribbon" data-ribbon>
+<div class="print-ribbon">
   <p class="sr-only">{phrases.join('. ')}.</p>
-  <div class="ribbon-rest" aria-hidden="true">
-    {phrases.map((phrase) => <span>{phrase}</span>)}
-  </div>
-  <div class="ribbon-window" aria-hidden="true">
-    <div class="ribbon-track">
-      {Array.from({ length: 6 }, () => (
-        <div class="ribbon-copy">
-          {phrases.map((phrase) => <span>{phrase}<b>✳</b></span>)}
-        </div>
-      ))}
-    </div>
+  <div class="ribbon-track" aria-hidden="true">
+    {Array.from({ length: 2 }, () => (
+      <div class="ribbon-copy">
+        {repeat.map((phrase) => <span>{phrase}<b>✳</b></span>)}
+      </div>
+    ))}
   </div>
 </div>
-
-<script>
-  const ribbon = document.querySelector<HTMLElement>('[data-ribbon]');
-  if (ribbon && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      ribbon.toggleAttribute('data-roll', entry.isIntersecting && entry.intersectionRatio >= .5);
-    }, { threshold: .5 });
-    observer.observe(ribbon);
-  }
-</script>

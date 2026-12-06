@@ -576,52 +576,38 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
 
 .print-ribbon {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
   min-height: 3.45rem;
+  overflow: hidden;
   border-block: 1px solid #23442f;
   background: linear-gradient(175deg, #315a38, #22462e 65%);
   color: #f9fff5;
   font: 665 clamp(.85rem, 1.5vw, 1.05rem)/1.35 var(--display);
 }
 
-.ribbon-rest {
+.ribbon-track {
   display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: .28rem .8rem;
-  padding: .55rem 1rem;
+  flex: none;
+  width: max-content;
+  animation: print-roll 36s linear infinite;
 }
-.ribbon-rest span::after {
-  margin-inline-start: .8rem;
-  color: var(--green);
-  content: '✳';
-}
-.ribbon-rest span:last-child::after { content: none; }
 
-.ribbon-window {
-  position: absolute;
-  inset: 0;
-  display: none;
-  align-items: center;
-  overflow: hidden;
+.ribbon-copy {
+  display: flex;
+  flex: none;
+  min-width: 100vw;
+  justify-content: space-around;
+  white-space: nowrap;
 }
-.ribbon-track, .ribbon-copy { display: flex; width: max-content; white-space: nowrap; }
+
 .ribbon-copy b {
   margin-inline: clamp(.85rem, 2.1vw, 2.3rem);
   color: var(--green);
   font-weight: 650;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .print-ribbon[data-roll] .ribbon-window { display: flex; animation: ribbon-fade 4.5s both; }
-  .print-ribbon[data-roll] .ribbon-track { animation: print-roll 4.5s linear both; }
-  .print-ribbon[data-roll] .ribbon-rest { animation: ribbon-settle 4.5s both; }
-}
-
-@keyframes print-roll { to { transform: translateX(-14rem); } }
-@keyframes ribbon-fade { 0%, 100% { opacity: 0; } 6%, 92% { opacity: 1; } }
-@keyframes ribbon-settle { 0%, 100% { opacity: 1; } 6%, 92% { opacity: 0; } }
+@keyframes print-roll { to { transform: translateX(-50%); } }
 
 .catalog-section { padding-block: clamp(3.5rem, 5.55vw, 6rem); }
 .catalog-heading { margin-bottom: clamp(1.6rem, 3vw, 2.8rem); }
@@ -951,6 +937,10 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
+  }
+  .ribbon-track {
+    animation-duration: 72s !important;
+    animation-iteration-count: infinite !important;
   }
   .press-art .art-shape { translate: none; }
 }
