@@ -1232,12 +1232,24 @@ ul.service-cards {
     radial-gradient(#7d5c2216 .42px, transparent .72px) 0 0 / 5px 5px,
     linear-gradient(170deg, #ecdfc3, #fff9e7 2.55rem, #faf0d9 100%);
   box-shadow: .05rem .65rem 1.12rem #283d2533;
-  translate: 0 calc((var(--paper-advance, 1) - 1) * 100%);
+}
+
+.about-paper-feed[data-print-state='waiting'] .about-paper { translate: 0 -100%; }
+.about-paper-feed[data-print-state='printing'] .about-paper {
+  animation: about-paper-print 1.1s cubic-bezier(.26, .17, .47, 1) both;
+}
+
+@keyframes about-paper-print {
+  from { translate: 0 -100%; }
+  to { translate: 0 0; }
 }
 
 .about-press .about-paper h2 { font-size: clamp(1.8rem, 10.8cqw, 4.35rem); }
 .about-press .about-paper h2 + p { font-size: clamp(.96rem, 3.5cqw, 1.1rem); }
-.about-press:focus-within .about-paper { translate: none; }
+.about-press:focus-within .about-paper {
+  animation: none;
+  translate: none;
+}
 
 .footer-strip {
   position: relative;
@@ -1397,5 +1409,8 @@ ul.service-cards {
   }
   .press-art .art-shape { translate: none; }
   .service-paper { display: none; }
-  .about-press .about-paper { translate: none; }
+  .about-paper-feed[data-print-state] .about-paper {
+    animation: none;
+    translate: none;
+  }
 }

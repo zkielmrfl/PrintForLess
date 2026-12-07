@@ -45,28 +45,29 @@ const { printAbout = false } = Astro.props;
 
 <script>
   const layout = document.querySelector<HTMLElement>('.footer-main-with-printer');
-  const feed = layout?.querySelector<HTMLElement>('.about-paper-feed');
+  const about = layout?.querySelector<HTMLElement>('.about-press');
+  const feed = about?.querySelector<HTMLElement>('.about-paper-feed');
   const printer = layout?.querySelector<HTMLImageElement>('.about-printer img');
 
-  if (feed && printer) {
+  if (layout && about && feed && printer) {
     let frame = 0;
-    let lastProgress = '';
 
     const draw = () => {
       frame = 0;
       const page = document.documentElement;
       const viewport = page.clientHeight;
-      const outletTop = feed.getBoundingClientRect().top;
-      const remainingScroll = page.scrollHeight - viewport - window.scrollY;
-      const start = viewport * .94;
-      // Finish the print even when the footer is too short to reach the middle of the viewport.
-      const end = Math.max(viewport * .52, outletTop - remainingScroll + 16);
-      const progress = Math.max(0, Math.min(1, (start - outletTop) / Math.max(1, start - end)));
-      const advance = (progress * (2 - progress)).toFixed(4);
+      const state = feed.dataset.printState;
+      const top = layout.getBoundingClientRect().top;
 
-      if (advance !== lastProgress) {
-        feed.style.setProperty('--paper-advance', advance);
-        lastProgress = advance;
+      if (top >= viewport) {
+        if (state !== 'waiting') feed.dataset.printState = 'waiting';
+      } else if (state === 'waiting') {
+        const remainingScroll = Math.max(0, page.scrollHeight - viewport - window.scrollY);
+        // Keep the trigger reachable near the end of the page on taller displays.
+        const arrival = Math.max(viewport * .38, top - remainingScroll + 12);
+        if (top <= arrival && feed.getBoundingClientRect().top < viewport) {
+          feed.dataset.printState = 'printing';
+        }
       }
     };
 
@@ -76,6 +77,14 @@ const { printAbout = false } = Astro.props;
 
     const startFeed = () => {
       if (!printer.naturalWidth) return;
+      if (!about.matches(':focus-within')) feed.dataset.printState = 'waiting';
+      const showPaper = () => {
+        delete feed.dataset.printState;
+      };
+      about.addEventListener('focusin', showPaper);
+      feed.addEventListener('animationend', (event) => {
+        if (event.animationName === 'about-paper-print') showPaper();
+      });
       window.addEventListener('scroll', queueDraw, { passive: true });
       window.addEventListener('resize', queueDraw);
       draw();
