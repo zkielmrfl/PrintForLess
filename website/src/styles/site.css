@@ -1246,10 +1246,6 @@ ul.service-cards {
 
 .about-press .about-paper h2 { font-size: clamp(1.8rem, 10.8cqw, 4.35rem); }
 .about-press .about-paper h2 + p { font-size: clamp(.96rem, 3.5cqw, 1.1rem); }
-.about-press:focus-within .about-paper {
-  animation: none;
-  translate: none;
-}
 
 .footer-strip {
   position: relative;

@@ -52,38 +52,60 @@ const { printAbout = false } = Astro.props;
   if (layout && about && feed && printer) {
     let frame = 0;
 
+    const showPaper = () => {
+      delete feed.dataset.printState;
+    };
+
     const draw = () => {
-      frame = 0;
       const page = document.documentElement;
       const viewport = page.clientHeight;
       const state = feed.dataset.printState;
       const top = layout.getBoundingClientRect().top;
+      const remainingScroll = Math.max(0, page.scrollHeight - viewport - window.scrollY);
+      // Keep the trigger reachable near the end of the page on taller displays.
+      const arrival = Math.max(viewport * .38, top - remainingScroll + 12);
+      const departure = Math.min(viewport, Math.max(viewport * .58, arrival + viewport * .1));
 
-      if (top >= viewport) {
+      if (state === 'focused' && about.contains(document.activeElement)) {
+        if (top < departure) showPaper();
+        return;
+      }
+
+      if (top >= departure) {
         if (state !== 'waiting') feed.dataset.printState = 'waiting';
-      } else if (state === 'waiting') {
-        const remainingScroll = Math.max(0, page.scrollHeight - viewport - window.scrollY);
-        // Keep the trigger reachable near the end of the page on taller displays.
-        const arrival = Math.max(viewport * .38, top - remainingScroll + 12);
-        if (top <= arrival && feed.getBoundingClientRect().top < viewport) {
-          feed.dataset.printState = 'printing';
-        }
+      } else if (state === 'waiting' && top <= arrival && feed.getBoundingClientRect().top < viewport) {
+        feed.dataset.printState = 'printing';
       }
     };
 
     const queueDraw = () => {
-      if (!frame) frame = requestAnimationFrame(draw);
+      if (!frame) {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          draw();
+        });
+      }
     };
 
     const startFeed = () => {
       if (!printer.naturalWidth) return;
-      if (!about.matches(':focus-within')) feed.dataset.printState = 'waiting';
-      const showPaper = () => {
-        delete feed.dataset.printState;
-      };
-      about.addEventListener('focusin', showPaper);
+      feed.dataset.printState = about.matches(':focus-visible') ? 'focused' : 'waiting';
+      about.addEventListener('focusin', ({ target }) => {
+        if (target instanceof Element && target.matches(':focus-visible')) {
+          feed.dataset.printState = 'focused';
+          draw();
+        }
+      });
       feed.addEventListener('animationend', (event) => {
-        if (event.animationName === 'about-paper-print') showPaper();
+        if (event.animationName === 'about-paper-print' && feed.dataset.printState === 'printing') {
+          showPaper();
+        }
+      });
+      window.addEventListener('hashchange', () => {
+        if (location.hash === '#about' && !about.matches(':focus-visible')) {
+          feed.dataset.printState = 'waiting';
+        }
+        queueDraw();
       });
       window.addEventListener('scroll', queueDraw, { passive: true });
       window.addEventListener('resize', queueDraw);
