@@ -29,22 +29,24 @@ const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPa
   <div class="wrap services-layout">
     <h2 id="services-heading">Printing Services</h2>
     <div class="service-gallery" data-service-gallery>
-      <ul class="service-cards" id="service-cards" role="list">
-        {services.map((service) => (
-          <li>
-            <a class="service-card" href={`/${service.slug}/`}>
-              <PressArt ink={service.ink} />
-              <div class="service-card-copy">
-                <div class="service-card-title">
-                  <h3>{service.name}</h3>
-                  <span aria-hidden="true">↗</span>
+      <div class="service-card-rail" id="service-cards">
+        <ul class="service-cards" role="list">
+          {services.map((service) => (
+            <li>
+              <a class="service-card" href={`/${service.slug}/`}>
+                <PressArt ink={service.ink} />
+                <div class="service-card-copy">
+                  <div class="service-card-title">
+                    <h3>{service.name}</h3>
+                    <span aria-hidden="true">↗</span>
+                  </div>
+                  <p>{service.intro}</p>
                 </div>
-                <p>{service.intro}</p>
-              </div>
-            </a>
-          </li>
-        ))}
-      </ul>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
       <div class="service-controls" role="group" aria-label="Browse printing services" data-service-controls hidden>
         <button type="button" aria-label="Previous service" aria-controls="service-cards"><span aria-hidden="true">‹</span></button>
         <button type="button" aria-label="Next service" aria-controls="service-cards"><span aria-hidden="true">›</span></button>
@@ -54,10 +56,16 @@ const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPa
 
   <div class="service-paper" data-service-paper aria-hidden="true" hidden>
     <div class="paper-half paper-top">
-      <span class="registration-mark paper-registration"></span>
+      <div class="paper-face">
+        <div class="paper-texture"></div>
+        <span class="registration-mark paper-registration"></span>
+      </div>
     </div>
     <div class="paper-half paper-bottom">
-      <span class="registration-mark paper-registration"></span>
+      <div class="paper-face">
+        <div class="paper-texture"></div>
+        <span class="registration-mark paper-registration"></span>
+      </div>
     </div>
     <div class="paper-cut-line"></div>
     <div class="paper-scissors">
@@ -72,24 +80,24 @@ const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPa
   const section = document.querySelector<HTMLElement>('[data-services]');
   const gallery = section?.querySelector<HTMLElement>('[data-service-gallery]');
   const paper = section?.querySelector<HTMLElement>('[data-service-paper]');
-  const cards = gallery?.querySelector<HTMLElement>('#service-cards');
+  const rail = gallery?.querySelector<HTMLElement>('#service-cards');
   const controls = gallery?.querySelector<HTMLElement>('[data-service-controls]');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  if (cards && controls) {
+  if (rail && controls) {
     const [previous, next] = controls.querySelectorAll<HTMLButtonElement>('button');
     const updateControls = () => {
-      const end = cards.scrollWidth - cards.clientWidth;
+      const end = rail.scrollWidth - rail.clientWidth;
       controls.hidden = end < 2;
-      previous.setAttribute('aria-disabled', String(cards.scrollLeft < 2));
-      next.setAttribute('aria-disabled', String(cards.scrollLeft >= end - 2));
+      previous.setAttribute('aria-disabled', String(rail.scrollLeft < 2));
+      next.setAttribute('aria-disabled', String(rail.scrollLeft >= end - 2));
     };
 
     const step = (direction: number) => {
-      const [first, second] = cards.children;
+      const [first, second] = rail.querySelectorAll('.service-cards > li');
       const distance = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
-      const target = (Math.round(cards.scrollLeft / distance) + direction) * distance;
-      cards.scrollTo({ left: target, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+      const target = (Math.round(rail.scrollLeft / distance) + direction) * distance;
+      rail.scrollTo({ left: target, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
     };
 
     previous.addEventListener('click', () => {
@@ -98,7 +106,7 @@ const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPa
     next.addEventListener('click', () => {
       if (next.getAttribute('aria-disabled') !== 'true') step(1);
     });
-    cards.addEventListener('scroll', updateControls, { passive: true });
+    rail.addEventListener('scroll', updateControls, { passive: true });
     window.addEventListener('resize', updateControls);
     updateControls();
   }
@@ -106,8 +114,50 @@ const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPa
   if (section && gallery && paper) {
     let frame = 0;
     let previousProgress = -1;
+    let previousCut = -1;
     let revealedForFocus = false;
     const clamp = (value: number) => Math.max(0, Math.min(1, value));
+    const segments = 144;
+    const seam = Array.from({ length: segments }, (_, index) => {
+      const fraction = index / segments;
+      const jagged = ((index * index * 17 + index * 13 + 7) % 23) / 22;
+      const fiber = ((index * 29 + 17) % 13) / 12;
+      const ripple = Math.sin(index * .5) * 1.3;
+      return {
+        fraction,
+        x: `${(fraction * 100).toFixed(3)}%`,
+        top: 2.1 + 2.9 * jagged + ripple,
+        bottom: 2.1 + 2.9 * (1 - jagged) - ripple,
+        topFiber: 1.6 + 3.1 * fiber,
+        bottomFiber: 1.9 + 2.8 * (1 - fiber),
+      };
+    });
+
+    const drawSeam = (cut: number) => {
+      const top: string[] = [];
+      const bottom: string[] = [];
+      const topFace: string[] = [];
+      const bottomFace: string[] = [];
+
+      for (const point of seam) {
+        const distance = cut - point.fraction;
+        if (distance <= 0) break;
+        const taper = Math.min(distance * 48, 1);
+        const gap = distance * 13;
+        const upper = gap + point.top * taper;
+        const lower = gap + point.bottom * taper;
+        top.push(`${point.x} calc(100% - ${upper.toFixed(2)}px)`);
+        bottom.push(`${point.x} ${lower.toFixed(2)}px`);
+        topFace.push(`${point.x} calc(100% - ${(upper + point.topFiber * taper).toFixed(2)}px)`);
+        bottomFace.push(`${point.x} ${(lower + point.bottomFiber * taper).toFixed(2)}px`);
+      }
+
+      const cutX = `${(cut * 100).toFixed(3)}%`;
+      paper.style.setProperty('--cut-top-rim', [`${cutX} 100%`, ...top.reverse()].join(', '));
+      paper.style.setProperty('--cut-bottom-rim', [...bottom, `${cutX} 0`].join(', '));
+      paper.style.setProperty('--cut-top-face', [`${cutX} 100%`, ...topFace.reverse()].join(', '));
+      paper.style.setProperty('--cut-bottom-face', [...bottomFace, `${cutX} 0`].join(', '));
+    };
 
     const draw = () => {
       frame = 0;
@@ -125,6 +175,10 @@ const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPa
         paper.style.setProperty('--cut-position', cut.toFixed(4));
         paper.style.setProperty('--paper-separation', (separation ** 2).toFixed(4));
         paper.style.setProperty('--scissor-opening', `${opening.toFixed(2)}deg`);
+        if (cut !== previousCut) {
+          drawSeam(cut);
+          previousCut = cut;
+        }
       }
       paper.toggleAttribute('hidden', !showCover);
     };
