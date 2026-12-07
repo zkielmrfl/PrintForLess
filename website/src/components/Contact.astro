@@ -1,11 +1,30 @@
 ---
 import { contactLinks } from '../lib/content';
+
+interface Props {
+  printAbout?: boolean;
+}
+
+const { printAbout = false } = Astro.props;
 ---
-<div class="footer-main wrap">
-  <section id="about" class="footer-about" aria-label="About Marfs" tabindex="-1">
-    <p class="footer-label">About Marfs</p>
-    <h2>Have something<br />in mind?</h2>
-    <p>Marfs makes personalized prints and keepsakes for everyday use and special occasions.</p>
+<div class:list={['footer-main', 'wrap', { 'footer-main-with-printer': printAbout }]}>
+  <section id="about" class:list={['footer-about', { 'about-press': printAbout }]} aria-label="About Marfs" tabindex="-1">
+    {printAbout && (
+      <div class="about-printer" aria-hidden="true">
+        <div class="about-printer-face">
+          <img src="/decor/origami-printer.webp" alt="" width="1376" height="768" loading="lazy" decoding="async" />
+        </div>
+      </div>
+    )}
+    <div class="about-paper-feed">
+      <div class="about-paper-window">
+        <div class="about-paper">
+          <p class="footer-label">About Marfs</p>
+          <h2>Have something<br />in mind?</h2>
+          <p>Marfs makes personalized prints and keepsakes for everyday use and special occasions.</p>
+        </div>
+      </div>
+    </div>
   </section>
   <section id="contact" class="footer-contact" aria-labelledby="contact-heading" tabindex="-1">
     <h2 id="contact-heading">Let’s make something personal.</h2>
@@ -23,3 +42,46 @@ import { contactLinks } from '../lib/content';
     )}
   </section>
 </div>
+
+<script>
+  const about = document.querySelector<HTMLElement>('.about-press');
+  const feed = about?.querySelector<HTMLElement>('.about-paper-feed');
+  const printer = about?.querySelector<HTMLImageElement>('.about-printer img');
+
+  if (feed && printer) {
+    let frame = 0;
+    let lastProgress = '';
+
+    const draw = () => {
+      frame = 0;
+      const page = document.documentElement;
+      const viewport = page.clientHeight;
+      const outletTop = feed.getBoundingClientRect().top;
+      const remainingScroll = page.scrollHeight - viewport - window.scrollY;
+      const start = viewport * .94;
+      // Finish the print even when the footer is too short to reach the middle of the viewport.
+      const end = Math.max(viewport * .52, outletTop - remainingScroll + 16);
+      const progress = Math.max(0, Math.min(1, (start - outletTop) / Math.max(1, start - end)));
+      const advance = (progress * (2 - progress)).toFixed(4);
+
+      if (advance !== lastProgress) {
+        feed.style.setProperty('--paper-advance', advance);
+        lastProgress = advance;
+      }
+    };
+
+    const queueDraw = () => {
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+
+    const startFeed = () => {
+      if (!printer.naturalWidth) return;
+      window.addEventListener('scroll', queueDraw, { passive: true });
+      window.addEventListener('resize', queueDraw);
+      draw();
+    };
+
+    if (printer.complete) startFeed();
+    else printer.addEventListener('load', startFeed, { once: true });
+  }
+</script>

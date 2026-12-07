@@ -1162,6 +1162,84 @@ ul.service-cards {
 .footer-contact .contact-channels { margin-top: .75rem; font-weight: 690; }
 .footer-contact .contact-links { display: flex; flex-wrap: wrap; gap: .3rem .85rem; margin-top: .65rem; }
 .contact-links a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .2rem 0; font-weight: 700; }
+
+.footer-main-with-printer {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, .85fr);
+  gap: clamp(1.65rem, 4vw, 3.65rem);
+  padding-block-start: clamp(2.7rem, 5vw, 4.7rem);
+}
+
+.footer-main-with-printer .footer-contact {
+  margin-block-start: clamp(2.5rem, 7vw, 6.25rem);
+}
+
+.about-press { container-type: inline-size; }
+
+.about-printer {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 .28rem .26rem #2a30294d);
+  pointer-events: none;
+}
+
+.about-printer-face {
+  position: relative;
+  aspect-ratio: 4.65;
+  clip-path: polygon(
+    0 3%, 1% 0, 94.8% 0, 96.1% 8%, 98.25% 57.4%, 97.4% 73.8%,
+    93.9% 84.3%, 90% 94%, 87% 96.4%, 12.4% 96.4%, 9.3% 90%,
+    7.6% 65%, 7.4% 45%, 2.7% 27%, 0 26%
+  );
+}
+
+.about-printer-face img {
+  /* Frame the controls and casing above the paper in the supplied artwork. */
+  position: absolute;
+  top: -69.14%;
+  left: -12.92%;
+  width: 114.67%;
+  height: 237.04%;
+  max-width: none;
+}
+
+.about-press .about-paper-feed {
+  position: relative;
+  width: 73%;
+  margin: -1.05cqw auto 0;
+}
+
+.about-press .about-paper-feed::before {
+  position: absolute;
+  z-index: 3;
+  top: -.27rem;
+  inset-inline: -.34rem;
+  height: clamp(.45rem, 1.2cqw, .66rem);
+  border-radius: .12rem .12rem .24rem .24rem;
+  background: linear-gradient(#55534c 0 22%, #1a1b18 28% 72%, #3b3c35 77% 100%);
+  box-shadow: 0 .17rem .25rem #24281f4d;
+  pointer-events: none;
+  content: '';
+}
+
+.about-press .about-paper-window {
+  clip-path: inset(0 -1.4rem -1.85rem);
+}
+
+.about-press .about-paper {
+  padding: clamp(1.5rem, 4.2cqw, 2.65rem) clamp(.95rem, 4.75cqw, 2.85rem);
+  border: 1px solid #ded8c5;
+  border-top: 0;
+  border-radius: 0 0 .22rem .22rem;
+  background:
+    radial-gradient(#5e4d2115 .42px, transparent .72px) 0 0 / 5px 5px,
+    linear-gradient(180deg, #e7e0cf, #faf7eb 1.85rem, #fffdf4 100%);
+  box-shadow: .05rem .6rem 1.15rem #283d2526;
+  translate: 0 calc((var(--paper-advance, 1) - 1) * 100%);
+}
+
+.about-press .about-paper h2 { font-size: clamp(1.85rem, 8.15cqw, 4.35rem); }
+.about-press:focus-within .about-paper { translate: none; }
+
 .footer-strip { border-top: 1px solid #dbe6d3; }
 .footer-inner {
   display: flex;
@@ -1243,6 +1321,8 @@ ul.service-cards {
   .mobile-menu { display: block; }
   .brand img { width: 2.85rem; height: 2.85rem; }
   .hero-grid, .service-hero, .notes-layout, .footer-main { grid-template-columns: minmax(0, 1fr); }
+  .footer-main-with-printer .footer-contact { margin-block-start: 0; }
+  .about-press .about-paper-feed { width: 74%; }
   .hero-grid { padding-top: 2.55rem; padding-bottom: 2.6rem; }
   .hero h1 { font-size: clamp(3.1rem, 13.2vw, 6.5rem); }
   .hero-intro { margin-top: 1.22rem; }
@@ -1278,4 +1358,5 @@ ul.service-cards {
   }
   .press-art .art-shape { translate: none; }
   .service-paper { display: none; }
+  .about-press .about-paper { translate: none; }
 }

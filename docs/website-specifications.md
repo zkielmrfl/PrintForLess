@@ -16,6 +16,8 @@ The homepage opens with a staggered collage of interactive service tiles. A cont
 
 Printing Services uses a centered heading and four rounded cards hung from a shared string like banderitas. The supplied craft-table background sits inside the white torn edges and emerald paper border. On smaller screens, the string moves with the cards when visitors swipe or use the arrow buttons. Scrolling down moves scissors across the crumpled emerald cover with the origami logo. The cut exposes pale torn fibers as the two halves separate to reveal the section. Scrolling back up reverses the cut so it can play again. The heading and cards are immediately visible with reduced motion or when a card or arrow receives keyboard focus.
 
+On the homepage, the About text feeds out of the supplied origami printer on a sheet of paper as visitors scroll. The Contact card sits beside the printout on wider screens and below it on phones. The full sheet is available immediately with reduced motion or when About receives focus.
+
 The website’s illustrations are decorative interface art. The catalog and service showcases use owner-approved photos and descriptions of real work.
 
 ## Website pages

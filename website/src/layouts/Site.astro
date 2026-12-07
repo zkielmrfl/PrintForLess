@@ -8,9 +8,10 @@ import Header from '../components/Header.astro';
 interface Props {
   title?: string;
   description: string;
+  printAbout?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, printAbout = false } = Astro.props;
 const pageTitle = title ? `${title} | Marfs: Print for Less` : 'Marfs: Print for Less | Custom Printing & Keepsakes';
 ---
 <!doctype html>
@@ -30,7 +31,7 @@ const pageTitle = title ? `${title} | Marfs: Print for Less` : 'Marfs: Print for
       <slot />
     </main>
     <footer class="site-footer">
-      <Contact />
+      <Contact printAbout={printAbout} />
       <div class="footer-strip">
         <div class="wrap footer-inner">
           <a class="footer-brand" href="/">Marfs: Print for Less</a>
