@@ -103,39 +103,30 @@ const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPa
     updateControls();
   }
 
-  if (section && gallery && paper && !reducedMotion.matches) {
+  if (section && gallery && paper) {
     let frame = 0;
     let previousProgress = -1;
+    let revealedForFocus = false;
     const clamp = (value: number) => Math.max(0, Math.min(1, value));
-
-    const reveal = () => {
-      paper.hidden = true;
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', queueDraw);
-      window.removeEventListener('resize', queueDraw);
-      gallery.removeEventListener('focusin', reveal);
-      reducedMotion.removeEventListener('change', reveal);
-    };
 
     const draw = () => {
       frame = 0;
       const bounds = section.getBoundingClientRect();
+      if (bounds.top >= innerHeight) revealedForFocus = false;
       const center = bounds.top + bounds.height / 2;
       const progress = clamp((innerHeight * .9 - center) / (innerHeight * .38));
-      if (progress === 1) {
-        reveal();
-        return;
-      }
-      if (progress === previousProgress) return;
-      previousProgress = progress;
+      const showCover = progress < 1 && !revealedForFocus && !reducedMotion.matches;
 
-      const cut = clamp(progress / .74);
-      const separation = clamp((progress - .74) / .26);
-      const opening = 4 + 13 * Math.sin(cut * Math.PI * 9) ** 2;
-      paper.style.setProperty('--cut-position', cut.toFixed(4));
-      paper.style.setProperty('--paper-separation', (separation ** 2).toFixed(4));
-      paper.style.setProperty('--scissor-opening', `${opening.toFixed(2)}deg`);
-      paper.hidden = false;
+      if (showCover && progress !== previousProgress) {
+        previousProgress = progress;
+        const cut = clamp(progress / .74);
+        const separation = clamp((progress - .74) / .26);
+        const opening = 4 + 13 * Math.sin(cut * Math.PI * 9) ** 2;
+        paper.style.setProperty('--cut-position', cut.toFixed(4));
+        paper.style.setProperty('--paper-separation', (separation ** 2).toFixed(4));
+        paper.style.setProperty('--scissor-opening', `${opening.toFixed(2)}deg`);
+      }
+      paper.toggleAttribute('hidden', !showCover);
     };
 
     const queueDraw = () => {
@@ -144,9 +135,11 @@ const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPa
 
     window.addEventListener('scroll', queueDraw, { passive: true });
     window.addEventListener('resize', queueDraw);
-    gallery.addEventListener('focusin', reveal);
-    reducedMotion.addEventListener('change', reveal);
+    gallery.addEventListener('focusin', () => {
+      revealedForFocus = true;
+      paper.hidden = true;
+    });
+    reducedMotion.addEventListener('change', queueDraw);
     draw();
   }
-
 </script>

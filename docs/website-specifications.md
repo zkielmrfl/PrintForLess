@@ -2,7 +2,7 @@
 
 Status: Working specification with an initial Astro build
 
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 
 ## Purpose
 
@@ -14,7 +14,7 @@ Use a playful print-shop style with a soft mint introduction, a sticky glass hea
 
 The homepage opens with a staggered collage of interactive service tiles. A continuously scrolling banner separates the introduction from the product catalog. It moves more slowly when reduced motion is enabled. Category controls and the photo viewer support touch and keyboard input.
 
-Printing Services uses a centered heading and four horizontal cards on a green sheet with torn-paper edges. On smaller screens, visitors can swipe through the cards or use the arrow buttons. Scrolling moves scissors across the center of a full-width paper cover. The two halves separate to reveal the section. The heading and cards are immediately visible with reduced motion or when a card or arrow receives keyboard focus.
+Printing Services uses a centered heading and four horizontal cards on a green sheet with torn-paper edges. On smaller screens, visitors can swipe through the cards or use the arrow buttons. Scrolling down moves scissors across the full-width origami logo cover and separates the two halves to reveal the section. Scrolling back up reverses the cut so it can play again. The heading and cards are immediately visible with reduced motion or when a card or arrow receives keyboard focus.
 
 The website’s illustrations are decorative interface art. The catalog and service showcases use owner-approved photos and descriptions of real work.
 
