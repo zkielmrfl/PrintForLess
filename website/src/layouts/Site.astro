@@ -4,6 +4,7 @@ import '@fontsource-variable/dm-sans';
 import '../styles/site.css';
 import Contact from '../components/Contact.astro';
 import Header from '../components/Header.astro';
+import { tornPaperEdge } from '../lib/paper';
 
 interface Props {
   title?: string;
@@ -13,6 +14,7 @@ interface Props {
 
 const { title, description, printAbout = false } = Astro.props;
 const pageTitle = title ? `${title} | Marfs: Print for Less` : 'Marfs: Print for Less | Custom Printing & Keepsakes';
+const footerEdge = `--torn-footer-top: ${tornPaperEdge('top', .22)}`;
 ---
 <!doctype html>
 <html lang="en">
@@ -32,7 +34,7 @@ const pageTitle = title ? `${title} | Marfs: Print for Less` : 'Marfs: Print for
     </main>
     <footer class="site-footer">
       <Contact printAbout={printAbout} />
-      <div class="footer-strip">
+      <div class="footer-strip" style={footerEdge}>
         <div class="wrap footer-inner">
           <a class="footer-brand" href="/">Marfs: Print for Less</a>
           <nav aria-label="Footer navigation">

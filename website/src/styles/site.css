@@ -1,6 +1,7 @@
 :root {
   --paper: #faf7ef;
   --paper-light: #fffdf7;
+  --printing-paper: #0b573d url('/decor/printing-cover-paper.webp') center / cover no-repeat;
   --ink: #22201d;
   --muted: #5d584f;
   --line: #d3cbbd;
@@ -757,7 +758,6 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
 .photo-caption h3 { font-size: clamp(1.5rem, 4.2vw, 2.25rem); line-height: 1.15; }
 
 .services-section {
-  --printing-paper: #0b573d url('/decor/printing-cover-paper.webp') center / cover no-repeat;
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -1164,61 +1164,58 @@ ul.service-cards {
 .contact-links a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .2rem 0; font-weight: 700; }
 
 .footer-main-with-printer {
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, .85fr);
-  gap: clamp(1.65rem, 4vw, 3.65rem);
-  padding-block-start: clamp(2.7rem, 5vw, 4.7rem);
+  --printer-frame-width: 1540;
+  --printer-crop-left: 0;
+  container-type: inline-size;
+  width: min(89%, 100rem);
+  margin-inline: max(1.125%, calc((100% - 110rem) / 2)) auto;
+  /* The first two tracks line up the printout with the outlet in the artwork. */
+  grid-template-columns: 13.31% minmax(0, 40.52%) 13.1% minmax(0, 1fr) .65%;
+  align-items: start;
+  gap: 0;
+  padding-block: clamp(.75rem, 1vw, 1.2rem) clamp(1.9rem, 3vw, 3.15rem);
 }
 
 .footer-main-with-printer .footer-contact {
-  margin-block-start: clamp(2.5rem, 7vw, 6.25rem);
+  grid-area: 2 / 4;
+  margin-block-start: clamp(1.25rem, 3cqw, 3rem);
+  background: #dcebd1;
 }
 
-.about-press { container-type: inline-size; }
+.about-press {
+  grid-area: 2 / 2;
+  container-type: inline-size;
+  margin-block-start: calc(-100cqw * 10 / var(--printer-frame-width));
+  scroll-margin-top: calc(100cqw * 215 / var(--printer-frame-width) + .85rem);
+}
 
 .about-printer {
   position: relative;
-  z-index: 2;
-  filter: drop-shadow(0 .28rem .26rem #2a30294d);
+  z-index: 1;
+  grid-area: 1 / 1 / 2 / -1;
+  filter: drop-shadow(0 .42rem .47rem #263e2d45);
   pointer-events: none;
 }
 
 .about-printer-face {
   position: relative;
-  aspect-ratio: 4.65;
+  overflow: hidden;
+  aspect-ratio: var(--printer-frame-width) / 225;
   clip-path: polygon(
-    0 3%, 1% 0, 94.8% 0, 96.1% 8%, 98.25% 57.4%, 97.4% 73.8%,
-    93.9% 84.3%, 90% 94%, 87% 96.4%, 12.4% 96.4%, 9.3% 90%,
-    7.6% 65%, 7.4% 45%, 2.7% 27%, 0 26%
+    4.42% 1.9%, 96.23% 1.9%, 99.6% 25.4%, 99.55% 64.6%,
+    96.26% 86%, 62.88% 86%, 59.2% 97.2%, 53.83% 97.2%,
+    53.83% 95.55%, 13.31% 95.55%, 13.31% 97.2%, 5.05% 97.2%,
+    .59% 64.7%, .34% 32.5%
   );
 }
 
 .about-printer-face img {
-  /* Frame the controls and casing above the paper in the supplied artwork. */
   position: absolute;
-  top: -69.14%;
-  left: -12.92%;
-  width: 114.67%;
-  height: 237.04%;
+  inset-block-start: 0;
+  inset-inline-start: calc(-100% * var(--printer-crop-left) / var(--printer-frame-width));
+  width: calc(100% * 1540 / var(--printer-frame-width));
+  height: 100%;
   max-width: none;
-}
-
-.about-press .about-paper-feed {
-  position: relative;
-  width: 73%;
-  margin: -1.05cqw auto 0;
-}
-
-.about-press .about-paper-feed::before {
-  position: absolute;
-  z-index: 3;
-  top: -.27rem;
-  inset-inline: -.34rem;
-  height: clamp(.45rem, 1.2cqw, .66rem);
-  border-radius: .12rem .12rem .24rem .24rem;
-  background: linear-gradient(#55534c 0 22%, #1a1b18 28% 72%, #3b3c35 77% 100%);
-  box-shadow: 0 .17rem .25rem #24281f4d;
-  pointer-events: none;
-  content: '';
 }
 
 .about-press .about-paper-window {
@@ -1226,28 +1223,53 @@ ul.service-cards {
 }
 
 .about-press .about-paper {
-  padding: clamp(1.5rem, 4.2cqw, 2.65rem) clamp(.95rem, 4.75cqw, 2.85rem);
-  border: 1px solid #ded8c5;
+  min-height: 62cqw;
+  padding: clamp(1.55rem, 8.6cqw, 3.1rem) clamp(.95rem, 8.9cqw, 3rem);
+  border: 1px solid #ded3b6;
   border-top: 0;
-  border-radius: 0 0 .22rem .22rem;
+  border-radius: 0 0 .12rem .12rem;
   background:
-    radial-gradient(#5e4d2115 .42px, transparent .72px) 0 0 / 5px 5px,
-    linear-gradient(180deg, #e7e0cf, #faf7eb 1.85rem, #fffdf4 100%);
-  box-shadow: .05rem .6rem 1.15rem #283d2526;
+    radial-gradient(#7d5c2216 .42px, transparent .72px) 0 0 / 5px 5px,
+    linear-gradient(170deg, #ecdfc3, #fff9e7 2.55rem, #faf0d9 100%);
+  box-shadow: .05rem .65rem 1.12rem #283d2533;
   translate: 0 calc((var(--paper-advance, 1) - 1) * 100%);
 }
 
-.about-press .about-paper h2 { font-size: clamp(1.85rem, 8.15cqw, 4.35rem); }
+.about-press .about-paper h2 { font-size: clamp(1.8rem, 10.8cqw, 4.35rem); }
+.about-press .about-paper h2 + p { font-size: clamp(.96rem, 3.5cqw, 1.1rem); }
 .about-press:focus-within .about-paper { translate: none; }
 
-.footer-strip { border-top: 1px solid #dbe6d3; }
+.footer-strip {
+  position: relative;
+  isolation: isolate;
+  color: var(--paper-light);
+}
+
+.footer-strip::before,
+.footer-strip::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  clip-path: polygon(var(--torn-footer-top), 100% 100%, 0 100%);
+  pointer-events: none;
+  content: '';
+}
+
+.footer-strip::before { background: #fffef8; }
+.footer-strip::after {
+  inset-block-start: .2rem;
+  background: linear-gradient(#06322260, #082e2182), var(--printing-paper);
+}
+
+.footer-strip a:focus-visible { outline-color: #fff2ba; }
+
 .footer-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: .15rem 1.5rem;
-  padding-block: .65rem;
+  padding-block: .88rem .65rem;
   font-size: .875rem;
 }
 .footer-brand {
@@ -1321,8 +1343,25 @@ ul.service-cards {
   .mobile-menu { display: block; }
   .brand img { width: 2.85rem; height: 2.85rem; }
   .hero-grid, .service-hero, .notes-layout, .footer-main { grid-template-columns: minmax(0, 1fr); }
-  .footer-main-with-printer .footer-contact { margin-block-start: 0; }
-  .about-press .about-paper-feed { width: 74%; }
+  .footer-main-with-printer {
+    --printer-frame-width: 860;
+    --printer-crop-left: 72;
+    width: min(100% - var(--gutter) * 2, 34rem);
+    margin-inline: auto;
+    grid-template-columns: 15.47% minmax(0, 72.55%) 1fr;
+  }
+  .footer-main-with-printer .footer-contact {
+    grid-area: 3 / 1 / 4 / -1;
+    margin-block-start: clamp(1.65rem, 5vw, 2.65rem);
+  }
+  .about-printer-face {
+    clip-path: polygon(
+      2% 1.9%, 97.8% 1.9%, 100% 10%, 100% 85.5%, 97.3% 96.9%,
+      88.02% 96.9%, 88.02% 95.55%, 15.47% 95.55%, 15.47% 97%,
+      1% 97%, 0 90%, 0 9.5%
+    );
+  }
+  .about-press .about-paper { padding-inline: clamp(.9rem, 6.65cqw, 1.65rem); }
   .hero-grid { padding-top: 2.55rem; padding-bottom: 2.6rem; }
   .hero h1 { font-size: clamp(3.1rem, 13.2vw, 6.5rem); }
   .hero-intro { margin-top: 1.22rem; }

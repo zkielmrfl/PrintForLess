@@ -8,14 +8,14 @@ interface Props {
 const { printAbout = false } = Astro.props;
 ---
 <div class:list={['footer-main', 'wrap', { 'footer-main-with-printer': printAbout }]}>
-  <section id="about" class:list={['footer-about', { 'about-press': printAbout }]} aria-label="About Marfs" tabindex="-1">
-    {printAbout && (
-      <div class="about-printer" aria-hidden="true">
-        <div class="about-printer-face">
-          <img src="/decor/origami-printer.webp" alt="" width="1376" height="768" loading="lazy" decoding="async" />
-        </div>
+  {printAbout && (
+    <div class="about-printer" aria-hidden="true">
+      <div class="about-printer-face">
+        <img src="/decor/wide-origami-printer.webp" alt="" width="1540" height="225" loading="lazy" decoding="async" />
       </div>
-    )}
+    </div>
+  )}
+  <section id="about" class:list={['footer-about', { 'about-press': printAbout }]} aria-label="About Marfs" tabindex="-1">
     <div class="about-paper-feed">
       <div class="about-paper-window">
         <div class="about-paper">
@@ -44,9 +44,9 @@ const { printAbout = false } = Astro.props;
 </div>
 
 <script>
-  const about = document.querySelector<HTMLElement>('.about-press');
-  const feed = about?.querySelector<HTMLElement>('.about-paper-feed');
-  const printer = about?.querySelector<HTMLImageElement>('.about-printer img');
+  const layout = document.querySelector<HTMLElement>('.footer-main-with-printer');
+  const feed = layout?.querySelector<HTMLElement>('.about-paper-feed');
+  const printer = layout?.querySelector<HTMLImageElement>('.about-printer img');
 
   if (feed && printer) {
     let frame = 0;
