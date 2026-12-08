@@ -1,0 +1,74 @@
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import type { CatalogEntry } from './catalog';
+import { products } from './content';
+
+const photos = import.meta.glob<ImageMetadata>(
+  '../../../assets/product-photos/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
+  { eager: true, import: 'default' },
+);
+const categoryNames = new Map<string, string>(products);
+
+const photoTitles: Record<string, string> = {
+  '844190417_1430090659287693_6929275013869425619_n.jpg': 'Printed Christmas Angpao',
+  '846612788_1430090732621019_1917524729480257262_n.jpg': 'Personalized Holiday Angpao',
+  '561799762_1129476182682477_3816031407983438915_n.jpg': 'Spiral Desk Calendars',
+  '565358094_1129475982682497_6347812455079403640_n.jpg': 'Personalized Photo Desk Calendar',
+  '843839880_1428342646129161_8211662210743507993_n.jpg': 'Christmas Stationery Set',
+  '846485900_1431422679154491_6144223157801823481_n.jpg': 'Christmas Treat Packs',
+  '852759604_1432909542339138_5815936116088176635_n.jpg': 'Personalized Christmas Ornaments',
+  '567891606_1130250982604997_9108217325655742186_n.jpg': 'Custom Birthday Treat Packaging',
+  '658140915_1256430193320408_7598834936944369664_n.jpg': 'Custom Event Rosettes',
+  '846705026_1431398509156908_3086494738733342776_n.jpg': 'Custom Holographic Cake Toppers',
+  '842087199_1428342769462482_57267939663676804_n.jpg': 'Custom Name Fridge Magnets',
+  '769222509_1372112108418882_6766667655961586776_n.jpg': 'Custom Printed Lanyards',
+  '843976376_1428993029397456_7157800026331345551_n.jpg': 'Personalized Butterfly Notebook',
+  '844220330_1428993089397450_3246436843637003637_n.jpg': 'Personalized Notebooks',
+  '844444977_1430295635933862_7571369014376996553_n.jpg': 'Personalized Notepads',
+  '848481897_1431049742525118_5899066698480739881_n.jpg': 'Orange Stationery Set',
+  '848833533_1431049855858440_8560562325147190120_n.jpg': 'Pink Stationery Set',
+  '849427779_1431049792525113_9195661959244212698_n.jpg': 'Purple Stationery Set',
+  '838650681_1423965459900213_7573512608971257854_n.jpg': 'Pastel Novelty Pens',
+  '840264598_1423965603233532_2140679364828614086_n.jpg': 'Personalized Name Pens',
+  '536273275_1084725560490873_3672114365845407691_n.jpg': 'Custom Portrait Display',
+  '547370330_1103530431943719_8876337599138755533_n.jpg': 'Printed Portrait Sheets',
+  '595141887_1172578815038880_268429123838868266_n.jpg': 'Round Portrait Keepsakes',
+  '842717798_1428342136129212_2107301469160625047_n.jpg': 'Holographic Photo Magnet',
+  '843041950_1428342352795857_2623202779130650539_n.jpg': 'Social Media Photo Magnets',
+  '844105488_1428342266129199_8424451817336830350_n.jpg': 'Illustrated Family Photo Prints',
+  '844138209_1428342049462554_2865923575032262918_n.jpg': 'Custom Party Photo Magnets',
+  '802460003_1400099375620155_4212004347892314329_n.jpg': 'Teachers’ Day Printed Pouches',
+  '802680801_1400099445620148_7622251786796398948_n.jpg': 'Custom Teacher Gift Pouches',
+  '503272519_1024455569851206_6324701877463098913_n.jpg': 'Personalized School Name Tags',
+  '518313271_1050935127203250_5965725616786144331_n.jpg': 'Alphabet Flashcards',
+  '615465027_1199884072308354_4558268580474557689_n.jpg': 'Multiplication Charts',
+  '616818377_1199884122308349_2362773775062719325_n.jpg': 'Illustrated Math Practice Sheets',
+  '720398860_1321334796829947_5398383446814239800_n.jpg': 'Classroom Subject Labels',
+  '722408796_1321334933496600_1975990682787981835_n.jpg': 'Personalized School Name Labels',
+};
+
+export async function loadLocalProducts(): Promise<CatalogEntry[]> {
+  const listed = Object.entries(photos).flatMap(([path, source]) => {
+    const [folder, filename] = path.split('/').slice(-2);
+    const category = folder.toLowerCase().replaceAll('_', '-');
+    const label = categoryNames.get(category);
+    return label ? [{ source, title: photoTitles[filename] ?? label, category }] : [];
+  });
+
+  return Promise.all(listed.map(async ({ source, title, category }) => {
+    const [thumbnail, image] = await Promise.all([560, 1440].map((width) => getImage({
+      src: source,
+      width: Math.min(width, source.width),
+      format: 'webp',
+      quality: 84,
+    })));
+
+    return {
+      title,
+      kind: 'product',
+      image: image.src,
+      thumbnail: thumbnail.src,
+      categories: [category],
+    };
+  }));
+}

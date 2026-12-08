@@ -68,6 +68,8 @@ The owner is the sole day-to-day content manager; the developer may also have ac
 
 ## Content publishing
 
+Before Sanity is configured, the homepage displays photos from the category folders in `assets/product-photos/`. Use category names such as `notes` and `personalized_decor`. The website creates smaller gallery images and larger photos for the viewer from those source files.
+
 The gallery can fetch published photos and categories from Sanity at runtime after setup. Once the site is connected, owners' gallery updates appear on a new visit or refresh, subject to Sanity CDN caching. Code and design changes require a new deployment.
 
 For setup, copy `website/.env.example` to `website/.env`, set the public project ID and dataset, and allow the local and deployed origins in Sanity CORS. The public dataset is for approved website content. The gallery uses these document types.

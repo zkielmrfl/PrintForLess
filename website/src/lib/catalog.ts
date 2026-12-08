@@ -1,5 +1,7 @@
 import { fetchShowcase, hasSanity, photoUrl, type ShowcaseEntry } from './sanity';
 
+export type CatalogEntry = Omit<ShowcaseEntry, 'image'> & { image: string; thumbnail: string };
+
 export function mountCatalog(root: HTMLElement) {
   const isHome = root.dataset.catalog === 'home';
   const filters = root.querySelector<HTMLElement>('[data-category-filters]')!;
@@ -16,17 +18,17 @@ export function mountCatalog(root: HTMLElement) {
   const kind = dialog.querySelector<HTMLElement>('[data-photo-kind]')!;
   const close = dialog.querySelector<HTMLButtonElement>('.dialog-close')!;
 
-  let items: ShowcaseEntry[] = [];
+  let items: CatalogEntry[] = root.dataset.localProducts ? JSON.parse(root.dataset.localProducts) : [];
   let active = '';
   let state: 'idle' | 'loading' | 'ready' | 'error' = 'idle';
   let opener: HTMLButtonElement | undefined;
 
   const buttons = () => [...filters.querySelectorAll<HTMLButtonElement>('[data-category]')];
-  const kindLabel = (entry: ShowcaseEntry) => entry.kind === 'product' ? 'Current product' : 'Past work';
+  const kindLabel = (entry: CatalogEntry) => entry.kind === 'product' ? 'Current product' : 'Past work';
 
-  function openPhoto(entry: ShowcaseEntry, trigger: HTMLButtonElement) {
+  function openPhoto(entry: CatalogEntry, trigger: HTMLButtonElement) {
     opener = trigger;
-    fullPhoto.src = photoUrl(entry.image, 1440);
+    fullPhoto.src = entry.image;
     fullPhoto.alt = entry.alt || entry.title;
     title.textContent = entry.title;
     kind.textContent = kindLabel(entry);
@@ -35,7 +37,7 @@ export function mountCatalog(root: HTMLElement) {
     dialog.showModal();
   }
 
-  function makeCard(entry: ShowcaseEntry) {
+  function makeCard(entry: CatalogEntry) {
     const item = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
@@ -43,7 +45,7 @@ export function mountCatalog(root: HTMLElement) {
     button.addEventListener('click', () => openPhoto(entry, button));
 
     const image = document.createElement('img');
-    image.src = photoUrl(entry.image, 640);
+    image.src = entry.thumbnail;
     image.alt = '';
     image.loading = 'lazy';
     image.decoding = 'async';
@@ -76,7 +78,7 @@ export function mountCatalog(root: HTMLElement) {
     if (isHome) list.scrollTop = 0;
     if (reset) reset.hidden = !active || hasResults || state === 'loading' || state === 'error';
     retry.hidden = state !== 'error';
-    status.classList.toggle('sr-only', isHome && hasResults && state === 'ready');
+    status.classList.toggle('sr-only', isHome && hasResults);
 
     if (state === 'loading') message.textContent = 'Loading photos…';
     else if (state === 'error') message.textContent = 'The photos couldn’t load. Try again in a moment.';
@@ -94,7 +96,11 @@ export function mountCatalog(root: HTMLElement) {
 
     try {
       const result = await fetchShowcase(root.dataset.catalog ?? 'home');
-      items = result.items;
+      items = result.items.map((entry) => ({
+        ...entry,
+        image: photoUrl(entry.image, 1440),
+        thumbnail: photoUrl(entry.image, 640),
+      }));
       if (result.categories.length > 0) {
         const previous = buttons();
         const focusedCategory = previous.find((button) => button === document.activeElement)?.dataset.category;
@@ -152,4 +158,5 @@ export function mountCatalog(root: HTMLElement) {
   });
 
   if (hasSanity) void load();
+  else render();
 }

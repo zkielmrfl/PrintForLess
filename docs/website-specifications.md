@@ -30,6 +30,8 @@ The home page is the default landing page and showcases products currently offer
 
 Categories with products show a clear liquid-glass tray with square photos inset into sage-green glass cards. The tray shows four cards per row on desktop and two on phones, with up to two rows visible and a vertical scrollbar for additional rows. Empty categories show “Photos of Marfs’ work will appear here as they’re added.”
 
+The local homepage catalog uses the category folders in `assets/product-photos/` until Sanity is configured. Square previews open a larger photo in the viewer.
+
 Initial categories supplied by the owner: Event, Christmas, Angpao, Fridge Magnet, Pouch, Tote Bag, Pen, Lanyard, Notes, Calendar, Personalized Decor, and School. Labels can be refined with the owner. The owner can manage categories in the CMS.
 
 ### Event Booking

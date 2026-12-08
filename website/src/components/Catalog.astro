@@ -1,4 +1,7 @@
 ---
+import { loadLocalProducts } from '../lib/local-products';
+import { hasSanity } from '../lib/sanity';
+
 interface Props {
   scope: string;
   title: string;
@@ -8,8 +11,16 @@ interface Props {
 const { scope, categories, title } = Astro.props;
 const isHome = scope === 'home';
 const sectionId = isHome ? 'products' : 'photos';
+const localProducts = isHome && !hasSanity ? await loadLocalProducts() : [];
 ---
-<section class="catalog-section" id={sectionId} aria-labelledby={`${sectionId}-heading`} data-catalog={scope} tabindex="-1">
+<section
+  class="catalog-section"
+  id={sectionId}
+  aria-labelledby={`${sectionId}-heading`}
+  data-catalog={scope}
+  data-local-products={localProducts.length ? JSON.stringify(localProducts) : undefined}
+  tabindex="-1"
+>
   <div class="wrap catalog-wrap">
     <h2 class="catalog-heading" id={`${sectionId}-heading`}>{title}</h2>
     <div class="category-filters" role="group" aria-label="Filter by category" data-category-filters hidden>
