@@ -5,6 +5,30 @@ export const products = [
   ['personalized-decor', 'Personalized Decor'], ['school', 'School'],
 ] as const;
 
+export const featuredProducts = [
+  {
+    name: 'Personalized Notebooks',
+    image: 'personalized-notebooks.webp',
+    alt: 'Seven notebooks with personalized names and cover designs',
+    width: 742,
+    height: 1050,
+  },
+  {
+    name: 'Custom Birthday Packaging',
+    image: 'birthday-packaging.webp',
+    alt: 'A colorful custom-printed birthday treat wrapper with a birthday portrait',
+    width: 788,
+    height: 1050,
+  },
+  {
+    name: 'Personalized Photo Prints',
+    image: 'photo-prints.webp',
+    alt: 'A spread of printed photo cards with illustrated family portraits',
+    width: 788,
+    height: 1050,
+  },
+] as const;
+
 export const schoolSupplies = [
   ['notebooks', 'Notebooks'], ['pens', 'Pens'], ['practice-materials', 'Practice Materials'],
   ['lanyards', 'Lanyards'], ['planners', 'Planners'], ['name-tags', 'Name Tags'],
@@ -16,7 +40,6 @@ export const services = [
     slug: 'event-booking',
     ink: 'orchid',
     name: 'Event Booking',
-    tab: 'Events',
     intro: 'An on-site printing booth for birthdays, weddings, and other celebrations.',
     detail: 'Give your guests a keepsake they can help make during the celebration.',
     examplesTitle: 'A birthday souvenir booth',
@@ -27,7 +50,6 @@ export const services = [
     slug: 'bulk-and-custom-orders',
     ink: 'honey',
     name: 'Bulk & Custom Orders',
-    tab: 'Bulk orders',
     intro: 'Customized printing for larger orders, packages, and group projects.',
     detail: 'Tell Marfs what you need, how many, and when. The owner can confirm what’s possible.',
     examplesTitle: 'Past bulk orders',
@@ -38,7 +60,6 @@ export const services = [
     slug: 'school-supplies',
     ink: 'sky',
     name: 'School Supplies',
-    tab: 'School',
     intro: 'Personalized notebooks, lanyards, labels, and other classroom essentials.',
     detail: '',
     examplesTitle: '',
@@ -49,7 +70,6 @@ export const services = [
     slug: 'portrait-prints',
     ink: 'peach',
     name: 'Portrait Prints',
-    tab: 'Portraits',
     intro: 'Photo printing for family portraits, graduations, and other moments.',
     detail: 'Ask Marfs about printing a photo you want to display, give, or keep.',
     examplesTitle: 'Photos you can print',

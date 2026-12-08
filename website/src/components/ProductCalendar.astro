@@ -1,0 +1,120 @@
+---
+import { featuredProducts } from '../lib/content';
+---
+
+<section class="hero-calendar" aria-label="Featured products" data-product-calendar>
+  <div class="calendar-stage" data-calendar-stage>
+    <div class="calendar-pages">
+      {featuredProducts.map(({ name, image, alt, width, height }, index) => (
+        <figure class="calendar-sheet" data-calendar-sheet hidden={index !== 0}>
+          <div class="calendar-photo">
+            <img src={`/products/featured/${image}`} alt={alt} width={width} height={height} decoding="async" />
+          </div>
+          <figcaption>{name}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+  <div class="calendar-controls" data-calendar-controls hidden>
+    <button type="button" data-calendar-playback>Pause</button>
+    <button type="button" data-calendar-next>Next sample <span aria-hidden="true">→</span></button>
+  </div>
+</section>
+
+<script>
+  async function setupCalendar(calendar: HTMLElement) {
+    const stage = calendar.querySelector<HTMLElement>('[data-calendar-stage]');
+    const controls = calendar.querySelector<HTMLElement>('[data-calendar-controls]');
+    const playback = calendar.querySelector<HTMLButtonElement>('[data-calendar-playback]');
+    const next = calendar.querySelector<HTMLButtonElement>('[data-calendar-next]');
+    const sheets = [...calendar.querySelectorAll<HTMLElement>('[data-calendar-sheet]')];
+    if (!stage || !controls || !playback || !next) return;
+
+    const decoded = await Promise.allSettled(sheets.map((sheet) => sheet.querySelector('img')!.decode()));
+    const pages = sheets.filter((_, index) => decoded[index].status === 'fulfilled');
+    if (pages.length === 0) return;
+    sheets[0].hidden = sheets[0] !== pages[0];
+    pages[0].hidden = false;
+    if (pages.length === 1) return;
+
+    const displayTime = 2000;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let paused = reducedMotion.matches;
+    let inView = false;
+    let active = 0;
+    let timer = 0;
+    let departing: HTMLElement | undefined;
+
+    function schedule() {
+      window.clearTimeout(timer);
+      if (!paused && inView && !document.hidden && !departing) {
+        timer = window.setTimeout(advance, displayTime);
+      }
+    }
+
+    function advance() {
+      if (departing) return;
+      window.clearTimeout(timer);
+
+      const previous = pages[active];
+      active = (active + 1) % pages.length;
+      const current = pages[active];
+      current.hidden = false;
+      current.removeAttribute('aria-hidden');
+      previous.setAttribute('aria-hidden', 'true');
+
+      if (reducedMotion.matches) {
+        previous.hidden = true;
+        schedule();
+      } else {
+        departing = previous;
+        departing.setAttribute('data-departing', '');
+      }
+    }
+
+    function finishPeel() {
+      if (!departing) return;
+      departing.hidden = true;
+      departing.removeAttribute('data-departing');
+      departing = undefined;
+      schedule();
+    }
+
+    const onPeelEnd = (event: AnimationEvent) => {
+      if (event.target === departing && event.animationName === 'calendar-sheet-fall') finishPeel();
+    };
+
+    const updatePlayback = () => {
+      playback.textContent = paused ? 'Play' : 'Pause';
+      playback.setAttribute('aria-label', paused ? 'Play featured products' : 'Pause featured products');
+      schedule();
+    };
+
+    playback.addEventListener('click', () => {
+      paused = !paused;
+      updatePlayback();
+    });
+    next.addEventListener('click', advance);
+    stage.addEventListener('animationend', onPeelEnd);
+    stage.addEventListener('animationcancel', onPeelEnd);
+    document.addEventListener('visibilitychange', schedule);
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches) {
+        paused = true;
+        finishPeel();
+      }
+      updatePlayback();
+    });
+
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= .2;
+      schedule();
+    }, { threshold: .2 });
+    visibility.observe(stage);
+    controls.hidden = false;
+    updatePlayback();
+  }
+
+  const calendar = document.querySelector<HTMLElement>('[data-product-calendar]');
+  if (calendar) void setupCalendar(calendar);
+</script>

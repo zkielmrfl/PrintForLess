@@ -47,8 +47,8 @@ The owner should be able to manage categories, products, photos, and featured wo
 
 ## Design direction
 
-- Use a playful print-shop look with a mint hero, a sticky glass header, a layered service collage, and a two-column contact footer. Service palettes add violet, yellow, blue, and peach.
-- Help visitors explore with the interactive service collage, category filters, and a continuously scrolling banner. Support keyboard navigation and touch, and slow the banner when reduced motion is enabled.
+- Use a playful print-shop look with a folded-paper hero, a sticky glass header, a tear-off calendar of featured products, and a two-column contact footer. Service palettes add violet, yellow, blue, and peach.
+- Help visitors explore with the product calendar, category filters, and a continuously scrolling banner. Support keyboard navigation and touch. Start the calendar paused and slow the banner when reduced motion is enabled.
 - Use the supplied logo artwork. The original is in `assets/brand/` and the website clips the outer background from the optimized copy when displaying it.
 - Use approved photos of Marfs’ actual work in the showcase. Obtain permission before publishing client photographs.
 

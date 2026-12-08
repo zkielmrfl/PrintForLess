@@ -2,7 +2,7 @@
 
 Status: Working specification with an initial Astro build
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 ## Purpose
 
@@ -12,7 +12,7 @@ Create the official website for Marfs: Print for Less. Its main purpose is to cr
 
 Use a playful print-shop style with a soft mint introduction, a sticky glass header, and green accents drawn from the logo. Give the four services their own supporting colors so the site can suit a range of audiences and occasions. Display the supplied logo as a circular mark with its outer background removed in the header. Close each page with the two-column About and Contact layout from the earlier mockup.
 
-The homepage opens with a staggered collage of interactive service tiles. A continuously scrolling banner separates the introduction from the product catalog. It moves more slowly when reduced motion is enabled. Category controls and the photo viewer support touch and keyboard input.
+The homepage opens with a folded-paper background and an origami calendar showcasing personalized notebooks, custom birthday packaging, and personalized photo prints. Each sample displays for two seconds before its sheet peels away from the binding, drops, and fades to reveal the next sample. The calendar loops and offers pause and next-sample controls. With reduced motion, the calendar starts paused and pages change immediately. A continuously scrolling banner separates the introduction from the product catalog. It moves more slowly when reduced motion is enabled. Category controls and the photo viewer support touch and keyboard input.
 
 Printing Services uses a centered heading and four rounded cards hung from a shared string like banderitas. The supplied craft-table background sits inside the white torn edges and emerald paper border. On smaller screens, the string moves with the cards when visitors swipe or use the arrow buttons. Scrolling down moves scissors across the crumpled emerald cover with the origami logo. The cut exposes pale torn fibers as the two halves separate to reveal the section. Scrolling back up reverses the cut so it can play again. The heading and cards are immediately visible with reduced motion or when a card or arrow receives keyboard focus.
 
