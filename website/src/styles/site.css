@@ -190,12 +190,14 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
 }
 
 .hero::before {
+  --hero-paper-wash: radial-gradient(ellipse at 22% 53%, #f5faebe0, #f5faeb99 30%, transparent 67%);
   position: absolute;
   z-index: -1;
   inset: calc(-1 * (var(--header-height) + var(--header-gap))) 0 0;
   background:
-    radial-gradient(ellipse at 86% 35%, #ddf7a3a6, transparent 46%),
-    linear-gradient(128deg, #f4fceb, #eaf7df 65%, #def1ce);
+    var(--hero-paper-wash),
+    #edf5df url('/decor/hero-folded-paper.webp') center / cover no-repeat;
+  pointer-events: none;
   content: '';
 }
 
@@ -1370,6 +1372,9 @@ ul.service-cards {
     );
   }
   .about-press .about-paper { padding-inline: clamp(.9rem, 6.65cqw, 1.65rem); }
+  .hero::before {
+    --hero-paper-wash: linear-gradient(180deg, #f5faeb30, #f5faebbd 15%, #f5faebb5 38%, transparent 66%);
+  }
   .hero-grid { padding-top: 2.55rem; padding-bottom: 2.6rem; }
   .hero h1 { font-size: clamp(3.1rem, 13.2vw, 6.5rem); }
   .hero-intro { margin-top: 1.22rem; }

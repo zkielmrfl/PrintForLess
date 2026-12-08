@@ -152,7 +152,7 @@ const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPa
       const bounds = section.getBoundingClientRect();
       if (bounds.top >= innerHeight) revealedForFocus = false;
       const center = bounds.top + bounds.height / 2;
-      const progress = clamp((innerHeight * .99 - center) / (innerHeight * .30));
+      const progress = clamp((innerHeight * .99 - center) / (innerHeight * .20));
       const showCover = progress < 1 && !revealedForFocus && !reducedMotion.matches;
 
       if (showCover && progress !== previousProgress) {
