@@ -1,11 +1,14 @@
 import { fetchShowcase, hasSanity, photoUrl, type ShowcaseEntry } from './sanity';
 
 export function mountCatalog(root: HTMLElement) {
+  const isHome = root.dataset.catalog === 'home';
   const filters = root.querySelector<HTMLElement>('[data-category-filters]')!;
+  const status = root.querySelector<HTMLElement>('[data-catalog-status]')!;
   const message = root.querySelector<HTMLElement>('[data-catalog-message]')!;
+  const results = root.querySelector<HTMLElement>('[data-catalog-results]')!;
   const list = root.querySelector<HTMLUListElement>('[data-catalog-list]')!;
   const retry = root.querySelector<HTMLButtonElement>('[data-catalog-retry]')!;
-  const reset = root.querySelector<HTMLButtonElement>('[data-category-reset]')!;
+  const reset = root.querySelector<HTMLButtonElement>('[data-category-reset]');
   const dialog = root.querySelector<HTMLDialogElement>('[data-photo-dialog]')!;
   const fullPhoto = dialog.querySelector<HTMLImageElement>('[data-photo-full]')!;
   const description = dialog.querySelector<HTMLElement>('[data-photo-description]')!;
@@ -49,9 +52,12 @@ export function mountCatalog(root: HTMLElement) {
     caption.className = 'photo-card-caption';
     const name = document.createElement('strong');
     name.textContent = entry.title;
-    const label = document.createElement('small');
-    label.textContent = kindLabel(entry);
-    caption.append(name, label);
+    caption.append(name);
+    if (!isHome) {
+      const label = document.createElement('small');
+      label.textContent = kindLabel(entry);
+      caption.append(label);
+    }
 
     button.append(image, caption);
     item.append(button);
@@ -64,15 +70,18 @@ export function mountCatalog(root: HTMLElement) {
     currentButtons.forEach((button) => button.setAttribute('aria-pressed', String(button === selected)));
 
     const visible = active ? items.filter((entry) => entry.categories.includes(active)) : items;
-    list.hidden = visible.length === 0;
+    const hasResults = visible.length > 0;
     list.replaceChildren(...visible.map(makeCard));
-    reset.hidden = !active || visible.length > 0 || state === 'loading' || state === 'error';
+    results.hidden = !hasResults;
+    if (isHome) list.scrollTop = 0;
+    if (reset) reset.hidden = !active || hasResults || state === 'loading' || state === 'error';
     retry.hidden = state !== 'error';
+    status.classList.toggle('sr-only', isHome && hasResults && state === 'ready');
 
     if (state === 'loading') message.textContent = 'Loading photos…';
     else if (state === 'error') message.textContent = 'The photos couldn’t load. Try again in a moment.';
-    else if (visible.length > 0) message.textContent = `${visible.length} ${visible.length === 1 ? 'photo' : 'photos'}`;
-    else if (active) message.textContent = `Photos for ${selected?.textContent?.trim()} will appear here when available.`;
+    else if (hasResults) message.textContent = `${visible.length} ${visible.length === 1 ? 'photo' : 'photos'}`;
+    else if (active && !isHome) message.textContent = `Photos for ${selected?.textContent?.trim()} will appear here when available.`;
     else message.textContent = 'Photos of Marfs’ work will appear here as they’re added.';
   }
 
@@ -112,7 +121,10 @@ export function mountCatalog(root: HTMLElement) {
     }
 
     render();
-    if (restoreFocus && document.activeElement === message && state === 'error') retry.focus();
+    if (restoreFocus && document.activeElement === message) {
+      if (state === 'error') retry.focus();
+      else if (isHome && !results.hidden) list.focus({ preventScroll: true });
+    }
   }
 
   filters.hidden = buttons().length <= 1;
@@ -124,7 +136,7 @@ export function mountCatalog(root: HTMLElement) {
     render();
   });
 
-  reset.addEventListener('click', () => {
+  reset?.addEventListener('click', () => {
     active = '';
     render();
     buttons()[0].focus();

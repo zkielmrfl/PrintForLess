@@ -6,7 +6,8 @@ interface Props {
 }
 
 const { scope, categories, title } = Astro.props;
-const sectionId = scope === 'home' ? 'products' : 'photos';
+const isHome = scope === 'home';
+const sectionId = isHome ? 'products' : 'photos';
 ---
 <section class="catalog-section" id={sectionId} aria-labelledby={`${sectionId}-heading`} data-catalog={scope} tabindex="-1">
   <div class="wrap catalog-wrap">
@@ -17,12 +18,14 @@ const sectionId = scope === 'home' ? 'products' : 'photos';
         <button type="button" class="filter-chip" aria-pressed="false" data-category={id}>{label}</button>
       ))}
     </div>
-    <div class="catalog-status">
+    <div class="catalog-status" data-catalog-status>
       <p role="status" data-catalog-message>Photos of Marfs’ work will appear here as they’re added.</p>
       <button type="button" class="quiet-button" data-catalog-retry hidden>Retry</button>
-      <button type="button" class="quiet-button" data-category-reset hidden>Show all</button>
+      {!isHome && <button type="button" class="quiet-button" data-category-reset hidden>Show all</button>}
     </div>
-    <ul class="photo-grid" aria-label="Showcase photos" role="list" data-catalog-list hidden></ul>
+    <div class={isHome ? 'product-tray' : undefined} data-catalog-results hidden>
+      <ul class="photo-grid" aria-label="Showcase photos" role="list" tabindex={isHome ? 0 : undefined} data-catalog-list></ul>
+    </div>
   </div>
   <dialog class="photo-dialog" aria-labelledby={`${sectionId}-photo-title`} data-photo-dialog>
     <article>

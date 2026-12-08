@@ -2,7 +2,7 @@
 
 Status: Working specification with an initial Astro build
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 ## Purpose
 
@@ -27,6 +27,8 @@ The website’s illustrations are decorative interface art. The catalog and serv
 ### Home — product showcase
 
 The home page is the default landing page and showcases products currently offered by the business. Visitors can browse products by category. Each item can belong to one or more categories.
+
+Categories with products show a clear liquid-glass tray with square photos inset into sage-green glass cards. The tray shows four cards per row on desktop and two on phones, with up to two rows visible and a vertical scrollbar for additional rows. Empty categories show “Photos of Marfs’ work will appear here as they’re added.”
 
 Initial categories supplied by the owner: Event, Christmas, Angpao, Fridge Magnet, Pouch, Tote Bag, Pen, Lanyard, Notes, Calendar, Personalized Decor, and School. Labels can be refined with the owner. The owner can manage categories in the CMS.
 
