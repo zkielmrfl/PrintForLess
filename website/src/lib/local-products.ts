@@ -47,11 +47,12 @@ const photoTitles: Record<string, string> = {
   '722408796_1321334933496600_1975990682787981835_n.jpg': 'Personalized School Name Labels',
 };
 
-export async function loadLocalProducts(): Promise<CatalogEntry[]> {
+export async function loadLocalProducts(categoryFilter?: string): Promise<CatalogEntry[]> {
   const listed = Object.entries(photos).flatMap(([path, source]) => {
     const [folder, filename] = path.split('/').slice(-2);
     const category = folder.toLowerCase().replaceAll('_', '-');
     const label = categoryNames.get(category);
+    if (categoryFilter && category !== categoryFilter) return [];
     return label ? [{ source, title: photoTitles[filename] ?? label, category }] : [];
   });
 

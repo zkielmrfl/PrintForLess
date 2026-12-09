@@ -46,6 +46,10 @@ The split hero pairs a textured event ticket with an illustrative booth photo. T
 
 Showcase the past DIY/customized souvenir booth at a birthday party to help visitors understand what the service looks like. The earlier concept includes guests choosing designs for pouches or tote bags that are made on the spot; confirm details for each event with the owner.
 
+The souvenir booth demo lets visitors pick a tote, pouch, or shirt and preview a print through a transfer peel. The folded-paper stall is a stand-in for the owner’s artwork. Reduced motion shows the finished print immediately.
+
+Birthday booth highlights places the video on the left and a left-to-right strip of event print samples on the right. The strip offers pause, arrow, and swipe controls. Add the booth footage as `website/src/assets/birthday-booth.mp4` or `.webm`. The video area uses a labeled illustrative booth photo while footage is pending.
+
 Display contact options so visitors can ask the owner about the service. No online booking, ordering, or checkout is planned for this page. Pricing and further details are to follow.
 
 ### Bulk and Custom Orders

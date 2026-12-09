@@ -1,0 +1,265 @@
+---
+import { getImage } from 'astro:assets';
+import boothPhoto from '../assets/event-booth.webp';
+import { loadLocalProducts } from '../lib/local-products';
+
+const samples = await loadLocalProducts('event');
+const poster = await getImage({ src: boothPhoto, width: 920, format: 'webp', quality: 85 });
+const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.{mp4,webm}', {
+  eager: true, import: 'default', query: '?url',
+})).map(([path, src]) => ({ src, type: path.endsWith('.webm') ? 'video/webm' : 'video/mp4' }));
+---
+
+<section class="event-highlights" id="birthday-booth-highlights" aria-labelledby="event-highlights-heading">
+  <div class="wrap">
+    <h2 id="event-highlights-heading">Birthday booth highlights</h2>
+    <div class="event-highlights-grid">
+      <div class="event-video">
+        {clips.length ? (
+          <video class="event-highlight-media" controls playsinline preload="metadata" poster={poster.src} aria-label="Birthday booth video">
+            {clips.map(({ src, type }) => <source src={src} type={type} />)}
+            Your browser can’t play this video.
+          </video>
+        ) : (
+          <figure class="event-video-preview">
+            <img class="event-highlight-media" src={poster.src} alt="Illustrative booth setup with canvas keepsakes and a heat press" loading="lazy" decoding="async" />
+            <figcaption>Illustrative booth setup. Video coming soon.</figcaption>
+          </figure>
+        )}
+      </div>
+
+      {samples.length > 0 && (
+        <div class="event-photos" data-event-photos>
+          <div class="event-photo-strip" role="region" aria-label="Event print samples" tabindex="0" data-event-strip>
+            <ul class="event-photo-list" role="list" data-event-photo-list>
+              {samples.map((photo) => (
+                <li><img src={photo.thumbnail} alt={photo.alt || photo.title} loading="lazy" decoding="async" /></li>
+              ))}
+            </ul>
+          </div>
+          <div class="event-photo-footer">
+            <p>Event print samples</p>
+            <div class="event-photo-controls" role="group" aria-label="Photo strip controls" data-event-photo-controls hidden>
+              <button type="button" aria-label="Previous photo" data-event-previous><span aria-hidden="true">‹</span></button>
+              <button type="button" class="event-photo-playback" data-event-playback>Pause</button>
+              <button type="button" aria-label="Next photo" data-event-next><span aria-hidden="true">›</span></button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('[data-event-photos]');
+  const strip = gallery?.querySelector<HTMLElement>('[data-event-strip]');
+  const photos = strip?.querySelector<HTMLElement>('[data-event-photo-list]');
+  const controls = gallery?.querySelector<HTMLElement>('[data-event-photo-controls]');
+  const playback = controls?.querySelector<HTMLButtonElement>('[data-event-playback]');
+  const previous = controls?.querySelector<HTMLButtonElement>('[data-event-previous]');
+  const next = controls?.querySelector<HTMLButtonElement>('[data-event-next]');
+
+  if (strip && photos && controls && playback && previous && next && photos.children.length > 1) {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const makeRepeat = () => {
+      const repeat = photos.cloneNode(true) as HTMLElement;
+      repeat.removeAttribute('data-event-photo-list');
+      repeat.setAttribute('aria-hidden', 'true');
+      return repeat;
+    };
+    const leadingRepeat = makeRepeat();
+    const trailingRepeat = makeRepeat();
+    let playing = !reducedMotion.matches;
+    let inView = false;
+    let hovering = false;
+    let period = 0;
+    let position = 0;
+    let previousTime = 0;
+    let frame = 0;
+
+    // Keep the scroll position in the middle set, with a repeat on each side for swiping.
+    const wrapPosition = (value: number) => period + ((value % period) + period) % period;
+
+    const draw = (time: number) => {
+      if (previousTime) {
+        position = wrapPosition(position - Math.min(time - previousTime, 50) * .026);
+        strip.scrollLeft = position;
+      }
+      previousTime = time;
+      frame = requestAnimationFrame(draw);
+    };
+
+    const updatePlayback = () => {
+      playback.textContent = playing ? 'Pause' : 'Play';
+      playback.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} photo strip`);
+
+      const moving = playing && period > 0 && inView && !hovering && !strip.matches(':focus') && !document.hidden;
+      if (moving && !frame) {
+        position = wrapPosition(strip.scrollLeft);
+        previousTime = 0;
+        frame = requestAnimationFrame(draw);
+      } else if (!moving && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
+
+    const setPlaying = (value: boolean) => {
+      playing = value;
+      updatePlayback();
+    };
+
+    const measure = () => {
+      const width = photos.getBoundingClientRect().width;
+      const gap = parseFloat(getComputedStyle(strip).columnGap) || 0;
+      const nextPeriod = width > strip.clientWidth + 1 ? width + gap : 0;
+      if (nextPeriod !== period) {
+        if (nextPeriod && !leadingRepeat.isConnected) {
+          strip.prepend(leadingRepeat);
+          strip.append(trailingRepeat);
+        } else if (!nextPeriod) {
+          leadingRepeat.remove();
+          trailingRepeat.remove();
+        }
+        period = nextPeriod;
+        position = period;
+        strip.scrollLeft = position;
+      }
+      controls.hidden = !period;
+      updatePlayback();
+    };
+
+    const movePhoto = (direction: number) => {
+      if (!period) return;
+      setPlaying(false);
+      const [first, second] = photos.children;
+      const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+      const start = wrapPosition(strip.scrollLeft);
+      strip.scrollLeft = start;
+      strip.scrollTo({ left: start + direction * step, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    };
+
+    playback.addEventListener('click', () => setPlaying(!playing));
+    previous.addEventListener('click', () => movePhoto(-1));
+    next.addEventListener('click', () => movePhoto(1));
+    strip.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      hovering = true;
+      updatePlayback();
+    });
+    strip.addEventListener('pointerleave', () => {
+      hovering = false;
+      updatePlayback();
+    });
+    strip.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse') setPlaying(false);
+    });
+    strip.addEventListener('wheel', (event) => {
+      if (event.deltaX || event.shiftKey) setPlaying(false);
+    }, { passive: true });
+    strip.addEventListener('focus', updatePlayback);
+    strip.addEventListener('blur', updatePlayback);
+    strip.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      movePhoto(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+    reducedMotion.addEventListener('change', (event) => {
+      if (event.matches) setPlaying(false);
+    });
+    document.addEventListener('visibilitychange', updatePlayback);
+    new ResizeObserver(measure).observe(strip);
+    new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= .2;
+      updatePlayback();
+    }, { threshold: .2 }).observe(strip);
+    measure();
+  }
+</script>
+
+<style>
+  .event-highlights {
+    padding-block: clamp(3rem, 5.7vw, 5.5rem);
+    background: #faf4e8;
+    color: var(--hero-ink);
+  }
+
+  .event-highlights h2 { margin-block-end: clamp(1.25rem, 2.75vw, 2.3rem); font-size: clamp(2.2rem, 4.4vw, 4.75rem); }
+
+  .event-highlights-grid {
+    --highlight-height: clamp(12.5rem, 23vw, 21.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: clamp(.9rem, 2.05vw, 1.8rem);
+  }
+
+  .event-video, .event-photos { min-inline-size: 0; }
+  .event-video-preview { margin: 0; }
+
+  .event-highlight-media, .event-photo-strip {
+    inline-size: 100%;
+    block-size: var(--highlight-height);
+    border-radius: .85rem;
+    background: #e6decf;
+  }
+
+  .event-highlight-media { display: block; object-fit: cover; }
+  video.event-highlight-media { background: #15392d; object-fit: contain; }
+
+  .event-photo-strip {
+    --photo-gap: .55rem;
+    display: flex;
+    container-type: inline-size;
+    gap: var(--photo-gap);
+    overflow: auto hidden;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+
+  .event-photo-strip::-webkit-scrollbar { display: none; }
+  .event-photo-list { display: flex; flex: none; gap: var(--photo-gap); }
+  .event-photo-list li { flex: none; inline-size: clamp(6rem, 42cqw, 17rem); }
+  .event-photo-list img { inline-size: 100%; block-size: 100%; border-radius: .75rem; object-fit: cover; }
+
+  .event-photo-footer, .event-video-preview figcaption {
+    min-block-size: 2.75rem;
+    margin-block-start: .55rem;
+    color: #496050;
+    font-size: .88rem;
+  }
+
+  .event-video-preview figcaption { display: flex; align-items: center; }
+
+  .event-photo-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .45rem;
+  }
+
+  .event-photo-controls { display: flex; gap: .35rem; }
+
+  .event-photo-controls button {
+    display: grid;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    place-items: center;
+    padding: 0 .65rem;
+    border: 1px solid #9eaf9a;
+    border-radius: 1.5rem;
+    background: #fffaf0;
+    color: var(--hero-ink);
+    font-weight: 720;
+  }
+
+  .event-photo-controls button:hover { background: #e9efce; }
+  .event-photo-controls button span { font-size: 1.45rem; line-height: 1; }
+  .event-photo-playback { inline-size: 4rem; }
+
+  @media (max-width: 47.5rem) {
+    .event-highlights-grid { --highlight-height: clamp(11.5rem, 55vw, 18rem); grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

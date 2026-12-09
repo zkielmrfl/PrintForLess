@@ -1,0 +1,333 @@
+---
+const keepsakes = [
+  { id: 'tote', label: 'Tote', name: 'tote bag' },
+  { id: 'pouch', label: 'Pouch', name: 'pouch' },
+  { id: 'shirt', label: 'Shirt', name: 'shirt' },
+];
+
+const prints = [
+  { label: 'Flower', mark: '✿' },
+  { label: 'Star', mark: '★' },
+  { label: 'Heart', mark: '♥︎' },
+];
+---
+
+<section class="booth-demo" id="souvenir-booth" aria-labelledby="booth-demo-heading" data-booth-demo data-item="tote" data-phase="ready">
+  <div class="wrap">
+    <h2 id="booth-demo-heading">Try the souvenir booth</h2>
+    <div class="booth-stall">
+      <div class="booth-awning" aria-hidden="true">
+        {Array.from({ length: 9 }, () => <span></span>)}
+      </div>
+      <div class="booth-window">
+        <div class="booth-preview" role="img" aria-label="Tote bag with a flower transfer, ready to print" data-booth-preview>
+          <div class="booth-object" aria-hidden="true">
+            <div class="booth-graphic">
+              <span class="booth-ink" data-booth-mark>{prints[0].mark}</span>
+              <span class="booth-transfer" data-booth-transfer>
+                <span data-booth-mark>{prints[0].mark}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="booth-counter">
+        <p>Pick an item, choose a design, and print a sample.</p>
+        <div class="booth-controls">
+          <div class="booth-options" role="group" aria-label="Choose a keepsake">
+            {keepsakes.map(({ id, label, name }, index) => (
+              <button type="button" class="booth-option" aria-pressed={index === 0 ? 'true' : 'false'} data-booth-item={id} data-booth-name={name}>{label}</button>
+            ))}
+          </div>
+          <div class="booth-options" role="group" aria-label="Choose a design">
+            {prints.map(({ label, mark }, index) => (
+              <button type="button" class="booth-option booth-design" aria-label={`${label} design`} aria-pressed={index === 0 ? 'true' : 'false'} data-booth-design={label.toLowerCase()} data-booth-glyph={mark}>
+                <span aria-hidden="true">{mark}</span>
+              </button>
+            ))}
+          </div>
+          <button type="button" class="booth-print" data-booth-print>Print sample</button>
+        </div>
+        <p class="sr-only" role="status" data-booth-status></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const demo = document.querySelector<HTMLElement>('[data-booth-demo]');
+  const preview = demo?.querySelector<HTMLElement>('[data-booth-preview]');
+  const transfer = demo?.querySelector<HTMLElement>('[data-booth-transfer]');
+  const print = demo?.querySelector<HTMLButtonElement>('[data-booth-print]');
+  const status = demo?.querySelector<HTMLElement>('[data-booth-status]');
+
+  if (demo && preview && transfer && print && status) {
+    const items = Array.from(demo.querySelectorAll<HTMLButtonElement>('[data-booth-item]'));
+    const designs = Array.from(demo.querySelectorAll<HTMLButtonElement>('[data-booth-design]'));
+    const marks = demo.querySelectorAll<HTMLElement>('[data-booth-mark]');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let item = items[0];
+    let design = designs[0];
+
+    const setPhase = (phase: 'ready' | 'printing' | 'printed') => {
+      demo.dataset.phase = phase;
+      print.setAttribute('aria-disabled', String(phase === 'printing'));
+      print.textContent = phase === 'printing' ? 'Printing…' : phase === 'printed' ? 'Print again' : 'Print sample';
+      const keepsake = item.dataset.boothName;
+      const motif = design.dataset.boothDesign;
+      preview.setAttribute('aria-label', `${keepsake} with a ${motif} ${phase === 'printed' ? 'print' : 'transfer'}`);
+      status.textContent = phase === 'printed' ? `Your ${keepsake} sample has a ${motif} print.` : '';
+    };
+
+    for (const button of items) {
+      button.addEventListener('click', () => {
+        if (item === button) return;
+        item.setAttribute('aria-pressed', 'false');
+        item = button;
+        item.setAttribute('aria-pressed', 'true');
+        demo.dataset.item = item.dataset.boothItem;
+        setPhase('ready');
+      });
+    }
+
+    for (const button of designs) {
+      button.addEventListener('click', () => {
+        if (design === button) return;
+        design.setAttribute('aria-pressed', 'false');
+        design = button;
+        design.setAttribute('aria-pressed', 'true');
+        marks.forEach((mark) => { mark.textContent = design.dataset.boothGlyph ?? ''; });
+        setPhase('ready');
+      });
+    }
+
+    print.addEventListener('click', () => {
+      if (demo.dataset.phase === 'printing') return;
+      setPhase(reducedMotion.matches ? 'printed' : 'printing');
+    });
+    transfer.addEventListener('animationend', (event) => {
+      if (event.target === transfer && demo.dataset.phase === 'printing') setPhase('printed');
+    });
+  }
+</script>
+
+<style>
+  .booth-demo {
+    padding-block: clamp(3rem, 5.9vw, 5.75rem);
+    background:
+      radial-gradient(#4a6c4721 .7px, transparent .91px) 0 0 / 9px 9px,
+      radial-gradient(ellipse at 50% 32%, #f5f8df, #e3eed3 63%, #dfe8ca);
+    color: var(--hero-ink);
+  }
+
+  .booth-demo h2 {
+    margin-block-end: clamp(1.35rem, 3.4vw, 2.6rem);
+    font-size: clamp(2.18rem, 4.6vw, 4.65rem);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .booth-stall { max-inline-size: 55rem; margin-inline: auto; }
+
+  .booth-awning {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    margin-block-end: -.65rem;
+    filter: drop-shadow(0 .42rem .32rem #203e2b42);
+  }
+
+  .booth-awning span {
+    min-block-size: clamp(2.85rem, 6.7vw, 5.55rem);
+    clip-path: polygon(0 0, 100% 0, 100% 87%, 87% 96%, 17% 100%, 0 89%);
+    background:
+      linear-gradient(138deg, #eff3d524 0 24%, transparent 24% 71%, #0c251338 71%),
+      linear-gradient(180deg, #426b4a 0 59%, #284e3b 60% 100%);
+  }
+
+  .booth-awning span:nth-child(even) {
+    background:
+      linear-gradient(138deg, #fffdf835 0 24%, transparent 24% 71%, #7c682027 71%),
+      linear-gradient(180deg, #fff1ce 0 59%, #e3d8b2 60% 100%);
+  }
+
+  .booth-awning span:first-child { clip-path: polygon(16% 0, 100% 0, 100% 87%, 85% 96%, 15% 100%, 0 86%); }
+  .booth-awning span:last-child { clip-path: polygon(0 0, 84% 0, 100% 86%, 87% 96%, 17% 100%, 0 89%); }
+
+  .booth-window {
+    position: relative;
+    margin-inline: clamp(.48rem, 1.4vw, 1.12rem);
+    padding: 0 clamp(.58rem, 1.85vw, 1.45rem) .4rem;
+    background:
+      repeating-linear-gradient(125deg, #88603816 0 .4px, transparent .8px 3px),
+      linear-gradient(100deg, #ad814d 0%, #dfbd82 3%, #e3c48a 94%, #976e3e);
+    box-shadow: 0 .35rem .85rem #3d4a2924;
+  }
+
+  .booth-preview {
+    display: grid;
+    min-block-size: clamp(12.4rem, 24vw, 20rem);
+    place-items: center;
+    overflow: hidden;
+    background:
+      repeating-linear-gradient(0deg, #f4f8df15 0 .55px, transparent .9px 2.5px),
+      radial-gradient(ellipse at 49% 47%, #b7c7a3, #8ba486 81%);
+    box-shadow: inset 0 .5rem 1.4rem #2b57334f, inset 0 0 0 1px #e6efd1bc;
+  }
+
+  .booth-object {
+    position: relative;
+    inline-size: clamp(8.4rem, 19vw, 14.3rem);
+    aspect-ratio: 1.15;
+    border: 1px solid #e7c898;
+    border-radius: .42rem .42rem .8rem .8rem;
+    background:
+      repeating-linear-gradient(0deg, #ba8e5140 0 .5px, transparent .6px 2px),
+      repeating-linear-gradient(90deg, #b68b4a36 0 .5px, transparent .6px 2.3px),
+      linear-gradient(146deg, #fbebc7, #e4c799);
+    box-shadow: inset .13rem .15rem .4rem #fffae3bb, inset -.24rem -.28rem .52rem #a780463a, .5rem .72rem .75rem #28433155;
+    rotate: -4deg;
+  }
+
+  .booth-object::before,
+  .booth-object::after { content: ''; position: absolute; pointer-events: none; }
+
+  [data-item='tote'] .booth-object { translate: 0 .95rem; }
+  [data-item='tote'] .booth-object::before {
+    inset-block-end: calc(100% - .1rem);
+    inset-inline-start: 26%;
+    inline-size: 48%;
+    aspect-ratio: 1.34;
+    border: clamp(.33rem, .8vw, .64rem) solid #d9bf90;
+    border-bottom: 0;
+    border-radius: 52% 52% 0 0 / 80% 80% 0 0;
+    box-shadow: inset 0 .15rem .22rem #72583033, 0 -.08rem #f2dcb2, .2rem .15rem .35rem #314b3538;
+  }
+
+  [data-item='tote'] .booth-object::after {
+    inset: .25rem;
+    border: 1px dashed #99754775;
+    border-radius: .24rem .24rem .6rem .6rem;
+  }
+
+  [data-item='pouch'] .booth-object { aspect-ratio: 1.96; border-radius: .5rem .5rem 1.05rem 1.05rem; rotate: 4deg; }
+  [data-item='pouch'] .booth-object::before {
+    inset: -.18rem .36rem auto;
+    block-size: .42rem;
+    border-radius: .25rem;
+    background: repeating-linear-gradient(90deg, #3b5746 0 1px, #547361 1px 3px);
+  }
+
+  [data-item='pouch'] .booth-object::after {
+    inset: -.55rem auto auto 12%;
+    inline-size: .75rem;
+    block-size: .25rem;
+    border: 1px solid #896c38;
+    border-radius: .24rem;
+    background: #ddb877;
+    rotate: -24deg;
+  }
+
+  [data-item='shirt'] .booth-object {
+    aspect-ratio: 1.08;
+    clip-path: polygon(30% 1%, 70% 1%, 84% 12%, 100% 35%, 82% 48%, 76% 38%, 76% 100%, 24% 100%, 24% 38%, 18% 48%, 0 35%, 16% 12%);
+    rotate: -2deg;
+  }
+
+  [data-item='shirt'] .booth-object::before {
+    inset: -.21rem 34% auto;
+    block-size: 14%;
+    border: .25rem solid #c4a371;
+    border-radius: 0 0 50% 50%;
+    background: #a8b495;
+    box-shadow: 0 .14rem .18rem #8d6e4944;
+  }
+
+  .booth-graphic {
+    position: absolute;
+    z-index: 1;
+    inset: 54% auto auto 50%;
+    display: grid;
+    inline-size: 44%;
+    block-size: 58%;
+    place-items: center;
+    color: #315a40;
+    font: clamp(2.25rem, 5.6vw, 4.65rem)/1 'Segoe UI Symbol', system-ui, sans-serif;
+    translate: -50% -50%;
+    perspective: 22rem;
+  }
+
+  [data-item='pouch'] .booth-graphic { font-size: clamp(1.65rem, 4.1vw, 3.45rem); }
+  [data-item='shirt'] .booth-graphic { inline-size: 34%; }
+
+  .booth-ink { opacity: 0; }
+
+  .booth-transfer {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid #fff4d7a8;
+    border-radius: .14rem;
+    background: linear-gradient(137deg, #fffcedbc, #f9edc37a 78%, #fffdf1c4 79%);
+    box-shadow: .1rem .15rem .34rem #6d613336;
+    color: #486c4bba;
+    transform-origin: 86% 12%;
+  }
+
+  [data-phase='printing'] .booth-ink { animation: booth-reveal .34s .18s ease-out both; }
+  [data-phase='printing'] .booth-transfer { animation: booth-peel .9s var(--ease) both; }
+  [data-phase='printed'] .booth-ink { opacity: 1; }
+  [data-phase='printed'] .booth-transfer { visibility: hidden; }
+
+  @keyframes booth-reveal { from { opacity: 0; } to { opacity: 1; } }
+
+  @keyframes booth-peel {
+    0%, 18% { transform: none; opacity: 1; }
+    58% { transform: translate(26%, -16%) rotate(9deg) rotateY(-40deg); opacity: 1; }
+    100% { transform: translate(84%, -76%) rotate(26deg) rotateY(-61deg); opacity: 0; }
+  }
+
+  .booth-counter {
+    position: relative;
+    padding: clamp(.88rem, 2.25vw, 1.55rem) clamp(.92rem, 3.05vw, 2.2rem);
+    border: clamp(.35rem, .75vw, .65rem) solid #cfa974;
+    border-block-start: 0;
+    background:
+      linear-gradient(135deg, #fff9cb18 0 6%, transparent 6% 94%, #08261948 94%),
+      repeating-linear-gradient(90deg, #c6e5a415 0 .45px, transparent .75px 2.7rem),
+      linear-gradient(140deg, #285a43, #173d2e);
+    box-shadow: 0 .55rem 1rem #2c502e2c;
+    color: #fff8e8;
+  }
+
+  .booth-counter p { margin-block-end: .68rem; font-size: .95rem; }
+
+  .booth-controls, .booth-options { display: flex; align-items: center; gap: .43rem; }
+  .booth-controls { flex-wrap: wrap; gap: .6rem 1.15rem; }
+
+  .booth-option, .booth-print {
+    min-block-size: 2.75rem;
+    padding: .35rem .82rem;
+    border: 1px solid #e1ebc88f;
+    border-radius: 2rem;
+    background: #102f2472;
+    font-size: .93rem;
+    font-weight: 730;
+    line-height: 1.1;
+  }
+
+  .booth-option:hover { background: #3a624a; }
+  .booth-option[aria-pressed='true'], .booth-print { border-color: #e4f6ac; background: #d9ee98; color: #143524; }
+  .booth-controls button:focus-visible { outline-color: #f4e790; outline-offset: 2px; }
+  .booth-design { min-inline-size: 2.75rem; padding-inline: .42rem; font: 1.35rem/1 'Segoe UI Symbol', system-ui, sans-serif; }
+  .booth-print { min-inline-size: 7.3rem; margin-inline-start: auto; box-shadow: inset 0 1px #fbffd1, 0 .16rem #6f964f; }
+  .booth-print:hover { background: #e8f6b2; }
+  .booth-print[aria-disabled='true'] { cursor: wait; }
+
+  @media (max-width: 40rem) {
+    .booth-controls { gap: .56rem .9rem; }
+    .booth-print { flex: 1 1 100%; margin-inline-start: 0; }
+  }
+</style>

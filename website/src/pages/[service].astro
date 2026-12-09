@@ -1,9 +1,12 @@
 ---
 import Catalog from '../components/Catalog.astro';
+import EventBoothDemo from '../components/EventBoothDemo.astro';
 import EventHero from '../components/EventHero.astro';
+import EventHighlights from '../components/EventHighlights.astro';
 import PressArt from '../components/PressArt.astro';
 import Site from '../layouts/Site.astro';
 import { schoolSupplies, services } from '../lib/content';
+import { hasSanity } from '../lib/sanity';
 
 export function getStaticPaths() {
   return services.map((service) => ({
@@ -44,9 +47,13 @@ const isSchool = service.slug === 'school-supplies';
     </section>
   )}
 
-  <Catalog
-    scope={service.slug}
-    categories={isSchool ? schoolSupplies : []}
-    title={isSchool ? 'Browse school supplies' : 'Photos from Marfs'}
-  />
+  {isEvent && <><EventBoothDemo /><EventHighlights /></>}
+
+  {(!isEvent || hasSanity) && (
+    <Catalog
+      scope={service.slug}
+      categories={isSchool ? schoolSupplies : []}
+      title={isSchool ? 'Browse school supplies' : 'Photos from Marfs'}
+    />
+  )}
 </Site>
