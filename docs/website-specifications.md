@@ -28,7 +28,7 @@ The website’s illustrations are decorative interface art. The catalog and serv
 
 The home page is the default landing page and showcases products currently offered by the business. Visitors can browse products by category. Each item can belong to one or more categories.
 
-Categories with products show a clear liquid-glass tray with square photos inset into sage-green glass cards. The tray shows four cards per row on desktop and two on phones, with up to two rows visible and a vertical scrollbar for additional rows. Empty categories show “Photos of Marfs’ work will appear here as they’re added.”
+Categories with products show a clear liquid-glass tray with square photos inset into sage-green glass cards. The tray has room for two rows, with four cards per row on desktop and two on phones. Additional rows use the tray’s vertical scrollbar. Browse products keeps that height when switching categories. Empty categories show “Photos of Marfs’ work will appear here as they’re added.” in the space reserved for the tray.
 
 The local homepage catalog uses the category folders in `assets/product-photos/` until Sanity is configured. Square previews open a larger photo in the viewer.
 
