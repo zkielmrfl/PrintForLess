@@ -739,8 +739,8 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
 .filter-chip[aria-pressed='true'] { border-color: var(--green-ink); background: var(--green-ink); color: var(--paper-light); }
 
 [data-catalog='home'] :is(.product-search, .filter-chip, .product-tray, .product-counter) {
-  background: linear-gradient(150deg, #ffffffb8, #fffdf57a 54%, #fffef7b0);
-  backdrop-filter: blur(15px) saturate(72%);
+  background: linear-gradient(150deg, #ffffff80, #fffdf57a 54%, #fffef7b0);
+  backdrop-filter: blur(2px) saturate(72%);
 }
 
 [data-catalog='home'] :is(.filter-chip, .product-counter) {
