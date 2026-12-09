@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import stallArt from '../assets/souvenir-stall.webp';
+
 const keepsakes = [
   { id: 'tote', label: 'Tote', name: 'tote bag' },
   { id: 'pouch', label: 'Pouch', name: 'pouch' },
@@ -16,19 +19,22 @@ const prints = [
   <div class="wrap">
     <h2 id="booth-demo-heading">Try the souvenir booth</h2>
     <div class="booth-stall">
-      <div class="booth-awning" aria-hidden="true">
-        {Array.from({ length: 9 }, () => <span></span>)}
-      </div>
-      <div class="booth-window">
-        <div class="booth-preview" role="img" aria-label="Tote bag with a flower transfer, ready to print" data-booth-preview>
-          <div class="booth-object" aria-hidden="true">
-            <div class="booth-graphic">
-              <span class="booth-ink" data-booth-mark>{prints[0].mark}</span>
-              <span class="booth-transfer" data-booth-transfer>
-                <span data-booth-mark>{prints[0].mark}</span>
+      <div class="booth-stage">
+        <Image class="booth-stall-art" src={stallArt} alt="" widths={[420, 768, 1024, 1774]} sizes="(max-width: 61rem) 90vw, 55rem" format="webp" quality={88} />
+        <div class="booth-preview">
+          <button type="button" class="booth-item-button" aria-label="View tote bag with a flower transfer up close" aria-haspopup="dialog" data-booth-preview>
+            <span class="booth-product" data-booth-product aria-hidden="true">
+              <span class="booth-object">
+                <span class="booth-graphic">
+                  <span class="booth-ink" data-booth-mark>{prints[0].mark}</span>
+                  <span class="booth-transfer" data-booth-transfer>
+                    <span data-booth-mark>{prints[0].mark}</span>
+                  </span>
+                </span>
               </span>
-            </div>
-          </div>
+            </span>
+            <span class="booth-open-icon" aria-hidden="true">+</span>
+          </button>
         </div>
       </div>
       <div class="booth-counter">
@@ -52,22 +58,53 @@ const prints = [
       </div>
     </div>
   </div>
+
+  <dialog class="booth-detail" aria-labelledby="booth-detail-heading" data-booth-dialog>
+    <article>
+      <div class="booth-detail-header">
+        <h3 id="booth-detail-heading" data-booth-detail-title>Tote</h3>
+        <button type="button" class="booth-view-close" aria-label="Close product preview" data-booth-close autofocus><span aria-hidden="true">×</span></button>
+      </div>
+      <div class="booth-zoom-stage" role="region" aria-label="Product view" tabindex="0" data-booth-zoom-stage>
+        <div class="booth-zoom-surface" role="img" data-booth-zoom-surface></div>
+      </div>
+      <div class="booth-zoom-controls" role="group" aria-label="Zoom controls">
+        <button type="button" aria-label="Zoom out" data-booth-zoom-out><span aria-hidden="true">−</span></button>
+        <output data-booth-zoom-value>100%</output>
+        <button type="button" aria-label="Zoom in" data-booth-zoom-in><span aria-hidden="true">+</span></button>
+        <button type="button" class="booth-zoom-reset" data-booth-zoom-reset>Reset</button>
+      </div>
+    </article>
+  </dialog>
 </section>
 
 <script>
   const demo = document.querySelector<HTMLElement>('[data-booth-demo]');
-  const preview = demo?.querySelector<HTMLElement>('[data-booth-preview]');
-  const transfer = demo?.querySelector<HTMLElement>('[data-booth-transfer]');
-  const print = demo?.querySelector<HTMLButtonElement>('[data-booth-print]');
-  const status = demo?.querySelector<HTMLElement>('[data-booth-status]');
 
-  if (demo && preview && transfer && print && status) {
+  if (demo) {
+    const preview = demo.querySelector<HTMLButtonElement>('[data-booth-preview]')!;
+    const product = preview.querySelector<HTMLElement>('[data-booth-product]')!;
+    const transfer = preview.querySelector<HTMLElement>('[data-booth-transfer]')!;
+    const print = demo.querySelector<HTMLButtonElement>('[data-booth-print]')!;
+    const status = demo.querySelector<HTMLElement>('[data-booth-status]')!;
+    const dialog = demo.querySelector<HTMLDialogElement>('[data-booth-dialog]')!;
+    const detailTitle = dialog.querySelector<HTMLElement>('[data-booth-detail-title]')!;
+    const close = dialog.querySelector<HTMLButtonElement>('[data-booth-close]')!;
+    const zoomStage = dialog.querySelector<HTMLElement>('[data-booth-zoom-stage]')!;
+    const zoomSurface = dialog.querySelector<HTMLElement>('[data-booth-zoom-surface]')!;
+    const zoomValue = dialog.querySelector<HTMLOutputElement>('[data-booth-zoom-value]')!;
+    const zoomOut = dialog.querySelector<HTMLButtonElement>('[data-booth-zoom-out]')!;
+    const zoomIn = dialog.querySelector<HTMLButtonElement>('[data-booth-zoom-in]')!;
+    const zoomReset = dialog.querySelector<HTMLButtonElement>('[data-booth-zoom-reset]')!;
     const items = Array.from(demo.querySelectorAll<HTMLButtonElement>('[data-booth-item]'));
     const designs = Array.from(demo.querySelectorAll<HTMLButtonElement>('[data-booth-design]'));
     const marks = demo.querySelectorAll<HTMLElement>('[data-booth-mark]');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const zoomLevels = [.75, 1, 1.25, 1.5, 2, 2.5];
+    const defaultZoom = zoomLevels.indexOf(1);
     let item = items[0];
     let design = designs[0];
+    let zoomIndex = defaultZoom;
 
     const setPhase = (phase: 'ready' | 'printing' | 'printed') => {
       demo.dataset.phase = phase;
@@ -75,8 +112,26 @@ const prints = [
       print.textContent = phase === 'printing' ? 'Printing…' : phase === 'printed' ? 'Print again' : 'Print sample';
       const keepsake = item.dataset.boothName;
       const motif = design.dataset.boothDesign;
-      preview.setAttribute('aria-label', `${keepsake} with a ${motif} ${phase === 'printed' ? 'print' : 'transfer'}`);
+      const description = `${keepsake} with a ${motif} ${phase === 'printed' ? 'print' : 'transfer'}`;
+      preview.setAttribute('aria-label', `View ${description} up close`);
+      zoomSurface.setAttribute('aria-label', description);
       status.textContent = phase === 'printed' ? `Your ${keepsake} sample has a ${motif} print.` : '';
+    };
+
+    const centerZoom = () => {
+      if (!dialog.open) return;
+      zoomStage.scrollLeft = (zoomStage.scrollWidth - zoomStage.clientWidth) / 2;
+      zoomStage.scrollTop = (zoomStage.scrollHeight - zoomStage.clientHeight) / 2;
+    };
+
+    const setZoom = (index: number) => {
+      zoomIndex = Math.max(0, Math.min(index, zoomLevels.length - 1));
+      const scale = zoomLevels[zoomIndex];
+      zoomSurface.style.setProperty('--booth-zoom', String(scale));
+      zoomValue.value = `${scale * 100}%`;
+      zoomOut.setAttribute('aria-disabled', String(zoomIndex === 0));
+      zoomIn.setAttribute('aria-disabled', String(zoomIndex === zoomLevels.length - 1));
+      centerZoom();
     };
 
     for (const button of items) {
@@ -108,6 +163,39 @@ const prints = [
     transfer.addEventListener('animationend', (event) => {
       if (event.target === transfer && demo.dataset.phase === 'printing') setPhase('printed');
     });
+
+    preview.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
+      const { left, top, width, height } = preview.getBoundingClientRect();
+      const horizontal = (event.clientX - left) / width - .5;
+      const vertical = (event.clientY - top) / height - .5;
+      preview.style.setProperty('--tilt-x', `${vertical * -20}deg`);
+      preview.style.setProperty('--tilt-y', `${horizontal * 28}deg`);
+    });
+    preview.addEventListener('pointerleave', () => {
+      preview.style.removeProperty('--tilt-x');
+      preview.style.removeProperty('--tilt-y');
+    });
+
+    preview.addEventListener('click', () => {
+      detailTitle.textContent = item.textContent;
+      zoomSurface.replaceChildren(product.cloneNode(true));
+      dialog.showModal();
+      setZoom(defaultZoom);
+    });
+    close.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      zoomSurface.replaceChildren();
+      preview.focus({ preventScroll: true });
+    });
+    zoomOut.addEventListener('click', () => setZoom(zoomIndex - 1));
+    zoomIn.addEventListener('click', () => setZoom(zoomIndex + 1));
+    zoomReset.addEventListener('click', () => setZoom(defaultZoom));
+    new ResizeObserver(() => requestAnimationFrame(centerZoom)).observe(zoomSurface);
+    setPhase('ready');
   }
 </script>
 
@@ -129,102 +217,124 @@ const prints = [
 
   .booth-stall { max-inline-size: 55rem; margin-inline: auto; }
 
-  .booth-awning {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: repeat(9, minmax(0, 1fr));
-    margin-block-end: -.65rem;
-    filter: drop-shadow(0 .42rem .32rem #203e2b42);
-  }
+  .booth-stage { position: relative; container-type: inline-size; }
 
-  .booth-awning span {
-    min-block-size: clamp(2.85rem, 6.7vw, 5.55rem);
-    clip-path: polygon(0 0, 100% 0, 100% 87%, 87% 96%, 17% 100%, 0 89%);
-    background:
-      linear-gradient(138deg, #eff3d524 0 24%, transparent 24% 71%, #0c251338 71%),
-      linear-gradient(180deg, #426b4a 0 59%, #284e3b 60% 100%);
-  }
-
-  .booth-awning span:nth-child(even) {
-    background:
-      linear-gradient(138deg, #fffdf835 0 24%, transparent 24% 71%, #7c682027 71%),
-      linear-gradient(180deg, #fff1ce 0 59%, #e3d8b2 60% 100%);
-  }
-
-  .booth-awning span:first-child { clip-path: polygon(16% 0, 100% 0, 100% 87%, 85% 96%, 15% 100%, 0 86%); }
-  .booth-awning span:last-child { clip-path: polygon(0 0, 84% 0, 100% 86%, 87% 96%, 17% 100%, 0 89%); }
-
-  .booth-window {
-    position: relative;
-    margin-inline: clamp(.48rem, 1.4vw, 1.12rem);
-    padding: 0 clamp(.58rem, 1.85vw, 1.45rem) .4rem;
-    background:
-      repeating-linear-gradient(125deg, #88603816 0 .4px, transparent .8px 3px),
-      linear-gradient(100deg, #ad814d 0%, #dfbd82 3%, #e3c48a 94%, #976e3e);
-    box-shadow: 0 .35rem .85rem #3d4a2924;
+  .booth-stall-art {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    filter: drop-shadow(0 .5rem .55rem #3148203b);
   }
 
   .booth-preview {
+    position: absolute;
+    inset: 24.5% 12% 27.5%;
     display: grid;
-    min-block-size: clamp(12.4rem, 24vw, 20rem);
+    place-items: end center;
+    pointer-events: none;
+  }
+
+  .booth-item-button {
+    --booth-item-size: clamp(3rem, 17.7cqw, 10.75rem);
+    position: relative;
+    display: grid;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
     place-items: center;
-    overflow: hidden;
-    background:
-      repeating-linear-gradient(0deg, #f4f8df15 0 .55px, transparent .9px 2.5px),
-      radial-gradient(ellipse at 49% 47%, #b7c7a3, #8ba486 81%);
-    box-shadow: inset 0 .5rem 1.4rem #2b57334f, inset 0 0 0 1px #e6efd1bc;
+    padding: 0;
+    border: 0;
+    border-radius: .55rem;
+    background: transparent;
+    cursor: zoom-in;
+    perspective: 40rem;
+    pointer-events: auto;
+  }
+
+  .booth-open-icon {
+    position: absolute;
+    inset-block-end: .12rem;
+    inset-inline-end: -.5rem;
+    display: grid;
+    inline-size: clamp(1.25rem, 3cqw, 1.85rem);
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid #7a936f;
+    border-radius: 50%;
+    background: #faf6df;
+    box-shadow: 0 .13rem .32rem #263f2e4d;
+    font-size: clamp(.88rem, 2.1cqw, 1.25rem);
+    font-weight: 720;
+    line-height: 1;
+  }
+
+  .booth-product {
+    display: block;
+    inline-size: var(--booth-item-size);
+    transform-origin: 50% 72%;
+  }
+
+  [data-item='tote'] .booth-product { padding-block-start: calc(var(--booth-item-size) * .37); }
+  [data-item='pouch'] .booth-product { padding-block-start: .55rem; }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .booth-item-button .booth-product { transition: transform .22s var(--ease); }
+    .booth-item-button:hover .booth-product {
+      transform: translateY(-.3rem) rotateX(var(--tilt-x, 6deg)) rotateY(var(--tilt-y, -8deg)) scale(1.035);
+    }
   }
 
   .booth-object {
     position: relative;
-    inline-size: clamp(8.4rem, 19vw, 14.3rem);
+    display: block;
+    inline-size: 100%;
     aspect-ratio: 1.15;
     border: 1px solid #e7c898;
-    border-radius: .42rem .42rem .8rem .8rem;
+    border-radius: .025em .025em .055em .055em;
     background:
-      repeating-linear-gradient(0deg, #ba8e5140 0 .5px, transparent .6px 2px),
-      repeating-linear-gradient(90deg, #b68b4a36 0 .5px, transparent .6px 2.3px),
-      linear-gradient(146deg, #fbebc7, #e4c799);
-    box-shadow: inset .13rem .15rem .4rem #fffae3bb, inset -.24rem -.28rem .52rem #a780463a, .5rem .72rem .75rem #28433155;
+      repeating-linear-gradient(8deg, #a57b481a 0 .0025em, transparent .004em .014em),
+      repeating-linear-gradient(90deg, #b68b4a20 0 .003em, transparent .004em .018em),
+      linear-gradient(36deg, #9d75462b 0 13%, transparent 13.5%),
+      linear-gradient(142deg, transparent 0 76%, #ffe5ad7a 76.5%),
+      linear-gradient(153deg, #fff3d7 0 38%, #efdcb6 38.5% 68%, #e4c799);
+    box-shadow: inset .008em .01em .028em #fffae3bb, inset -.014em -.018em .036em #a780463a, .032em .049em .055em #28433155;
+    font-size: var(--booth-item-size);
     rotate: -4deg;
   }
 
   .booth-object::before,
   .booth-object::after { content: ''; position: absolute; pointer-events: none; }
 
-  [data-item='tote'] .booth-object { translate: 0 .95rem; }
   [data-item='tote'] .booth-object::before {
     inset-block-end: calc(100% - .1rem);
     inset-inline-start: 26%;
     inline-size: 48%;
     aspect-ratio: 1.34;
-    border: clamp(.33rem, .8vw, .64rem) solid #d9bf90;
+    border: .052em solid #d9bf90;
     border-bottom: 0;
     border-radius: 52% 52% 0 0 / 80% 80% 0 0;
-    box-shadow: inset 0 .15rem .22rem #72583033, 0 -.08rem #f2dcb2, .2rem .15rem .35rem #314b3538;
+    box-shadow: inset 0 .01em .015em #72583033, 0 -.006em #f2dcb2, .014em .01em .026em #314b3538;
   }
 
   [data-item='tote'] .booth-object::after {
-    inset: .25rem;
+    inset: .023em;
     border: 1px dashed #99754775;
-    border-radius: .24rem .24rem .6rem .6rem;
+    border-radius: .02em .02em .045em .045em;
   }
 
-  [data-item='pouch'] .booth-object { aspect-ratio: 1.96; border-radius: .5rem .5rem 1.05rem 1.05rem; rotate: 4deg; }
+  [data-item='pouch'] .booth-object { aspect-ratio: 1.96; border-radius: .037em .037em .072em .072em; rotate: 4deg; }
   [data-item='pouch'] .booth-object::before {
-    inset: -.18rem .36rem auto;
-    block-size: .42rem;
-    border-radius: .25rem;
-    background: repeating-linear-gradient(90deg, #3b5746 0 1px, #547361 1px 3px);
+    inset: -.011em .024em auto;
+    block-size: .028em;
+    border-radius: .017em;
+    background: repeating-linear-gradient(90deg, #3b5746 0 .005em, #547361 .005em .016em);
   }
 
   [data-item='pouch'] .booth-object::after {
-    inset: -.55rem auto auto 12%;
-    inline-size: .75rem;
-    block-size: .25rem;
+    inset: -.038em auto auto 12%;
+    inline-size: .05em;
+    block-size: .024em;
     border: 1px solid #896c38;
-    border-radius: .24rem;
+    border-radius: .019em;
     background: #ddb877;
     rotate: -24deg;
   }
@@ -236,12 +346,12 @@ const prints = [
   }
 
   [data-item='shirt'] .booth-object::before {
-    inset: -.21rem 34% auto;
+    inset: -.014em 34% auto;
     block-size: 14%;
-    border: .25rem solid #c4a371;
+    border: .018em solid #c4a371;
     border-radius: 0 0 50% 50%;
     background: #a8b495;
-    box-shadow: 0 .14rem .18rem #8d6e4944;
+    box-shadow: 0 .012em .016em #8d6e4944;
   }
 
   .booth-graphic {
@@ -253,12 +363,12 @@ const prints = [
     block-size: 58%;
     place-items: center;
     color: #315a40;
-    font: clamp(2.25rem, 5.6vw, 4.65rem)/1 'Segoe UI Symbol', system-ui, sans-serif;
+    font: .32em/1 'Segoe UI Symbol', system-ui, sans-serif;
     translate: -50% -50%;
     perspective: 22rem;
   }
 
-  [data-item='pouch'] .booth-graphic { font-size: clamp(1.65rem, 4.1vw, 3.45rem); }
+  [data-item='pouch'] .booth-graphic { font-size: .245em; }
   [data-item='shirt'] .booth-graphic { inline-size: 34%; }
 
   .booth-ink { opacity: 0; }
@@ -291,9 +401,10 @@ const prints = [
 
   .booth-counter {
     position: relative;
+    margin-block-start: .38rem;
     padding: clamp(.88rem, 2.25vw, 1.55rem) clamp(.92rem, 3.05vw, 2.2rem);
     border: clamp(.35rem, .75vw, .65rem) solid #cfa974;
-    border-block-start: 0;
+    border-radius: .5rem;
     background:
       linear-gradient(135deg, #fff9cb18 0 6%, transparent 6% 94%, #08261948 94%),
       repeating-linear-gradient(90deg, #c6e5a415 0 .45px, transparent .75px 2.7rem),
@@ -325,6 +436,80 @@ const prints = [
   .booth-print { min-inline-size: 7.3rem; margin-inline-start: auto; box-shadow: inset 0 1px #fbffd1, 0 .16rem #6f964f; }
   .booth-print:hover { background: #e8f6b2; }
   .booth-print[aria-disabled='true'] { cursor: wait; }
+
+  .booth-detail {
+    --booth-view-item: clamp(8rem, 38vw, 16rem);
+    inline-size: min(92vw, 44rem);
+    max-block-size: 92dvh;
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid #d2d4bc;
+    border-radius: 1rem;
+    background: #f9f6e9;
+    color: var(--hero-ink);
+    box-shadow: 0 1.1rem 3rem #0e201b56;
+  }
+
+  .booth-detail::backdrop { background: #0a221bc7; backdrop-filter: blur(3px); }
+
+  .booth-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    padding: .72rem clamp(.85rem, 3vw, 1.5rem);
+  }
+
+  .booth-detail-header h3 { font-size: clamp(1.34rem, 3.1vw, 1.9rem); font-weight: 780; }
+
+  .booth-zoom-stage {
+    block-size: clamp(11rem, 48dvh, 25rem);
+    overflow: auto;
+    overflow-anchor: none;
+    overscroll-behavior: contain;
+    background: radial-gradient(ellipse at 50% 42%, #eef2d6, #dbe7ce 76%);
+    box-shadow: inset 0 1px #c5d3b3, inset 0 -1px #c5d3b3;
+    scrollbar-color: #849c75 #e7edd6;
+  }
+
+  .booth-zoom-stage:focus-visible { outline-offset: -4px; }
+
+  .booth-zoom-surface {
+    --booth-item-size: calc(var(--booth-view-item) * var(--booth-zoom, 1));
+    display: grid;
+    inline-size: max(100%, calc(var(--booth-item-size) + 2.25rem));
+    min-block-size: 100%;
+    place-items: center;
+    padding: 1.125rem;
+  }
+
+  .booth-zoom-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    padding: .72rem .8rem;
+  }
+
+  .booth-view-close, .booth-zoom-controls button {
+    display: grid;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    place-items: center;
+    padding: .2rem .64rem;
+    border: 1px solid #9eac94;
+    border-radius: 1.5rem;
+    background: #fffdf2;
+    font-weight: 730;
+  }
+
+  .booth-view-close span, .booth-zoom-controls button span { font-size: 1.28rem; line-height: 1; }
+  .booth-view-close:hover, .booth-zoom-controls button:hover { background: #ecf2d6; }
+  .booth-zoom-controls button[aria-disabled='true'] { opacity: .55; cursor: default; }
+  .booth-zoom-controls output { min-inline-size: 3.6rem; font-weight: 760; font-variant-numeric: tabular-nums; text-align: center; }
+  .booth-zoom-reset { margin-inline-start: .24rem; }
 
   @media (max-width: 40rem) {
     .booth-controls { gap: .56rem .9rem; }
