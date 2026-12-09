@@ -38,6 +38,12 @@ const localProducts = isHome && !hasSanity ? await loadLocalProducts() : [];
       <div class={isHome ? 'product-tray' : undefined} data-catalog-results hidden>
         <ul class="photo-grid" aria-label="Showcase photos" role="list" tabindex={isHome ? 0 : undefined} data-catalog-list></ul>
       </div>
+      {isHome && (
+        <p class="product-counter" data-product-counter hidden>
+          <span class="sr-only">Showing through product </span>
+          <span data-product-count-shown></span><span aria-hidden="true">/</span><span class="sr-only"> of </span><span data-product-count-total></span>
+        </p>
+      )}
     </div>
   </div>
   <dialog class="photo-dialog" aria-labelledby={`${sectionId}-photo-title`} data-photo-dialog>

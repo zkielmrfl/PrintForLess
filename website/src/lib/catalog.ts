@@ -9,6 +9,9 @@ export function mountCatalog(root: HTMLElement) {
   const message = root.querySelector<HTMLElement>('[data-catalog-message]')!;
   const results = root.querySelector<HTMLElement>('[data-catalog-results]')!;
   const list = root.querySelector<HTMLUListElement>('[data-catalog-list]')!;
+  const counter = root.querySelector<HTMLElement>('[data-product-counter]');
+  const shownCount = counter?.querySelector<HTMLElement>('[data-product-count-shown]');
+  const totalCount = counter?.querySelector<HTMLElement>('[data-product-count-total]');
   const retry = root.querySelector<HTMLButtonElement>('[data-catalog-retry]')!;
   const reset = root.querySelector<HTMLButtonElement>('[data-category-reset]');
   const dialog = root.querySelector<HTMLDialogElement>('[data-photo-dialog]')!;
@@ -66,6 +69,21 @@ export function mountCatalog(root: HTMLElement) {
     return item;
   }
 
+  function updateShownCount() {
+    if (!shownCount || results.hidden) return;
+
+    // Allow for subpixel rounding at the bottom of a snapped row.
+    const bottom = list.getBoundingClientRect().bottom + 1;
+    let shown = 0;
+    for (const item of list.children) {
+      if (item.getBoundingClientRect().bottom > bottom) break;
+      shown++;
+    }
+
+    const text = String(shown);
+    if (shownCount.textContent !== text) shownCount.textContent = text;
+  }
+
   function render() {
     const currentButtons = buttons();
     const selected = currentButtons.find((button) => button.dataset.category === active);
@@ -79,6 +97,11 @@ export function mountCatalog(root: HTMLElement) {
     if (reset) reset.hidden = !active || hasResults || state === 'loading' || state === 'error';
     retry.hidden = state !== 'error';
     status.classList.toggle('sr-only', isHome && hasResults);
+    if (counter && totalCount) {
+      totalCount.textContent = String(visible.length);
+      counter.hidden = !hasResults;
+      updateShownCount();
+    }
 
     if (state === 'loading') message.textContent = 'Loading photos…';
     else if (state === 'error') message.textContent = 'The photos couldn’t load. Try again in a moment.';
@@ -156,6 +179,11 @@ export function mountCatalog(root: HTMLElement) {
     fullPhoto.removeAttribute('src');
     opener?.focus();
   });
+
+  if (shownCount) {
+    list.addEventListener('scroll', updateShownCount, { passive: true });
+    new ResizeObserver(updateShownCount).observe(list);
+  }
 
   if (hasSanity) void load();
   else render();
