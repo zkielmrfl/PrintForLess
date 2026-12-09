@@ -42,13 +42,13 @@ Initial categories supplied by the owner: Event, Christmas, Angpao, Fridge Magne
 
 An informational showcase page. Marfs can accommodate a variety of events; present Birthday Party, Wedding, Celebrations, and Other as examples, not an exhaustive list.
 
-The split hero pairs a textured event ticket with an illustrative booth photo. The ticket’s foil details catch a brief shine on entry and hover. The inquiry button leads to the contact section.
+The split hero pairs a textured event ticket with an illustrative booth photo. The green panel behind the ticket has a slow glitter shimmer, and the foil details catch a brief shine on entry and hover. The inquiry button leads to the contact section.
 
 Showcase the past DIY/customized souvenir booth at a birthday party to help visitors understand what the service looks like. The earlier concept includes guests choosing designs for pouches or tote bags that are made on the spot; confirm details for each event with the owner.
 
-The souvenir booth demo uses a wide version of the supplied folded-paper stall artwork. Visitors can pick a tote, pouch, or shirt and preview a print through a transfer peel. The item tilts with the pointer and opens a zoomable preview when selected. Reduced motion shows the print immediately and keeps the item steady on hover.
+The souvenir booth demo uses a wide version of the supplied folded-paper stall artwork against a softly blurred origami garden. Visitors can pick a tote, pouch, or shirt and preview a print through a transfer peel. The item tilts with the pointer and opens a zoomable preview that rotates through front, back, and side views. Visitors can drag the item or use the arrow keys in the viewer. Reduced motion shows the print immediately and keeps the item steady on hover.
 
-Birthday booth highlights places the video on the left and a left-to-right strip of event print samples on the right. The strip offers pause, arrow, and swipe controls. Add the booth footage as `website/src/assets/birthday-booth.mp4` or `.webm`. The video area uses a labeled illustrative booth photo while footage is pending.
+Birthday booth highlights places the video on the left and a left-to-right strip of event print samples on the right against a shaded emerald satin background. The strip offers pause, arrow, and swipe controls. Add the booth footage as `website/src/assets/birthday-booth.mp4` or `.webm`. The video area uses a labeled illustrative booth photo while footage is pending.
 
 Display contact options so visitors can ask the owner about the service. No online booking, ordering, or checkout is planned for this page. Pricing and further details are to follow.
 

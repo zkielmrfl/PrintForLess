@@ -1,6 +1,7 @@
 ---
-import { getImage } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import boothPhoto from '../assets/event-booth.webp';
+import satinBackdrop from '../assets/highlights-satin.webp';
 import { loadLocalProducts } from '../lib/local-products';
 
 const samples = await loadLocalProducts('event');
@@ -11,6 +12,7 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
 ---
 
 <section class="event-highlights" id="birthday-booth-highlights" aria-labelledby="event-highlights-heading">
+  <Image class="highlights-background" src={satinBackdrop} alt="" widths={[640, 1024, 1672]} sizes="100vw" format="webp" quality={82} />
   <div class="wrap">
     <h2 id="event-highlights-heading">Birthday booth highlights</h2>
     <div class="event-highlights-grid">
@@ -180,9 +182,30 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
 
 <style>
   .event-highlights {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
     padding-block: clamp(3rem, 5.7vw, 5.5rem);
-    background: #faf4e8;
-    color: var(--hero-ink);
+    background: #123c32;
+    color: #fffaf0;
+  }
+
+  .highlights-background {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center 54%;
+  }
+
+  .event-highlights::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(180deg, #0b2d25bb, #0e312974 57%, #0b2d25ae);
   }
 
   .event-highlights h2 { margin-block-end: clamp(1.25rem, 2.75vw, 2.3rem); font-size: clamp(2.2rem, 4.4vw, 4.75rem); }
@@ -226,7 +249,7 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
   .event-photo-footer, .event-video-preview figcaption {
     min-block-size: 2.75rem;
     margin-block-start: .55rem;
-    color: #496050;
+    color: #eef8ef;
     font-size: .88rem;
   }
 

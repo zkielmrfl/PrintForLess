@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import gardenBackdrop from '../assets/booth-garden.webp';
 import stallArt from '../assets/souvenir-stall.webp';
 
 const keepsakes = [
@@ -16,6 +17,7 @@ const prints = [
 ---
 
 <section class="booth-demo" id="souvenir-booth" aria-labelledby="booth-demo-heading" data-booth-demo data-item="tote" data-phase="ready">
+  <Image class="booth-background" src={gardenBackdrop} alt="" widths={[640, 1024, 1672]} sizes="100vw" format="webp" quality={82} />
   <div class="wrap">
     <h2 id="booth-demo-heading">Try the souvenir booth</h2>
     <div class="booth-stall">
@@ -65,9 +67,21 @@ const prints = [
         <h3 id="booth-detail-heading" data-booth-detail-title>Tote</h3>
         <button type="button" class="booth-view-close" aria-label="Close product preview" data-booth-close autofocus><span aria-hidden="true">×</span></button>
       </div>
-      <div class="booth-zoom-stage" role="region" aria-label="Product view" tabindex="0" data-booth-zoom-stage>
-        <div class="booth-zoom-surface" role="img" data-booth-zoom-surface></div>
+      <div class="booth-zoom-stage" role="region" aria-label="Product view" aria-describedby="booth-rotation-help" tabindex="0" data-booth-zoom-stage>
+        <div class="booth-zoom-surface" role="img" data-booth-zoom-surface>
+          <div class="booth-turntable" data-booth-turntable aria-hidden="true">
+            <div class="booth-rotation-model" data-booth-rotation>
+              <div class="booth-model-face booth-model-front" data-booth-front></div>
+              <div class="booth-model-face booth-model-back" data-booth-back></div>
+              <span class="booth-model-edge booth-model-left"></span>
+              <span class="booth-model-edge booth-model-right"></span>
+              <span class="booth-model-edge booth-model-top"></span>
+              <span class="booth-model-edge booth-model-bottom"></span>
+            </div>
+          </div>
+        </div>
       </div>
+      <p class="booth-rotation-help" id="booth-rotation-help">Drag to rotate<span class="sr-only"> or use the arrow keys in the product view</span>.</p>
       <div class="booth-zoom-controls" role="group" aria-label="Zoom controls">
         <button type="button" aria-label="Zoom out" data-booth-zoom-out><span aria-hidden="true">−</span></button>
         <output data-booth-zoom-value>100%</output>
@@ -92,6 +106,10 @@ const prints = [
     const close = dialog.querySelector<HTMLButtonElement>('[data-booth-close]')!;
     const zoomStage = dialog.querySelector<HTMLElement>('[data-booth-zoom-stage]')!;
     const zoomSurface = dialog.querySelector<HTMLElement>('[data-booth-zoom-surface]')!;
+    const turntable = dialog.querySelector<HTMLElement>('[data-booth-turntable]')!;
+    const rotation = turntable.querySelector<HTMLElement>('[data-booth-rotation]')!;
+    const front = rotation.querySelector<HTMLElement>('[data-booth-front]')!;
+    const back = rotation.querySelector<HTMLElement>('[data-booth-back]')!;
     const zoomValue = dialog.querySelector<HTMLOutputElement>('[data-booth-zoom-value]')!;
     const zoomOut = dialog.querySelector<HTMLButtonElement>('[data-booth-zoom-out]')!;
     const zoomIn = dialog.querySelector<HTMLButtonElement>('[data-booth-zoom-in]')!;
@@ -105,6 +123,16 @@ const prints = [
     let item = items[0];
     let design = designs[0];
     let zoomIndex = defaultZoom;
+    let yaw = 0;
+    let pitch = 0;
+    let drag: { id: number; x: number; y: number; yaw: number; pitch: number } | undefined;
+
+    const setRotation = (nextYaw: number, nextPitch: number) => {
+      yaw = nextYaw;
+      pitch = Math.max(-55, Math.min(55, nextPitch));
+      rotation.style.setProperty('--booth-yaw', `${yaw}deg`);
+      rotation.style.setProperty('--booth-pitch', `${pitch}deg`);
+    };
 
     const setPhase = (phase: 'ready' | 'printing' | 'printed') => {
       demo.dataset.phase = phase;
@@ -179,21 +207,61 @@ const prints = [
 
     preview.addEventListener('click', () => {
       detailTitle.textContent = item.textContent;
-      zoomSurface.replaceChildren(product.cloneNode(true));
+      const backProduct = product.cloneNode(true) as HTMLElement;
+      backProduct.querySelector('.booth-graphic')?.remove();
+      front.replaceChildren(product.cloneNode(true));
+      back.replaceChildren(backProduct);
+      setRotation(0, 0);
       dialog.showModal();
       setZoom(defaultZoom);
     });
+
+    const stopDragging = () => {
+      if (!drag) return;
+      if (turntable.hasPointerCapture(drag.id)) turntable.releasePointerCapture(drag.id);
+      drag = undefined;
+      delete turntable.dataset.dragging;
+    };
+
+    turntable.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      turntable.setPointerCapture(event.pointerId);
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw, pitch };
+      turntable.dataset.dragging = 'true';
+      zoomStage.focus({ preventScroll: true });
+    });
+    turntable.addEventListener('pointermove', (event) => {
+      if (drag?.id !== event.pointerId) return;
+      setRotation(drag.yaw + (event.clientX - drag.x) * .95, drag.pitch - (event.clientY - drag.y) * .55);
+    });
+    turntable.addEventListener('lostpointercapture', stopDragging);
+
+    const arrowTurns = new Map<string, [number, number]>([
+      ['ArrowLeft', [-20, 0]], ['ArrowRight', [20, 0]], ['ArrowUp', [0, 12]], ['ArrowDown', [0, -12]],
+    ]);
+    zoomStage.addEventListener('keydown', (event) => {
+      const turn = arrowTurns.get(event.key);
+      if (!turn) return;
+      event.preventDefault();
+      setRotation(yaw + turn[0], pitch + turn[1]);
+    });
+
     close.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close();
     });
     dialog.addEventListener('close', () => {
-      zoomSurface.replaceChildren();
+      stopDragging();
+      front.replaceChildren();
+      back.replaceChildren();
       preview.focus({ preventScroll: true });
     });
     zoomOut.addEventListener('click', () => setZoom(zoomIndex - 1));
     zoomIn.addEventListener('click', () => setZoom(zoomIndex + 1));
-    zoomReset.addEventListener('click', () => setZoom(defaultZoom));
+    zoomReset.addEventListener('click', () => {
+      setRotation(0, 0);
+      setZoom(defaultZoom);
+    });
     new ResizeObserver(() => requestAnimationFrame(centerZoom)).observe(zoomSurface);
     setPhase('ready');
   }
@@ -201,11 +269,35 @@ const prints = [
 
 <style>
   .booth-demo {
+    --booth-background-blur: 5px;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
     padding-block: clamp(3rem, 5.9vw, 5.75rem);
-    background:
-      radial-gradient(#4a6c4721 .7px, transparent .91px) 0 0 / 9px 9px,
-      radial-gradient(ellipse at 50% 32%, #f5f8df, #e3eed3 63%, #dfe8ca);
+    background: #e3eed3;
     color: var(--hero-ink);
+  }
+
+  .booth-background {
+    position: absolute;
+    z-index: -2;
+    inset: -.7rem;
+    inline-size: calc(100% + 1.4rem);
+    max-inline-size: none;
+    block-size: calc(100% + 1.4rem);
+    object-fit: cover;
+    object-position: center 55%;
+    filter: blur(var(--booth-background-blur)) saturate(.91);
+  }
+
+  .booth-demo::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+      linear-gradient(180deg, #eff6e3df, #eff6e37d 27%, #e6efdd47 70%, #e6efdd99),
+      radial-gradient(ellipse at center, #e9f2db9c, transparent 72%);
   }
 
   .booth-demo h2 {
@@ -484,6 +576,86 @@ const prints = [
     padding: 1.125rem;
   }
 
+  .booth-turntable {
+    display: grid;
+    place-items: center;
+    perspective: 54rem;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+
+  .booth-rotation-model {
+    --booth-depth: calc(var(--booth-item-size) * .13);
+    --booth-body-top: calc(var(--booth-item-size) * .37);
+    --booth-body-inset: .012em;
+    position: relative;
+    display: grid;
+    font-size: var(--booth-item-size);
+    transform: rotateX(var(--booth-pitch, 0deg)) rotateY(var(--booth-yaw, 0deg));
+    transform-style: preserve-3d;
+    transition: transform .2s var(--ease);
+  }
+
+  .booth-turntable[data-dragging] { cursor: grabbing; }
+  .booth-turntable[data-dragging] .booth-rotation-model { transition: none; }
+
+  [data-item='pouch'] .booth-rotation-model {
+    --booth-depth: calc(var(--booth-item-size) * .1);
+    --booth-body-top: .55rem;
+  }
+
+  [data-item='shirt'] .booth-rotation-model {
+    --booth-depth: calc(var(--booth-item-size) * .055);
+    --booth-body-top: 12%;
+    --booth-body-inset: 24%;
+  }
+
+  .booth-model-face { grid-area: 1 / 1; backface-visibility: hidden; }
+  .booth-model-front { transform: translateZ(calc(var(--booth-depth) / 2)); }
+  .booth-model-back { transform: rotateY(180deg) translateZ(calc(var(--booth-depth) / 2)); }
+
+  .booth-rotation-model .booth-object {
+    box-shadow: inset .01em .013em .027em #fff9e1a6, inset -.012em -.015em .035em #a7804636;
+    rotate: none;
+  }
+
+  .booth-model-edge {
+    position: absolute;
+    border: 1px solid #ab8b5b9c;
+    border-radius: .012em;
+    background:
+      repeating-linear-gradient(0deg, #785a3221 0 .002em, transparent .004em .016em),
+      linear-gradient(90deg, #d3b17e, #ead3a5 51%, #c5a172);
+  }
+
+  .booth-model-left, .booth-model-right {
+    inset-block: var(--booth-body-top) .016em;
+    inline-size: var(--booth-depth);
+  }
+
+  .booth-model-left { inset-inline-start: var(--booth-body-inset); transform: translateX(-50%) rotateY(90deg); }
+  .booth-model-right { inset-inline-end: var(--booth-body-inset); transform: translateX(50%) rotateY(90deg); }
+
+  .booth-model-top, .booth-model-bottom {
+    inset-inline: var(--booth-body-inset);
+    block-size: var(--booth-depth);
+  }
+
+  .booth-model-top { inset-block-start: var(--booth-body-top); transform: translateY(-50%) rotateX(90deg); }
+  .booth-model-bottom { inset-block-end: .016em; transform: translateY(50%) rotateX(90deg); }
+
+  [data-item='pouch'] .booth-model-top {
+    background: linear-gradient(#d6ba8d 0 42%, #3d5849 42% 58%, #dbc096 58%);
+  }
+
+  .booth-rotation-help {
+    margin: .64rem .8rem 0;
+    color: #466050;
+    font-size: .86rem;
+    text-align: center;
+  }
+
   .booth-zoom-controls {
     display: flex;
     flex-wrap: wrap;
@@ -514,5 +686,9 @@ const prints = [
   @media (max-width: 40rem) {
     .booth-controls { gap: .56rem .9rem; }
     .booth-print { flex: 1 1 100%; margin-inline-start: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .booth-rotation-model { transition: none; }
   }
 </style>

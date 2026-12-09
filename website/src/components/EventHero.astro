@@ -5,6 +5,7 @@ import boothPhoto from '../assets/event-booth.webp';
 
 <section class="event-hero" aria-labelledby="service-heading">
   <div class="wrap event-hero-inner">
+    <div class="event-hero-glitter" aria-hidden="true"></div>
     <div class="event-hero-copy">
       <a class="event-hero-back" href="/#services"><span aria-hidden="true">←</span> All printing services</a>
       <div class="event-ticket-frame">
@@ -56,11 +57,54 @@ import boothPhoto from '../assets/event-booth.webp';
   }
 
   .event-hero-inner {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
     min-block-size: clamp(32rem, 43vw, 42rem);
     align-items: center;
     padding-block: clamp(2.6rem, 5vw, 4.8rem);
+  }
+
+  .event-hero-glitter {
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(50% - 50vw);
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(90deg, #000 33%, #000b 45%, transparent 65%);
+  }
+
+  .event-hero-glitter::before, .event-hero-glitter::after {
+    content: '';
+    position: absolute;
+    inset: -5%;
+  }
+
+  .event-hero-glitter::before {
+    background:
+      radial-gradient(ellipse at 26% 50%, #a0bb7738, transparent 57%),
+      linear-gradient(121deg, transparent 19%, #a3c47c21 34%, #e3efad40 43%, #8eb78219 51%, transparent 63%);
+    animation: event-green-shimmer 9s ease-in-out infinite alternate;
+  }
+
+  .event-hero-glitter::after {
+    background:
+      radial-gradient(circle, #f4e8a8a3 .65px, transparent 1.12px) 4px 11px / 47px 51px,
+      radial-gradient(circle, #dcf6e293 .8px, transparent 1.3px) 15px 6px / 73px 57px,
+      radial-gradient(circle, #bee5b5ae .52px, transparent 1px) 0 0 / 19px 27px;
+    opacity: .49;
+    animation: event-glitter-drift 13s ease-in-out infinite alternate;
+  }
+
+  @keyframes event-green-shimmer {
+    from { transform: translateX(-25%); opacity: .52; }
+    to { transform: translateX(12%); opacity: 1; }
+  }
+
+  @keyframes event-glitter-drift {
+    from { transform: translate(0, 0); opacity: .34; }
+    to { transform: translate(.9rem, -.65rem); opacity: .62; }
   }
 
   .event-hero-copy {
@@ -225,6 +269,7 @@ import boothPhoto from '../assets/event-booth.webp';
   @media (max-width: 47.5rem) {
     .event-hero::before { display: none; }
     .event-hero-inner { display: block; min-block-size: 0; padding-block: 1.4rem .85rem; }
+    .event-hero-glitter { mask-image: linear-gradient(#000 65%, transparent); }
     .event-ticket { --ticket-stub: clamp(2.6rem, 12vw, 4.65rem); }
     .event-hero-photo { position: relative; z-index: auto; inline-size: 100%; aspect-ratio: 3 / 2; }
     .event-hero-photo img { mask-image: linear-gradient(#0000, #000 21%); }
@@ -232,5 +277,6 @@ import boothPhoto from '../assets/event-booth.webp';
 
   @media (prefers-reduced-motion: reduce) {
     .event-ticket::after { animation: none; transition: none; opacity: 0; }
+    .event-hero-glitter::before, .event-hero-glitter::after { animation: none; }
   }
 </style>
