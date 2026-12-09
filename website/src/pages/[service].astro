@@ -1,5 +1,6 @@
 ---
 import Catalog from '../components/Catalog.astro';
+import EventHero from '../components/EventHero.astro';
 import PressArt from '../components/PressArt.astro';
 import Site from '../layouts/Site.astro';
 import { schoolSupplies, services } from '../lib/content';
@@ -12,18 +13,21 @@ export function getStaticPaths() {
 }
 
 const { service } = Astro.props;
+const isEvent = service.slug === 'event-booking';
 const isSchool = service.slug === 'school-supplies';
 ---
 <Site title={service.name} description={service.intro}>
-  <section class="service-hero wrap" aria-labelledby="service-heading">
-    <div>
-      <a href="/#services" class="back-link"><span aria-hidden="true">←</span> All printing services</a>
-      <h1 id="service-heading">{service.name}</h1>
-      <p>{service.intro}</p>
-      <a href="#contact" class="action action-primary">Contact Marfs <span aria-hidden="true">↘</span></a>
-    </div>
-    <PressArt ink={service.ink} />
-  </section>
+  {isEvent ? <EventHero /> : (
+    <section class="service-hero wrap" aria-labelledby="service-heading">
+      <div>
+        <a href="/#services" class="back-link"><span aria-hidden="true">←</span> All printing services</a>
+        <h1 id="service-heading">{service.name}</h1>
+        <p>{service.intro}</p>
+        <a href="#contact" class="action action-primary">Contact Marfs <span aria-hidden="true">↘</span></a>
+      </div>
+      <PressArt ink={service.ink} />
+    </section>
+  )}
 
   {!isSchool && (
     <section class="service-notes" aria-labelledby="service-examples">

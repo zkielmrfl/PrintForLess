@@ -29,7 +29,8 @@ const navigation = [
 </header>
 
 <script>
-  const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const menu = header?.querySelector<HTMLDetailsElement>('.mobile-menu');
   menu?.addEventListener('click', (event) => {
     if (event.target instanceof Element && event.target.closest('nav a')) {
       menu.open = false;
@@ -41,4 +42,55 @@ const navigation = [
       menu.querySelector('summary')?.focus();
     }
   });
+
+  if (header) {
+    const links = [...header.querySelectorAll<HTMLAnchorElement>('nav a')]
+      .filter((link) => link.pathname === location.pathname);
+    const sections = new Map<string, HTMLElement>();
+    for (const link of links) {
+      const section = document.getElementById(link.hash.slice(1));
+      if (section) sections.set(link.hash, section);
+    }
+
+    let current = '';
+    let frame = 0;
+    const updateSection = () => {
+      frame = 0;
+      const page = document.documentElement;
+      const viewport = page.clientHeight;
+      const headerBottom = header.getBoundingClientRect().bottom;
+      const visible = [...sections].flatMap(([hash, section]) => {
+        const { top, bottom } = section.getBoundingClientRect();
+        return top < viewport && bottom > headerBottom ? [{ hash, top, bottom }] : [];
+      });
+
+      // Footer sections may be visible before they can scroll up to the reading line.
+      const atEnd = window.scrollY + viewport >= page.scrollHeight - 2;
+      const readingLine = atEnd
+        ? Math.max(headerBottom, ...visible.map(({ top }) => top))
+        : headerBottom + (viewport - headerBottom) * .24;
+      const candidates = visible.filter(({ top, bottom }) => top <= readingLine && bottom > readingLine);
+      const linked = visible.find(({ hash }) => hash === location.hash);
+      const selected = linked && (atEnd || candidates.includes(linked)) ? linked : candidates[0] ?? linked;
+      const next = selected?.hash ?? '';
+      if (next === current) return;
+
+      current = next;
+      for (const link of links) {
+        if (link.hash === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    function queueSectionUpdate() {
+      if (!frame) frame = requestAnimationFrame(updateSection);
+    }
+
+    window.addEventListener('scroll', queueSectionUpdate, { passive: true });
+    window.addEventListener('resize', queueSectionUpdate);
+    window.addEventListener('hashchange', queueSectionUpdate);
+    window.addEventListener('pageshow', queueSectionUpdate);
+    new ResizeObserver(queueSectionUpdate).observe(document.body);
+    queueSectionUpdate();
+  }
 </script>
