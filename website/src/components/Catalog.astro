@@ -23,6 +23,18 @@ const localProducts = isHome && !hasSanity ? await loadLocalProducts() : [];
 >
   <div class="wrap catalog-wrap">
     <h2 class="catalog-heading" id={`${sectionId}-heading`}>{title}</h2>
+    {isHome && (
+      <form class="product-search" role="search" data-product-search hidden>
+        <label class="sr-only" for="product-search">Search products</label>
+        <input id="product-search" type="search" name="q" placeholder="Search products" autocomplete="off" enterkeyhint="search" />
+        <button class="product-search-clear" type="button" aria-label="Clear search" data-product-search-clear hidden>
+          <span aria-hidden="true">×</span>
+        </button>
+        <button type="submit" aria-label="Search">
+          <span class="product-search-icon" aria-hidden="true"></span>
+        </button>
+      </form>
+    )}
     <div class="category-filters" role="group" aria-label="Filter by category" data-category-filters hidden>
       <button type="button" class="filter-chip" aria-pressed="true" data-category="">All</button>
       {categories.map(([id, label]) => (

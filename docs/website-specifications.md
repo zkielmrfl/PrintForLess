@@ -26,7 +26,7 @@ The website’s illustrations are decorative interface art. The catalog and serv
 
 ### Home — product showcase
 
-The home page is the default landing page and showcases products currently offered by the business. Visitors can browse products by category. Each item can belong to one or more categories.
+The home page is the default landing page and showcases products currently offered by the business. Visitors can browse by category and use the liquid-glass search bar to find products by name, description, or category. Search filters the selected category as visitors type. Each item can belong to one or more categories.
 
 Categories with products show a clear liquid-glass tray with square photos inset into sage-green glass cards. The tray has room for two rows, with four cards per row on desktop and two on phones. Additional rows use the tray’s vertical scrollbar. Browse products keeps that height when switching categories. Empty categories show “Photos of Marfs’ work will appear here as they’re added.” in the space reserved for the tray.
 

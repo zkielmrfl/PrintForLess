@@ -621,7 +621,7 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
 .catalog-heading { margin-bottom: clamp(1.6rem, 3vw, 2.8rem); }
 
 [data-catalog='home'] {
-  padding-block: clamp(4.65rem, 11.5vw, 10.25rem) clamp(3.4rem, 4.4vw, 4.5rem);
+  padding-block: clamp(3.8rem, 10vw, 9rem) clamp(3.4rem, 4.4vw, 4.5rem);
   background:
     radial-gradient(ellipse 58% 15rem at 50% clamp(7rem, 14vw, 12.5rem), #fffdf2e5, #fffdf255 64%, transparent),
     #f3f2e4 url('/decor/origami-paper.webp') center 42% / cover no-repeat;
@@ -629,12 +629,82 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
 }
 
 [data-catalog='home'] .catalog-heading {
+  margin-bottom: clamp(.95rem, 1.8vw, 1.6rem);
   font-size: clamp(2.1rem, 5.55vw, 4.85rem);
   text-align: center;
   text-wrap: balance;
 }
 
 [data-catalog='home'] .catalog-wrap { container-type: inline-size; }
+
+.product-search {
+  display: flex;
+  inline-size: min(100%, 32rem);
+  align-items: center;
+  gap: .15rem;
+  margin: 0 auto clamp(.95rem, 1.9vw, 1.6rem);
+  padding: .2rem .35rem .2rem clamp(.85rem, 2vw, 1.25rem);
+  border: 1px solid #fffdf8f2;
+  border-radius: 3rem;
+  box-shadow: inset 0 2px 3px #fffffff2, inset 0 -2px 5px #fffaf1da, 0 0 0 1px #27453659, 0 .3rem .8rem #263b2929;
+  color: var(--hero-ink);
+}
+
+.product-search:focus-within { outline: 2px solid #38684d; outline-offset: 2px; }
+
+.product-search input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  padding: .3rem 0;
+  appearance: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.product-search input::placeholder { color: #405b4b; opacity: 1; }
+.product-search input::-webkit-search-cancel-button { display: none; }
+
+.product-search button {
+  display: grid;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.product-search button:hover { background: #e1efd3c2; }
+.product-search-clear { font-size: 1.4rem; line-height: 1; }
+
+.product-search-icon {
+  position: relative;
+  inline-size: .87rem;
+  block-size: .87rem;
+  margin-inline-end: .2rem;
+  margin-block-end: .2rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.product-search-icon::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(100% - 1px);
+  inset-block-start: calc(100% - 1px);
+  inline-size: .44rem;
+  block-size: 2px;
+  rotate: 45deg;
+  transform-origin: left center;
+  border-radius: 2px;
+  background: currentColor;
+}
 
 .category-filters {
   display: flex;
@@ -668,7 +738,7 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
 .filter-chip:hover { border-color: var(--ink); background: #ebf1dc; }
 .filter-chip[aria-pressed='true'] { border-color: var(--green-ink); background: var(--green-ink); color: var(--paper-light); }
 
-[data-catalog='home'] :is(.filter-chip, .product-tray, .product-counter) {
+[data-catalog='home'] :is(.product-search, .filter-chip, .product-tray, .product-counter) {
   background: linear-gradient(150deg, #ffffffb8, #fffdf57a 54%, #fffef7b0);
   backdrop-filter: blur(15px) saturate(72%);
 }

@@ -4,6 +4,9 @@ export type CatalogEntry = Omit<ShowcaseEntry, 'image'> & { image: string; thumb
 
 export function mountCatalog(root: HTMLElement) {
   const isHome = root.dataset.catalog === 'home';
+  const search = root.querySelector<HTMLFormElement>('[data-product-search]');
+  const searchInput = search?.querySelector<HTMLInputElement>('input[type="search"]');
+  const clearSearch = search?.querySelector<HTMLButtonElement>('[data-product-search-clear]');
   const filters = root.querySelector<HTMLElement>('[data-category-filters]')!;
   const status = root.querySelector<HTMLElement>('[data-catalog-status]')!;
   const message = root.querySelector<HTMLElement>('[data-catalog-message]')!;
@@ -89,12 +92,23 @@ export function mountCatalog(root: HTMLElement) {
     const selected = currentButtons.find((button) => button.dataset.category === active);
     currentButtons.forEach((button) => button.setAttribute('aria-pressed', String(button === selected)));
 
-    const visible = active ? items.filter((entry) => entry.categories.includes(active)) : items;
+    const categoryItems = active ? items.filter((entry) => entry.categories.includes(active)) : items;
+    const terms = searchInput?.value.toLowerCase().match(/\S+/g) ?? [];
+    let visible = categoryItems;
+    if (terms.length) {
+      const labels = new Map(currentButtons.map((button) => [button.dataset.category, button.textContent]));
+      visible = categoryItems.filter((entry) => {
+        const categories = entry.categories.map((category) => labels.get(category) ?? category);
+        const text = [entry.title, entry.description, ...categories].join(' ').toLowerCase();
+        return terms.every((term) => text.includes(term));
+      });
+    }
     const hasResults = visible.length > 0;
     list.replaceChildren(...visible.map(makeCard));
     results.hidden = !hasResults;
     if (isHome) list.scrollTop = 0;
     if (reset) reset.hidden = !active || hasResults || state === 'loading' || state === 'error';
+    if (clearSearch) clearSearch.hidden = !searchInput?.value;
     retry.hidden = state !== 'error';
     status.classList.toggle('sr-only', isHome && hasResults);
     if (counter && totalCount) {
@@ -106,6 +120,7 @@ export function mountCatalog(root: HTMLElement) {
     if (state === 'loading') message.textContent = 'Loading photos…';
     else if (state === 'error') message.textContent = 'The photos couldn’t load. Try again in a moment.';
     else if (hasResults) message.textContent = `${visible.length} ${visible.length === 1 ? 'photo' : 'photos'}`;
+    else if (terms.length && categoryItems.length) message.textContent = 'No products match your search.';
     else if (active && !isHome) message.textContent = `Photos for ${selected?.textContent?.trim()} will appear here when available.`;
     else message.textContent = 'Photos of Marfs’ work will appear here as they’re added.';
   }
@@ -158,6 +173,19 @@ export function mountCatalog(root: HTMLElement) {
 
   filters.hidden = buttons().length <= 1;
   message.tabIndex = -1;
+  if (search && searchInput) {
+    search.hidden = false;
+    searchInput.addEventListener('input', render);
+    search.addEventListener('submit', (event) => {
+      event.preventDefault();
+      render();
+    });
+    clearSearch?.addEventListener('click', () => {
+      searchInput.value = '';
+      searchInput.focus({ preventScroll: true });
+      render();
+    });
+  }
   filters.addEventListener('click', (event) => {
     const button = event.target instanceof Element ? event.target.closest('button[data-category]') : null;
     if (!(button instanceof HTMLButtonElement) || button.dataset.category === active) return;
