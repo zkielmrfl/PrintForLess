@@ -50,7 +50,7 @@ The souvenir booth demo uses a wide version of the supplied folded-paper stall a
 
 Birthday booth highlights places the video on the left and a left-to-right strip of event print samples on the right against a shaded emerald satin background. The strip offers pause, arrow, and swipe controls. Add the booth footage as `website/src/assets/birthday-booth.mp4` or `.webm`. The video area uses a labeled illustrative booth photo while footage is pending.
 
-Display contact options so visitors can ask the owner about the service. No online booking, ordering, or checkout is planned for this page. Pricing and further details are to follow.
+The closing section asks visitors to share their event date, location, and estimated guest count. A clear liquid-glass panel on a warm ivory background shows the owner's Facebook, Instagram, email, and phone options. No online booking, ordering, or checkout is planned for this page. Pricing and further details are to follow.
 
 ### Bulk and Custom Orders
 

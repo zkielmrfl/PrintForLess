@@ -1,10 +1,15 @@
 ---
 import Brand from './Brand.astro';
 
+interface Props {
+  aboutHref?: string;
+}
+
+const { aboutHref = '#about' } = Astro.props;
 const navigation = [
   { href: '/#products', label: 'Products' },
   { href: '/#services', label: 'Services' },
-  { href: '#about', label: 'About' },
+  { href: aboutHref, label: 'About' },
   { href: '#contact', label: 'Contact' },
 ];
 ---
