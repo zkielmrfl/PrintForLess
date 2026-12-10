@@ -3,7 +3,6 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/dm-sans';
 import '../styles/site.css';
 import Contact from '../components/Contact.astro';
-import EventContact from '../components/EventContact.astro';
 import Header from '../components/Header.astro';
 import { tornPaperEdge } from '../lib/paper';
 
@@ -11,12 +10,12 @@ interface Props {
   title?: string;
   description: string;
   printAbout?: boolean;
-  eventBooking?: boolean;
+  showFooterDetails?: boolean;
 }
 
-const { title, description, printAbout = false, eventBooking = false } = Astro.props;
+const { title, description, printAbout = false, showFooterDetails = true } = Astro.props;
 const pageTitle = title ? `${title} | Marfs: Print for Less` : 'Marfs: Print for Less | Custom Printing & Keepsakes';
-const footerEdge = eventBooking ? undefined : `--torn-footer-top: ${tornPaperEdge('top', .22)}`;
+const footerEdge = `--torn-footer-top: ${tornPaperEdge('top', .22)}`;
 ---
 <!doctype html>
 <html lang="en">
@@ -30,12 +29,12 @@ const footerEdge = eventBooking ? undefined : `--torn-footer-top: ${tornPaperEdg
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <Header aboutHref={eventBooking ? '/#about' : '#about'} />
+    <Header aboutHref={showFooterDetails ? '#about' : '/#about'} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer class:list={['site-footer', { 'site-footer-inquiry': eventBooking }]}>
-      {eventBooking ? <EventContact /> : <Contact printAbout={printAbout} />}
+    <footer class="site-footer">
+      {showFooterDetails && <Contact printAbout={printAbout} />}
       <div class="footer-strip" style={footerEdge}>
         <div class="wrap footer-inner">
           <a class="footer-brand" href="/">Marfs: Print for Less</a>

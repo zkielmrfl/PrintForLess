@@ -1510,19 +1510,6 @@ ul.service-cards {
 }
 .footer-brand:hover { text-decoration: underline; }
 
-.site-footer-inquiry {
-  border-color: #dacfc1;
-  background: #f2ebe1;
-  color: var(--ink);
-}
-.site-footer-inquiry .footer-strip {
-  border-top: 1px solid #dacfc1;
-  color: inherit;
-}
-.site-footer-inquiry .footer-strip::before,
-.site-footer-inquiry .footer-strip::after { content: none; }
-.site-footer-inquiry .footer-strip a:focus-visible { outline-color: var(--focus); }
-
 .service-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);

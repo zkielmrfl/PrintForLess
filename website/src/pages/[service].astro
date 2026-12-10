@@ -1,6 +1,7 @@
 ---
 import Catalog from '../components/Catalog.astro';
 import EventBoothDemo from '../components/EventBoothDemo.astro';
+import EventContact from '../components/EventContact.astro';
 import EventHero from '../components/EventHero.astro';
 import EventHighlights from '../components/EventHighlights.astro';
 import PressArt from '../components/PressArt.astro';
@@ -19,7 +20,7 @@ const { service } = Astro.props;
 const isEvent = service.slug === 'event-booking';
 const isSchool = service.slug === 'school-supplies';
 ---
-<Site title={service.name} description={service.intro} eventBooking={isEvent}>
+<Site title={service.name} description={service.intro} showFooterDetails={!isEvent}>
   {isEvent ? <EventHero /> : (
     <section class="service-hero wrap" aria-labelledby="service-heading">
       <div>
@@ -56,4 +57,6 @@ const isSchool = service.slug === 'school-supplies';
       title={isSchool ? 'Browse school supplies' : 'Photos from Marfs'}
     />
   )}
+
+  {isEvent && <EventContact />}
 </Site>
