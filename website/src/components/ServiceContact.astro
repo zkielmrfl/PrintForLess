@@ -5,26 +5,34 @@ import instagram from '../assets/contact/instagram.webp';
 import phone from '../assets/contact/phone.webp';
 import { contactChannels, contactLinks } from '../lib/content';
 
+interface Props {
+  heading: string;
+  prompt: string;
+  anchor?: string;
+}
+
+const { heading, prompt, anchor } = Astro.props;
+const headingId = anchor ? `${anchor}-heading` : 'contact-heading';
 const icons = { facebook, instagram, email, phone };
 ---
 
-<section id="contact" class="event-inquiry" aria-labelledby="event-inquiry-heading" tabindex="-1">
-  <div id="event-inquiry" class="wrap event-inquiry-layout" tabindex="-1">
-    <div class="event-inquiry-copy">
-      <h2 id="event-inquiry-heading">Tell us about <span>your event.</span></h2>
-      <p>Share your date, location, and estimated guest count.</p>
+<section id="contact" class="service-inquiry" aria-labelledby={headingId} tabindex="-1">
+  <div id={anchor} class="wrap service-inquiry-layout" tabindex={anchor ? -1 : undefined}>
+    <div class="service-inquiry-copy">
+      <h2 id={headingId}>{heading}</h2>
+      <p>{prompt}</p>
     </div>
 
-    <div class="event-inquiry-glass">
-      <ul class="event-inquiry-channels" aria-label="Contact channels" role="list">
+    <div class="service-inquiry-glass">
+      <ul class="service-inquiry-channels" aria-label="Contact channels" role="list">
         {contactChannels.map(({ id, label, detail, href }) => {
           const Method = href ? 'a' : 'div';
           return (
             <li>
-              <Method class="event-inquiry-method" href={href || undefined}>
-                <img src={icons[id].src} class="event-inquiry-icon" width="192" height="192" alt="" loading="lazy" decoding="async" />
+              <Method class="service-inquiry-method" href={href || undefined}>
+                <img src={icons[id].src} class="service-inquiry-icon" width="192" height="192" alt="" loading="lazy" decoding="async" />
                 <span>{label}</span>
-                {detail && <span class="event-inquiry-detail">{detail}</span>}
+                {detail && <span class="service-inquiry-detail">{detail}</span>}
               </Method>
             </li>
           );
@@ -36,14 +44,14 @@ const icons = { facebook, instagram, email, phone };
 </section>
 
 <style>
-  .event-inquiry {
+  .service-inquiry {
     background:
       radial-gradient(ellipse at 20% 25%, #fffdf8, transparent 65%),
       linear-gradient(143deg, transparent 62%, #a4907240 62.2%, #ccbaa52b 65%, #fffcf680 65.2%, transparent 78%),
       linear-gradient(112deg, #f8f3e9, #ece1d4);
   }
 
-  .event-inquiry-layout {
+  .service-inquiry-layout {
     display: grid;
     grid-template-columns: minmax(0, .88fr) minmax(0, 1fr);
     align-items: center;
@@ -51,15 +59,14 @@ const icons = { facebook, instagram, email, phone };
     padding-block: clamp(3.5rem, 7vw, 6.5rem);
   }
 
-  .event-inquiry-copy h2 { max-inline-size: 12ch; }
-  .event-inquiry-copy h2 span { white-space: nowrap; }
-  .event-inquiry-copy p {
+  .service-inquiry-copy h2 { max-inline-size: 12ch; text-wrap: balance; }
+  .service-inquiry-copy p {
     margin-block-start: .9rem;
     color: var(--muted);
     font-size: clamp(1rem, 1.6vw, 1.16rem);
   }
 
-  .event-inquiry-glass {
+  .service-inquiry-glass {
     padding: clamp(.85rem, 2.3vw, 1.85rem);
     border: 1px solid #fffdf9;
     border-radius: clamp(1.25rem, 2.75vw, 2.15rem);
@@ -73,14 +80,14 @@ const icons = { facebook, instagram, email, phone };
     backdrop-filter: blur(7px) saturate(72%);
   }
 
-  .event-inquiry-channels {
+  .service-inquiry-channels {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     text-align: center;
   }
 
-  .event-inquiry-channels li { position: relative; }
-  .event-inquiry-channels li + li::before {
+  .service-inquiry-channels li { position: relative; }
+  .service-inquiry-channels li + li::before {
     position: absolute;
     inset-block: .45rem;
     inset-inline-start: 0;
@@ -90,7 +97,7 @@ const icons = { facebook, instagram, email, phone };
     content: '';
   }
 
-  .event-inquiry-method {
+  .service-inquiry-method {
     display: grid;
     align-content: start;
     justify-items: center;
@@ -102,23 +109,23 @@ const icons = { facebook, instagram, email, phone };
     overflow-wrap: anywhere;
   }
 
-  .event-inquiry-icon {
+  .service-inquiry-icon {
     inline-size: clamp(3.4rem, 5.9vw, 5.1rem);
     block-size: auto;
     clip-path: circle(45%);
   }
 
-  .event-inquiry-detail {
+  .service-inquiry-detail {
     color: var(--muted);
     font-size: .8rem;
     font-weight: 550;
     line-height: 1.3;
   }
 
-  a.event-inquiry-method { text-decoration: none; }
-  a.event-inquiry-method:is(:hover, :focus-visible) { background: #ffffff80; text-decoration: underline; }
+  a.service-inquiry-method { text-decoration: none; }
+  a.service-inquiry-method:is(:hover, :focus-visible) { background: #ffffff80; text-decoration: underline; }
 
-  .event-inquiry-glass p {
+  .service-inquiry-glass p {
     margin-block-start: .6rem;
     padding-block-start: .8rem;
     border-top: 1px solid #5d4b3433;
@@ -128,12 +135,12 @@ const icons = { facebook, instagram, email, phone };
   }
 
   @media (max-width: 57rem) {
-    .event-inquiry-layout { grid-template-columns: minmax(0, 1fr); }
+    .service-inquiry-layout { grid-template-columns: minmax(0, 1fr); }
   }
 
   @media (max-width: 33rem) {
-    .event-inquiry-channels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .event-inquiry-channels li:nth-child(odd)::before { display: none; }
-    .event-inquiry-channels li:nth-child(n + 3) { border-top: 1px solid #5d4b3433; }
+    .service-inquiry-channels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .service-inquiry-channels li:nth-child(odd)::before { display: none; }
+    .service-inquiry-channels li:nth-child(n + 3) { border-top: 1px solid #5d4b3433; }
   }
 </style>

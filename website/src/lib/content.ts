@@ -45,6 +45,10 @@ export const services = [
     examplesTitle: 'A birthday souvenir booth',
     example: 'Marfs ran a DIY souvenir booth at a birthday party. Ask about offering guests a choice of designs for pouches or tote bags, with printing on the spot.',
     examples: ['Birthday parties', 'Weddings', 'Celebrations', 'Other events'],
+    inquiry: {
+      heading: 'Tell us about your event.',
+      prompt: 'Share your date, location, and estimated guest count.',
+    },
   },
   {
     slug: 'bulk-and-custom-orders',
@@ -55,6 +59,10 @@ export const services = [
     examplesTitle: 'Past bulk orders',
     example: 'These are a few examples of what Marfs has made for groups and celebrations.',
     examples: ['Printed T-shirts', 'Souvenirs', 'Banners', 'Cake toppers', 'Themed party materials'],
+    inquiry: {
+      heading: 'Tell us about your order.',
+      prompt: 'Share what you’d like printed, the quantity, and your deadline.',
+    },
   },
   {
     slug: 'school-supplies',
@@ -65,6 +73,10 @@ export const services = [
     examplesTitle: '',
     example: '',
     examples: [],
+    inquiry: {
+      heading: 'Tell us about your school supplies.',
+      prompt: 'Share which supplies you need and any names or designs to add.',
+    },
   },
   {
     slug: 'portrait-prints',
@@ -75,6 +87,10 @@ export const services = [
     examplesTitle: 'Photos you can print',
     example: '',
     examples: ['Graduation pictures', 'Family portraits', 'Other photos'],
+    inquiry: {
+      heading: 'Tell us about your photo prints.',
+      prompt: 'Share your preferred print size and how many copies you’d like.',
+    },
   },
 ] as const;
 

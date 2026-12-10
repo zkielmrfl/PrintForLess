@@ -2,7 +2,7 @@
 
 Status: Working specification with an initial Astro build
 
-Last updated: 2026-12-09
+Last updated: 2026-12-10
 
 ## Purpose
 
@@ -10,7 +10,7 @@ Create the official website for Marfs: Print for Less. Its main purpose is to cr
 
 ## Website design
 
-Use a playful print-shop style with a soft mint introduction, a sticky glass header, and green accents drawn from the logo. Give the four services their own supporting colors so the site can suit a range of audiences and occasions. Display the supplied logo as a circular mark with its outer background removed in the header. Close each page with the two-column About and Contact layout from the earlier mockup.
+Use a playful print-shop style with a soft mint introduction, a sticky glass header, and green accents drawn from the logo. Give the four services their own supporting colors so the site can suit a range of audiences and occasions. Display the supplied logo as a circular mark with its outer background removed in the header. The homepage ends with the two-column About and Contact layout from the earlier mockup.
 
 Header links use the selected category’s green glass style on hover, on keyboard focus, and while their section is the current location during scrolling. The mobile menu uses the same highlight.
 
@@ -50,7 +50,7 @@ The souvenir booth demo uses a wide version of the supplied folded-paper stall a
 
 Birthday booth highlights places the video on the left and a moving row of individual photos on the right over the supplied animated green satin. The photos can also be swiped, scrolled, or viewed with the arrow keys when the row has focus. Reduced motion uses a still backdrop and a manually scrollable row. Add the booth footage as `website/src/assets/birthday-booth.mp4` or `.webm`. The video area uses a labeled illustrative booth photo while footage is pending.
 
-The inquiry section asks visitors to share their event date, location, and estimated guest count. A clear liquid-glass panel on a warm ivory background uses the supplied Facebook, Instagram, email, and phone icons. Each has room for an account name or contact detail and links when its address is configured in `website/src/lib/content.ts`. The shared footer follows below. No online booking, ordering, or checkout is planned for this page. Pricing and further details are to follow.
+The inquiry section asks visitors to share their event date, location, and estimated guest count. No online booking, ordering, or checkout is planned for this page. Pricing and further details are to follow.
 
 ### Bulk and Custom Orders
 
@@ -69,6 +69,8 @@ Describe photo printing for graduation pictures, family photoshoots, and other p
 About, FAQ, and contact information were discussed previously; their final content and navigation remain to be confirmed. A separate gallery was proposed but has not been finalized, since samples also appear on the home and service pages.
 
 ## Contact information
+
+All four service pages end with a service-specific inquiry prompt and a clear liquid-glass contact panel on warm ivory paper, directly above the green paper footer. The panel uses the supplied Facebook, Instagram, email, and phone icons. Each channel has room for an account name or contact detail and links when its address is configured in `website/src/lib/content.ts`.
 
 Provide the owner's Facebook page, Instagram, email address, and contact number. Exact details are to be supplied. Contact links allow visitors to inquire directly; no dedicated booking or order processing is specified.
 
