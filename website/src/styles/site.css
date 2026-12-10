@@ -1340,64 +1340,30 @@ ul.service-cards {
   translate: -50% -50%;
 }
 
+.about-section,
 .site-footer {
   border-top: 1px solid #dce6d6;
   background: #f6faef;
   color: var(--hero-ink);
 }
-.footer-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, .78fr);
-  align-items: center;
-  gap: clamp(1.55rem, 7vw, 6.75rem);
-  padding-block: clamp(3rem, 6.5vw, 6rem);
-}
-.footer-label {
+.about-label {
   margin-bottom: .75rem;
   font-size: .73rem;
   font-weight: 780;
   letter-spacing: .12em;
   text-transform: uppercase;
 }
-.footer-about h2 { font-size: clamp(2.6rem, 5vw, 4.85rem); }
-.footer-about h2 + p {
-  max-width: 41ch;
-  margin-top: .85rem;
-  color: #3e5b47;
-  line-height: 1.6;
-}
-.footer-contact {
-  padding: clamp(1.2rem, 3.1vw, 2.45rem);
-  border: 1px solid #dfebd3;
-  border-radius: 1.4rem;
-  background: #e9f4dd;
-}
-.footer-contact h2 {
-  font: 760 clamp(1.24rem, 2.75vw, 1.85rem)/1.12 var(--display);
-  letter-spacing: -.025em;
-}
-.footer-contact p { margin-top: .45rem; color: #3e5b47; font-size: .95rem; }
-.footer-contact .contact-channels { margin-top: .75rem; font-weight: 690; }
-.footer-contact .contact-links { display: flex; flex-wrap: wrap; gap: .3rem .85rem; margin-top: .65rem; }
-.contact-links a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .2rem 0; font-weight: 700; }
 
-.footer-main-with-printer {
+.about-layout {
   --printer-frame-width: 1540;
   --printer-crop-left: 0;
   container-type: inline-size;
+  display: grid;
   width: min(89%, 100rem);
-  margin-inline: max(1.125%, calc((100% - 110rem) / 2)) auto;
+  margin-inline: auto;
   /* The first two tracks line up the printout with the outlet in the artwork. */
-  grid-template-columns: 13.31% minmax(0, 40.52%) 13.1% minmax(0, 1fr) .65%;
-  align-items: start;
-  gap: 0;
+  grid-template-columns: 13.31% minmax(0, 40.52%) 1fr;
   padding-block: clamp(.75rem, 1vw, 1.2rem) clamp(1.9rem, 3vw, 3.15rem);
-}
-
-.footer-main-with-printer .footer-contact {
-  grid-area: 2 / 4;
-  margin-block-start: clamp(1.25rem, 3cqw, 3rem);
-  background: #dcebd1;
 }
 
 .about-press {
@@ -1463,7 +1429,13 @@ ul.service-cards {
 }
 
 .about-press .about-paper h2 { font-size: clamp(1.8rem, 10.8cqw, 4.35rem); }
-.about-press .about-paper h2 + p { font-size: clamp(.96rem, 3.5cqw, 1.1rem); }
+.about-press .about-paper h2 + p {
+  max-width: 41ch;
+  margin-top: .85rem;
+  color: #3e5b47;
+  font-size: clamp(.96rem, 3.5cqw, 1.1rem);
+  line-height: 1.6;
+}
 
 .footer-strip {
   position: relative;
@@ -1570,17 +1542,12 @@ ul.service-cards {
   .site-nav, .site-header-inner > .header-cta { display: none; }
   .mobile-menu { display: block; }
   .brand img { width: 2.85rem; height: 2.85rem; }
-  .hero-grid, .service-hero, .notes-layout, .footer-main { grid-template-columns: minmax(0, 1fr); }
-  .footer-main-with-printer {
+  .hero-grid, .service-hero, .notes-layout { grid-template-columns: minmax(0, 1fr); }
+  .about-layout {
     --printer-frame-width: 860;
     --printer-crop-left: 72;
     width: min(100% - var(--gutter) * 2, 34rem);
-    margin-inline: auto;
     grid-template-columns: 15.47% minmax(0, 72.55%) 1fr;
-  }
-  .footer-main-with-printer .footer-contact {
-    grid-area: 3 / 1 / 4 / -1;
-    margin-block-start: clamp(1.65rem, 5vw, 2.65rem);
   }
   .about-printer-face {
     clip-path: polygon(

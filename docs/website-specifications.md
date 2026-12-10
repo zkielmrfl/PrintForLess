@@ -10,7 +10,7 @@ Create the official website for Marfs: Print for Less. Its main purpose is to cr
 
 ## Website design
 
-Use a playful print-shop style with a soft mint introduction, a sticky glass header, and green accents drawn from the logo. Give the four services their own supporting colors so the site can suit a range of audiences and occasions. Display the supplied logo as a circular mark with its outer background removed in the header. The homepage ends with the two-column About and Contact layout from the earlier mockup.
+Use a playful print-shop style with a soft mint introduction, a sticky glass header, and green accents drawn from the logo. Give the four services their own supporting colors so the site can suit a range of audiences and occasions. Display the supplied logo as a circular mark with its outer background removed in the header.
 
 Header links use the selected category’s green glass style on hover, on keyboard focus, and while their section is the current location during scrolling. The mobile menu uses the same highlight.
 
@@ -18,7 +18,7 @@ The homepage opens with a folded-paper background and an origami calendar showca
 
 Printing Services uses a centered heading and four rounded cards hung from a shared string like banderitas. The supplied craft-table background sits inside the white torn edges and emerald paper border. On smaller screens, the string moves with the cards when visitors swipe or use the arrow buttons. Scrolling down moves scissors across the crumpled emerald cover with the origami logo. The cut exposes pale torn fibers as the two halves separate to reveal the section. Scrolling back up reverses the cut so it can play again. The heading and cards are immediately visible with reduced motion or when a card or arrow receives keyboard focus.
 
-On the homepage, a wide origami printer has tactile paper buttons, a Print For Less brand plate, and an “About Marfs?” display. The About sheet feeds out of the left-hand slot once the printer is in view and finishes printing even if the visitor pauses scrolling. The animation resets when visitors scroll away and replays when they return to About. On phones the printer is framed around its display and output slot, with the Contact card below the printout. The full sheet is available immediately with reduced motion or when About receives keyboard focus.
+On the homepage, a wide origami printer has tactile paper buttons, a Print For Less brand plate, and an “About Marfs?” display. The About sheet feeds out of the left-hand slot once the printer is in view and finishes printing even if the visitor pauses scrolling. The animation resets when visitors scroll away and replays when they return to About. On phones the printer is framed around its display and output slot. The full sheet is available immediately with reduced motion or when About receives keyboard focus. The contact section follows the About printout.
 
 The footer navigation uses crumpled emerald paper, a thin torn white edge, and white links.
 
@@ -70,7 +70,7 @@ About, FAQ, and contact information were discussed previously; their final conte
 
 ## Contact information
 
-All four service pages end with a service-specific inquiry prompt and a clear liquid-glass contact panel on warm ivory paper, directly above the green paper footer. The panel uses the supplied Facebook, Instagram, email, and phone icons. Each channel has room for an account name or contact detail and links when its address is configured in `website/src/lib/content.ts`.
+The homepage and all four service pages end with an inquiry prompt and a clear liquid-glass contact panel on warm ivory paper, directly above the green paper footer. The panel uses the supplied Facebook, Instagram, email, and phone icons. Each channel has room for an account name or contact detail and links when its address is configured in `website/src/lib/content.ts`.
 
 Provide the owner's Facebook page, Instagram, email address, and contact number. Exact details are to be supplied. Contact links allow visitors to inquire directly; no dedicated booking or order processing is specified.
 

@@ -1,50 +1,26 @@
----
-import { contactLinks } from '../lib/content';
-
-interface Props {
-  printAbout?: boolean;
-}
-
-const { printAbout = false } = Astro.props;
----
-<div class:list={['footer-main', 'wrap', { 'footer-main-with-printer': printAbout }]}>
-  {printAbout && (
+<div class="about-section">
+  <div class="about-layout">
     <div class="about-printer" aria-hidden="true">
       <div class="about-printer-face">
         <img src="/decor/wide-origami-printer.webp" alt="" width="1540" height="225" loading="lazy" decoding="async" />
       </div>
     </div>
-  )}
-  <section id="about" class:list={['footer-about', { 'about-press': printAbout }]} aria-label="About Marfs" tabindex="-1">
-    <div class="about-paper-feed">
-      <div class="about-paper-window">
-        <div class="about-paper">
-          <p class="footer-label">About Marfs</p>
-          <h2>Have something<br />in mind?</h2>
-          <p>Marfs makes personalized prints and keepsakes for everyday use and special occasions.</p>
+    <section id="about" class="about-press" aria-label="About Marfs" tabindex="-1">
+      <div class="about-paper-feed">
+        <div class="about-paper-window">
+          <div class="about-paper">
+            <p class="about-label">About Marfs</p>
+            <h2>Have something<br />in mind?</h2>
+            <p>Marfs makes personalized prints and keepsakes for everyday use and special occasions.</p>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
-  <section id="contact" class="footer-contact" aria-labelledby="contact-heading" tabindex="-1">
-    <h2 id="contact-heading">Let’s make something personal.</h2>
-    {contactLinks.length > 0 ? (
-      <ul class="contact-links" role="list">
-        {contactLinks.map(({ label, href }) => (
-          <li><a href={href}>{label}<span aria-hidden="true"> ↗</span></a></li>
-        ))}
-      </ul>
-    ) : (
-      <>
-        <p class="contact-channels">Facebook · Instagram · Email · Phone</p>
-        <p>Marfs’ contact details will be available here soon.</p>
-      </>
-    )}
-  </section>
+    </section>
+  </div>
 </div>
 
 <script>
-  const layout = document.querySelector<HTMLElement>('.footer-main-with-printer');
+  const layout = document.querySelector<HTMLElement>('.about-layout');
   const about = layout?.querySelector<HTMLElement>('.about-press');
   const feed = about?.querySelector<HTMLElement>('.about-paper-feed');
   const printer = layout?.querySelector<HTMLImageElement>('.about-printer img');
@@ -60,7 +36,7 @@ const { printAbout = false } = Astro.props;
       const page = document.documentElement;
       const viewport = page.clientHeight;
       const state = feed.dataset.printState;
-      const top = layout.getBoundingClientRect().top;
+      const { top, bottom } = layout.getBoundingClientRect();
       const remainingScroll = Math.max(0, page.scrollHeight - viewport - window.scrollY);
       // Keep the trigger reachable near the end of the page on taller displays.
       const arrival = Math.max(viewport * .38, top - remainingScroll + 12);
@@ -71,7 +47,7 @@ const { printAbout = false } = Astro.props;
         return;
       }
 
-      if (top >= departure) {
+      if (top >= departure || bottom <= 0) {
         if (state !== 'waiting') feed.dataset.printState = 'waiting';
       } else if (state === 'waiting' && top <= arrival && feed.getBoundingClientRect().top < viewport) {
         feed.dataset.printState = 'printing';

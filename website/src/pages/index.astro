@@ -1,12 +1,14 @@
 ---
+import AboutPrinter from '../components/AboutPrinter.astro';
 import Catalog from '../components/Catalog.astro';
 import PrintRibbon from '../components/PrintRibbon.astro';
 import ProductCalendar from '../components/ProductCalendar.astro';
+import ServiceContact from '../components/ServiceContact.astro';
 import Services from '../components/Services.astro';
 import Site from '../layouts/Site.astro';
 import { products } from '../lib/content';
 ---
-<Site printAbout description="Explore Marfs’ personalized printing, on-site souvenir booths, custom orders, school supplies, and photo prints.">
+<Site description="Explore Marfs’ personalized printing, on-site souvenir booths, custom orders, school supplies, and photo prints.">
   <section class="hero" aria-labelledby="hero-heading">
     <div class="hero-grid wrap">
       <div class="hero-copy">
@@ -27,4 +29,11 @@ import { products } from '../lib/content';
   <Catalog scope="home" categories={products} title="Browse products" />
 
   <Services />
+
+  <AboutPrinter />
+
+  <ServiceContact
+    heading="Let’s make something personal."
+    prompt="Share what you’d like printed and when you need it."
+  />
 </Site>
