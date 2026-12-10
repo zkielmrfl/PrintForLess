@@ -78,4 +78,12 @@ export const services = [
   },
 ] as const;
 
-export const contactLinks: { label: string; href: string }[] = [];
+// Add a display detail and the matching profile URL, mailto link, or tel link.
+export const contactChannels = [
+  { id: 'facebook', label: 'Facebook', detail: '', href: '' },
+  { id: 'instagram', label: 'Instagram', detail: '', href: '' },
+  { id: 'email', label: 'Email', detail: '', href: '' },
+  { id: 'phone', label: 'Phone', detail: '', href: '' },
+] as const;
+
+export const contactLinks = contactChannels.filter(({ href }) => href);

@@ -290,7 +290,7 @@ const eventTypes = ['Any events', 'Weddings', 'Birthdays', 'Corporate'];
     z-index: -1;
     inset: .18rem 0;
     pointer-events: none;
-    animation: event-types-glide calc(var(--event-type-count) * 1s) linear infinite;
+    animation: event-types-glide 8s ease-in-out infinite;
   }
 
   .event-type-lens::before, .event-type-lens::after {
@@ -309,6 +309,11 @@ const eventTypes = ['Any events', 'Weddings', 'Birthdays', 'Corporate'];
   .event-type-lens::after { inset-inline-start: calc(-100% + .18rem); }
 
   @keyframes event-types-glide {
+    /* Hold each category for 1.5s, then slide to the next in .5s. */
+    0%, 18.75% { transform: translateX(0); }
+    25%, 43.75% { transform: translateX(25%); }
+    50%, 68.75% { transform: translateX(50%); }
+    75%, 93.75% { transform: translateX(75%); }
     to { transform: translateX(100%); }
   }
 

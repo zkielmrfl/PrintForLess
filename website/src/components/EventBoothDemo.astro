@@ -14,9 +14,10 @@ const prints = [
   { label: 'Star', mark: '★' },
   { label: 'Heart', mark: '♥︎' },
 ];
+const defaultItemColor = '#efdcb6';
 ---
 
-<section class="booth-demo" id="souvenir-booth" aria-labelledby="booth-demo-heading" data-booth-demo data-item="tote" data-phase="ready">
+<section class="booth-demo" id="souvenir-booth" aria-labelledby="booth-demo-heading" style={'--booth-fabric: ' + defaultItemColor} data-booth-demo data-item="tote" data-phase="printed">
   <Image class="booth-background" src={gardenBackdrop} alt="" widths={[640, 1024, 1672]} sizes="100vw" format="webp" quality={82} />
   <div class="wrap">
     <h2 id="booth-demo-heading">Try the souvenir booth</h2>
@@ -24,7 +25,7 @@ const prints = [
       <div class="booth-stage">
         <Image class="booth-stall-art" src={stallArt} alt="" widths={[420, 768, 1024, 1774]} sizes="(max-width: 61rem) 90vw, 55rem" format="webp" quality={88} />
         <div class="booth-preview">
-          <button type="button" class="booth-item-button" aria-label="View tote bag with a flower transfer up close" aria-haspopup="dialog" data-booth-preview>
+          <button type="button" class="booth-item-button" aria-label="View tote bag with a flower print up close" aria-haspopup="dialog" data-booth-preview>
             <span class="booth-product" data-booth-product aria-hidden="true">
               <span class="booth-object">
                 <span class="booth-graphic">
@@ -40,7 +41,7 @@ const prints = [
         </div>
       </div>
       <div class="booth-counter">
-        <p>Pick an item, choose a design, and print a sample.</p>
+        <p>Pick an item, a design, and a color.</p>
         <div class="booth-controls">
           <div class="booth-options" role="group" aria-label="Choose a keepsake">
             {keepsakes.map(({ id, label, name }, index) => (
@@ -54,7 +55,10 @@ const prints = [
               </button>
             ))}
           </div>
-          <button type="button" class="booth-print" data-booth-print>Print sample</button>
+          <label class="booth-color">
+            <span>Item color</span>
+            <input type="color" value={defaultItemColor} data-booth-color />
+          </label>
         </div>
         <p class="sr-only" role="status" data-booth-status></p>
       </div>
@@ -99,7 +103,7 @@ const prints = [
     const preview = demo.querySelector<HTMLButtonElement>('[data-booth-preview]')!;
     const product = preview.querySelector<HTMLElement>('[data-booth-product]')!;
     const transfer = preview.querySelector<HTMLElement>('[data-booth-transfer]')!;
-    const print = demo.querySelector<HTMLButtonElement>('[data-booth-print]')!;
+    const color = demo.querySelector<HTMLInputElement>('[data-booth-color]')!;
     const status = demo.querySelector<HTMLElement>('[data-booth-status]')!;
     const dialog = demo.querySelector<HTMLDialogElement>('[data-booth-dialog]')!;
     const detailTitle = dialog.querySelector<HTMLElement>('[data-booth-detail-title]')!;
@@ -134,16 +138,22 @@ const prints = [
       rotation.style.setProperty('--booth-pitch', `${pitch}deg`);
     };
 
-    const setPhase = (phase: 'ready' | 'printing' | 'printed') => {
+    const setPhase = (phase: 'printing' | 'printed', announce = true) => {
       demo.dataset.phase = phase;
-      print.setAttribute('aria-disabled', String(phase === 'printing'));
-      print.textContent = phase === 'printing' ? 'Printing…' : phase === 'printed' ? 'Print again' : 'Print sample';
       const keepsake = item.dataset.boothName;
       const motif = design.dataset.boothDesign;
       const description = `${keepsake} with a ${motif} ${phase === 'printed' ? 'print' : 'transfer'}`;
       preview.setAttribute('aria-label', `View ${description} up close`);
       zoomSurface.setAttribute('aria-label', description);
-      status.textContent = phase === 'printed' ? `Your ${keepsake} sample has a ${motif} print.` : '';
+      status.textContent = phase === 'printed' && announce ? `Your ${keepsake} sample has a ${motif} print.` : '';
+    };
+
+    const updateColor = () => {
+      const fabric = color.value;
+      const [red, green, blue] = [1, 3, 5].map(offset => Number.parseInt(fabric.slice(offset, offset + 2), 16));
+      const brightness = .299 * red + .587 * green + .114 * blue;
+      demo.style.setProperty('--booth-fabric', fabric);
+      demo.style.setProperty('--booth-print-ink', brightness < 128 ? '#fff5dd' : '#244e37');
     };
 
     const centerZoom = () => {
@@ -169,27 +179,32 @@ const prints = [
         item = button;
         item.setAttribute('aria-pressed', 'true');
         demo.dataset.item = item.dataset.boothItem;
-        setPhase('ready');
+        setPhase('printed');
       });
     }
 
     for (const button of designs) {
       button.addEventListener('click', () => {
-        if (design === button) return;
         design.setAttribute('aria-pressed', 'false');
         design = button;
         design.setAttribute('aria-pressed', 'true');
         marks.forEach((mark) => { mark.textContent = design.dataset.boothGlyph ?? ''; });
-        setPhase('ready');
+        if (demo.dataset.phase === 'printing') {
+          // Restart the peel if a visitor picks another design during the animation.
+          demo.dataset.phase = 'printed';
+          void transfer.offsetWidth;
+        }
+        setPhase(reducedMotion.matches ? 'printed' : 'printing');
       });
     }
 
-    print.addEventListener('click', () => {
-      if (demo.dataset.phase === 'printing') return;
-      setPhase(reducedMotion.matches ? 'printed' : 'printing');
-    });
+    color.addEventListener('input', updateColor);
+    color.addEventListener('change', updateColor);
     transfer.addEventListener('animationend', (event) => {
       if (event.target === transfer && demo.dataset.phase === 'printing') setPhase('printed');
+    });
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches && demo.dataset.phase === 'printing') setPhase('printed');
     });
 
     preview.addEventListener('pointermove', (event) => {
@@ -263,13 +278,17 @@ const prints = [
       setZoom(defaultZoom);
     });
     new ResizeObserver(() => requestAnimationFrame(centerZoom)).observe(zoomSurface);
-    setPhase('ready');
+    updateColor();
+    setPhase('printed', false);
   }
 </script>
 
 <style>
   .booth-demo {
     --booth-background-blur: 5px;
+    --booth-fabric-light: color-mix(in srgb, var(--booth-fabric) 72%, #fff);
+    --booth-fabric-shade: color-mix(in srgb, var(--booth-fabric) 82%, #544333);
+    --booth-print-ink: #244e37;
     position: relative;
     isolation: isolate;
     overflow: clip;
@@ -380,14 +399,14 @@ const prints = [
     display: block;
     inline-size: 100%;
     aspect-ratio: 1.15;
-    border: 1px solid #e7c898;
+    border: 1px solid var(--booth-fabric-shade);
     border-radius: .025em .025em .055em .055em;
     background:
       repeating-linear-gradient(8deg, #a57b481a 0 .0025em, transparent .004em .014em),
       repeating-linear-gradient(90deg, #b68b4a20 0 .003em, transparent .004em .018em),
       linear-gradient(36deg, #9d75462b 0 13%, transparent 13.5%),
       linear-gradient(142deg, transparent 0 76%, #ffe5ad7a 76.5%),
-      linear-gradient(153deg, #fff3d7 0 38%, #efdcb6 38.5% 68%, #e4c799);
+      linear-gradient(153deg, var(--booth-fabric-light) 0 38%, var(--booth-fabric) 38.5% 68%, var(--booth-fabric-shade));
     box-shadow: inset .008em .01em .028em #fffae3bb, inset -.014em -.018em .036em #a780463a, .032em .049em .055em #28433155;
     font-size: var(--booth-item-size);
     rotate: -4deg;
@@ -401,10 +420,10 @@ const prints = [
     inset-inline-start: 26%;
     inline-size: 48%;
     aspect-ratio: 1.34;
-    border: .052em solid #d9bf90;
+    border: .052em solid var(--booth-fabric-shade);
     border-bottom: 0;
     border-radius: 52% 52% 0 0 / 80% 80% 0 0;
-    box-shadow: inset 0 .01em .015em #72583033, 0 -.006em #f2dcb2, .014em .01em .026em #314b3538;
+    box-shadow: inset 0 .01em .015em #72583033, 0 -.006em var(--booth-fabric-light), .014em .01em .026em #314b3538;
   }
 
   [data-item='tote'] .booth-object::after {
@@ -440,7 +459,7 @@ const prints = [
   [data-item='shirt'] .booth-object::before {
     inset: -.014em 34% auto;
     block-size: 14%;
-    border: .018em solid #c4a371;
+    border: .018em solid var(--booth-fabric-shade);
     border-radius: 0 0 50% 50%;
     background: #a8b495;
     box-shadow: 0 .012em .016em #8d6e4944;
@@ -454,7 +473,7 @@ const prints = [
     inline-size: 44%;
     block-size: 58%;
     place-items: center;
-    color: #315a40;
+    color: var(--booth-print-ink);
     font: .32em/1 'Segoe UI Symbol', system-ui, sans-serif;
     translate: -50% -50%;
     perspective: 22rem;
@@ -505,12 +524,12 @@ const prints = [
     color: #fff8e8;
   }
 
-  .booth-counter p { margin-block-end: .68rem; font-size: .95rem; }
+  .booth-counter p { margin-block-end: .68rem; font-size: .95rem; text-align: center; }
 
-  .booth-controls, .booth-options { display: flex; align-items: center; gap: .43rem; }
+  .booth-controls, .booth-options { display: flex; align-items: center; justify-content: center; gap: .43rem; }
   .booth-controls { flex-wrap: wrap; gap: .6rem 1.15rem; }
 
-  .booth-option, .booth-print {
+  .booth-option, .booth-color {
     min-block-size: 2.75rem;
     padding: .35rem .82rem;
     border: 1px solid #e1ebc88f;
@@ -521,13 +540,34 @@ const prints = [
     line-height: 1.1;
   }
 
-  .booth-option:hover { background: #3a624a; }
-  .booth-option[aria-pressed='true'], .booth-print { border-color: #e4f6ac; background: #d9ee98; color: #143524; }
-  .booth-controls button:focus-visible { outline-color: #f4e790; outline-offset: 2px; }
+  .booth-option:hover, .booth-color:hover { background: #3a624a; }
+  .booth-option[aria-pressed='true'] { border-color: #e4f6ac; background: #d9ee98; color: #143524; }
+  .booth-controls :is(button, input):focus-visible { outline-color: #f4e790; outline-offset: 2px; }
   .booth-design { min-inline-size: 2.75rem; padding-inline: .42rem; font: 1.35rem/1 'Segoe UI Symbol', system-ui, sans-serif; }
-  .booth-print { min-inline-size: 7.3rem; margin-inline-start: auto; box-shadow: inset 0 1px #fbffd1, 0 .16rem #6f964f; }
-  .booth-print:hover { background: #e8f6b2; }
-  .booth-print[aria-disabled='true'] { cursor: wait; }
+
+  .booth-color {
+    display: inline-flex;
+    align-items: center;
+    gap: .42rem;
+    padding: .18rem .38rem .18rem .8rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .booth-color input {
+    appearance: none;
+    inline-size: 2.2rem;
+    block-size: 2.2rem;
+    padding: .17rem;
+    border: 1px solid #e1ebc864;
+    border-radius: 50%;
+    background: #102f24;
+    cursor: pointer;
+  }
+
+  .booth-color input::-webkit-color-swatch-wrapper { padding: 0; }
+  .booth-color input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+  .booth-color input::-moz-color-swatch { border: 0; border-radius: 50%; }
 
   .booth-detail {
     --booth-view-item: clamp(8rem, 38vw, 16rem);
@@ -622,11 +662,11 @@ const prints = [
 
   .booth-model-edge {
     position: absolute;
-    border: 1px solid #ab8b5b9c;
+    border: 1px solid var(--booth-fabric-shade);
     border-radius: .012em;
     background:
       repeating-linear-gradient(0deg, #785a3221 0 .002em, transparent .004em .016em),
-      linear-gradient(90deg, #d3b17e, #ead3a5 51%, #c5a172);
+      linear-gradient(90deg, var(--booth-fabric-shade), var(--booth-fabric) 51%, var(--booth-fabric-shade));
   }
 
   .booth-model-left, .booth-model-right {
@@ -646,7 +686,7 @@ const prints = [
   .booth-model-bottom { inset-block-end: .016em; transform: translateY(50%) rotateX(90deg); }
 
   [data-item='pouch'] .booth-model-top {
-    background: linear-gradient(#d6ba8d 0 42%, #3d5849 42% 58%, #dbc096 58%);
+    background: linear-gradient(var(--booth-fabric-shade) 0 42%, #3d5849 42% 58%, var(--booth-fabric) 58%);
   }
 
   .booth-rotation-help {
@@ -685,7 +725,6 @@ const prints = [
 
   @media (max-width: 40rem) {
     .booth-controls { gap: .56rem .9rem; }
-    .booth-print { flex: 1 1 100%; margin-inline-start: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {

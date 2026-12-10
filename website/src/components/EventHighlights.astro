@@ -1,6 +1,7 @@
 ---
 import { getImage, Image } from 'astro:assets';
 import boothPhoto from '../assets/event-booth.webp';
+import glitterBackdrop from '../assets/highlights-glitter.webp?url';
 import satinBackdrop from '../assets/highlights-satin.webp';
 import { loadLocalProducts } from '../lib/local-products';
 
@@ -12,7 +13,10 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
 ---
 
 <section class="event-highlights" id="birthday-booth-highlights" aria-labelledby="event-highlights-heading">
-  <Image class="highlights-background" src={satinBackdrop} alt="" widths={[640, 1024, 1672]} sizes="100vw" format="webp" quality={82} />
+  <picture class="highlights-background" aria-hidden="true">
+    <source media="(prefers-reduced-motion: no-preference)" srcset={glitterBackdrop} type="image/webp" />
+    <Image src={satinBackdrop} alt="" widths={[640, 1024, 1672]} sizes="100vw" format="webp" quality={82} loading="lazy" decoding="async" />
+  </picture>
   <div class="wrap">
     <h2 id="event-highlights-heading">Birthday booth highlights</h2>
     <div class="event-highlights-grid">
@@ -31,22 +35,12 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
       </div>
 
       {samples.length > 0 && (
-        <div class="event-photos" data-event-photos>
-          <div class="event-photo-strip" role="region" aria-label="Event print samples" tabindex="0" data-event-strip>
-            <ul class="event-photo-list" role="list" data-event-photo-list>
-              {samples.map((photo) => (
-                <li><img src={photo.thumbnail} alt={photo.alt || photo.title} loading="lazy" decoding="async" /></li>
-              ))}
-            </ul>
-          </div>
-          <div class="event-photo-footer">
-            <p>Event print samples</p>
-            <div class="event-photo-controls" role="group" aria-label="Photo strip controls" data-event-photo-controls hidden>
-              <button type="button" aria-label="Previous photo" data-event-previous><span aria-hidden="true">‹</span></button>
-              <button type="button" class="event-photo-playback" data-event-playback>Pause</button>
-              <button type="button" aria-label="Next photo" data-event-next><span aria-hidden="true">›</span></button>
-            </div>
-          </div>
+        <div class="event-photo-strip" role="region" aria-label="Event print samples" tabindex="0" data-event-strip>
+          <ul class="event-photo-list" role="list" data-event-photo-list>
+            {samples.map((photo) => (
+              <li><img src={photo.thumbnail} alt={photo.alt || photo.title} loading="lazy" decoding="async" draggable="false" /></li>
+            ))}
+          </ul>
         </div>
       )}
     </div>
@@ -54,15 +48,10 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
 </section>
 
 <script>
-  const gallery = document.querySelector<HTMLElement>('[data-event-photos]');
-  const strip = gallery?.querySelector<HTMLElement>('[data-event-strip]');
+  const strip = document.querySelector<HTMLElement>('[data-event-strip]');
   const photos = strip?.querySelector<HTMLElement>('[data-event-photo-list]');
-  const controls = gallery?.querySelector<HTMLElement>('[data-event-photo-controls]');
-  const playback = controls?.querySelector<HTMLButtonElement>('[data-event-playback]');
-  const previous = controls?.querySelector<HTMLButtonElement>('[data-event-previous]');
-  const next = controls?.querySelector<HTMLButtonElement>('[data-event-next]');
 
-  if (strip && photos && controls && playback && previous && next && photos.children.length > 1) {
+  if (strip && photos && photos.children.length > 1) {
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const makeRepeat = () => {
       const repeat = photos.cloneNode(true) as HTMLElement;
@@ -72,9 +61,10 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
     };
     const leadingRepeat = makeRepeat();
     const trailingRepeat = makeRepeat();
-    let playing = !reducedMotion.matches;
     let inView = false;
     let hovering = false;
+    let interacting = false;
+    let resumeTimer = 0;
     let period = 0;
     let position = 0;
     let previousTime = 0;
@@ -93,10 +83,7 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
     };
 
     const updatePlayback = () => {
-      playback.textContent = playing ? 'Pause' : 'Play';
-      playback.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} photo strip`);
-
-      const moving = playing && period > 0 && inView && !hovering && !strip.matches(':focus') && !document.hidden;
+      const moving = period > 0 && inView && !hovering && !interacting && !strip.matches(':focus-visible') && !document.hidden;
       if (moving && !frame) {
         position = wrapPosition(strip.scrollLeft);
         previousTime = 0;
@@ -107,15 +94,22 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
       }
     };
 
-    const setPlaying = (value: boolean) => {
-      playing = value;
+    const pauseForInput = (holding = false) => {
+      window.clearTimeout(resumeTimer);
+      interacting = true;
       updatePlayback();
+      if (!holding) {
+        resumeTimer = window.setTimeout(() => {
+          interacting = false;
+          updatePlayback();
+        }, 650);
+      }
     };
 
     const measure = () => {
       const width = photos.getBoundingClientRect().width;
       const gap = parseFloat(getComputedStyle(strip).columnGap) || 0;
-      const nextPeriod = width > strip.clientWidth + 1 ? width + gap : 0;
+      const nextPeriod = !reducedMotion.matches && width > strip.clientWidth + 1 ? width + gap : 0;
       if (nextPeriod !== period) {
         if (nextPeriod && !leadingRepeat.isConnected) {
           strip.prepend(leadingRepeat);
@@ -128,23 +122,13 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
         position = period;
         strip.scrollLeft = position;
       }
-      controls.hidden = !period;
       updatePlayback();
     };
 
-    const movePhoto = (direction: number) => {
-      if (!period) return;
-      setPlaying(false);
-      const [first, second] = photos.children;
-      const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
-      const start = wrapPosition(strip.scrollLeft);
-      strip.scrollLeft = start;
-      strip.scrollTo({ left: start + direction * step, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    const resumeWhenSettled = () => {
+      if (interacting) pauseForInput();
     };
 
-    playback.addEventListener('click', () => setPlaying(!playing));
-    previous.addEventListener('click', () => movePhoto(-1));
-    next.addEventListener('click', () => movePhoto(1));
     strip.addEventListener('pointerenter', (event) => {
       if (event.pointerType !== 'mouse') return;
       hovering = true;
@@ -155,21 +139,17 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
       updatePlayback();
     });
     strip.addEventListener('pointerdown', (event) => {
-      if (event.pointerType !== 'mouse') setPlaying(false);
+      if (event.pointerType !== 'mouse') pauseForInput(true);
     });
+    strip.addEventListener('pointerup', resumeWhenSettled);
+    strip.addEventListener('pointercancel', resumeWhenSettled);
+    strip.addEventListener('scroll', resumeWhenSettled, { passive: true });
     strip.addEventListener('wheel', (event) => {
-      if (event.deltaX || event.shiftKey) setPlaying(false);
+      if (event.deltaX || event.shiftKey) pauseForInput();
     }, { passive: true });
     strip.addEventListener('focus', updatePlayback);
     strip.addEventListener('blur', updatePlayback);
-    strip.addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      event.preventDefault();
-      movePhoto(event.key === 'ArrowLeft' ? -1 : 1);
-    });
-    reducedMotion.addEventListener('change', (event) => {
-      if (event.matches) setPlaying(false);
-    });
+    reducedMotion.addEventListener('change', measure);
     document.addEventListener('visibilitychange', updatePlayback);
     new ResizeObserver(measure).observe(strip);
     new IntersectionObserver(([entry]) => {
@@ -194,6 +174,9 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
     position: absolute;
     z-index: -2;
     inset: 0;
+  }
+
+  .highlights-background img {
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
@@ -218,69 +201,53 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
     gap: clamp(.9rem, 2.05vw, 1.8rem);
   }
 
-  .event-video, .event-photos { min-inline-size: 0; }
+  .event-video { min-inline-size: 0; }
   .event-video-preview { margin: 0; }
 
-  .event-highlight-media, .event-photo-strip {
+  .event-highlight-media {
+    display: block;
     inline-size: 100%;
     block-size: var(--highlight-height);
     border-radius: .85rem;
     background: #e6decf;
+    object-fit: cover;
   }
 
-  .event-highlight-media { display: block; object-fit: cover; }
   video.event-highlight-media { background: #15392d; object-fit: contain; }
 
   .event-photo-strip {
-    --photo-gap: .55rem;
+    --photo-gap: clamp(.65rem, 1.3vw, 1.1rem);
     display: flex;
     container-type: inline-size;
     gap: var(--photo-gap);
+    min-inline-size: 0;
+    block-size: calc(var(--highlight-height) + .65rem);
+    padding-block-end: .65rem;
     overflow: auto hidden;
     overscroll-behavior-inline: contain;
     scrollbar-width: none;
   }
 
   .event-photo-strip::-webkit-scrollbar { display: none; }
+  .event-photo-strip:focus-visible { outline-color: #fff0ba; }
   .event-photo-list { display: flex; flex: none; gap: var(--photo-gap); }
   .event-photo-list li { flex: none; inline-size: clamp(6rem, 42cqw, 17rem); }
-  .event-photo-list img { inline-size: 100%; block-size: 100%; border-radius: .75rem; object-fit: cover; }
+  .event-photo-list img {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: .75rem;
+    box-shadow: 0 .42rem .78rem #041b1674;
+    object-fit: cover;
+  }
 
-  .event-photo-footer, .event-video-preview figcaption {
+  .event-video-preview figcaption {
+    display: flex;
     min-block-size: 2.75rem;
+    align-items: center;
     margin-block-start: .55rem;
     color: #eef8ef;
     font-size: .88rem;
   }
-
-  .event-video-preview figcaption { display: flex; align-items: center; }
-
-  .event-photo-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: .45rem;
-  }
-
-  .event-photo-controls { display: flex; gap: .35rem; }
-
-  .event-photo-controls button {
-    display: grid;
-    min-inline-size: 2.75rem;
-    min-block-size: 2.75rem;
-    place-items: center;
-    padding: 0 .65rem;
-    border: 1px solid #9eaf9a;
-    border-radius: 1.5rem;
-    background: #fffaf0;
-    color: var(--hero-ink);
-    font-weight: 720;
-  }
-
-  .event-photo-controls button:hover { background: #e9efce; }
-  .event-photo-controls button span { font-size: 1.45rem; line-height: 1; }
-  .event-photo-playback { inline-size: 4rem; }
 
   @media (max-width: 47.5rem) {
     .event-highlights-grid { --highlight-height: clamp(11.5rem, 55vw, 18rem); grid-template-columns: minmax(0, 1fr); }
