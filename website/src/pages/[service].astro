@@ -33,7 +33,7 @@ const isSchool = service.slug === 'school-supplies';
     </section>
   )}
 
-  {!isSchool && (
+  {!isSchool && !isEvent && (
     <section class="service-notes" aria-labelledby="service-examples">
       <div class="wrap notes-layout">
         <p class="service-detail">{service.detail}</p>

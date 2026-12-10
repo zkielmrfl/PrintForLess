@@ -40,9 +40,9 @@ Initial categories supplied by the owner: Event, Christmas, Angpao, Fridge Magne
 
 ### Event Booking
 
-An informational showcase page. Marfs can accommodate a variety of events; present Birthday Party, Wedding, Celebrations, and Other as examples, not an exhaustive list.
+An informational showcase page for weddings, birthdays, corporate events, and other celebrations.
 
-The split hero pairs a textured event ticket with an illustrative booth photo. The green panel behind the ticket has a slow glitter shimmer, and the foil details catch a brief shine on entry and hover. The inquiry button jumps to the fifth section.
+The hero pairs a cream event ticket with an illustrative booth scene in a green-and-gold backdrop based on the supplied art. A liquid-glass highlight glides across Any events, Weddings, Birthdays, and Corporate, reaching the next label every second. Reduced motion shows a steady highlight. The foil catches a brief shine on entry and hover, and the inquiry button jumps to the contact section.
 
 Showcase the past DIY/customized souvenir booth at a birthday party to help visitors understand what the service looks like. The earlier concept includes guests choosing designs for pouches or tote bags that are made on the spot; confirm details for each event with the owner.
 
@@ -50,7 +50,7 @@ The souvenir booth demo uses a wide version of the supplied folded-paper stall a
 
 Birthday booth highlights places the video on the left and a left-to-right strip of event print samples on the right against a shaded emerald satin background. The strip offers pause, arrow, and swipe controls. Add the booth footage as `website/src/assets/birthday-booth.mp4` or `.webm`. The video area uses a labeled illustrative booth photo while footage is pending.
 
-The fifth section asks visitors to share their event date, location, and estimated guest count. A clear liquid-glass panel on a warm ivory background shows the owner's Facebook, Instagram, email, and phone options. The shared footer follows below. No online booking, ordering, or checkout is planned for this page. Pricing and further details are to follow.
+The inquiry section asks visitors to share their event date, location, and estimated guest count. A clear liquid-glass panel on a warm ivory background shows the owner's Facebook, Instagram, email, and phone options. The shared footer follows below. No online booking, ordering, or checkout is planned for this page. Pricing and further details are to follow.
 
 ### Bulk and Custom Orders
 
