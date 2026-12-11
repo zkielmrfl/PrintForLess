@@ -254,7 +254,7 @@ const noteEdges = `--note-edges: polygon(${tornPaperEdge('top', .34)}, ${tornPap
     font-size: .96rem;
   }
 
-  @container school-note (max-width: 28rem) {
+  @container school-note (max-width: 23.75rem) {
     .school-highlight-rail { --supply-columns: 2; }
     .school-highlight-lens { animation-name: school-highlight-glide-rows; }
     .school-highlight-lens::before { inset-block-end: calc(50% + .15rem); }
@@ -283,6 +283,13 @@ const noteEdges = `--note-edges: polygon(${tornPaperEdge('top', .34)}, ${tornPap
   @media (max-width: 26rem) {
     .school-note { padding-inline-end: .95rem; }
     .school-inquiry-link { font-size: .89rem; }
+  }
+
+  @media (max-width: 23rem) {
+    .school-note { --note-margin: 1.4rem; --note-holes: .68rem; }
+    .school-note h1 { font-size: clamp(1.78rem, 9.1vw, 2.1rem); }
+    .school-note-subtitle { font-size: clamp(1.1rem, 6vw, 1.4rem); }
+    .school-inquiry-link { gap: .45rem; padding-inline: .75rem; font-size: .84rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
