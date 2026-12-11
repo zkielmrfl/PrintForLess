@@ -627,22 +627,50 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
 .catalog-section { padding-block: clamp(3.5rem, 5.55vw, 6rem); }
 .catalog-heading { margin-bottom: clamp(1.6rem, 3vw, 2.8rem); }
 
-[data-catalog='home'] {
+.catalog-glass {
   padding-block: clamp(3.8rem, 10vw, 9rem) clamp(3.4rem, 4.4vw, 4.5rem);
-  background:
-    radial-gradient(ellipse 58% 15rem at 50% clamp(7rem, 14vw, 12.5rem), #fffdf2e5, #fffdf255 64%, transparent),
-    #f3f2e4 url('/decor/origami-paper.webp') center 42% / cover no-repeat;
   color: var(--hero-ink);
 }
 
-[data-catalog='home'] .catalog-heading {
+[data-catalog='home'] {
+  background:
+    radial-gradient(ellipse 58% 15rem at 50% clamp(7rem, 14vw, 12.5rem), #fffdf2e5, #fffdf255 64%, transparent),
+    #f3f2e4 url('/decor/origami-paper.webp') center 42% / cover no-repeat;
+}
+
+[data-catalog='school-supplies'] {
+  --chalkboard-art: url('/decor/school-catalog-chalkboard.webp');
+  --chalkboard-scale: calc(min(100vw, 108rem) / 1344);
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(4.5rem, 7.7vw, 7.25rem) clamp(5.15rem, 7.3vw, 7rem);
+  background: #2d4640;
+}
+
+[data-catalog='school-supplies']::before {
+  /* Scale the wood and paper corners together while the chalkboard center fills the section. */
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 1px solid transparent;
+  border-image-source: var(--chalkboard-art);
+  border-image-slice: 206 245 205 285 fill;
+  border-image-width: calc(206 * var(--chalkboard-scale)) calc(245 * var(--chalkboard-scale))
+    calc(205 * var(--chalkboard-scale)) calc(285 * var(--chalkboard-scale));
+  pointer-events: none;
+  content: '';
+}
+
+.catalog-glass .catalog-heading {
   margin-bottom: clamp(.95rem, 1.8vw, 1.6rem);
   font-size: clamp(2.1rem, 5.55vw, 4.85rem);
   text-align: center;
   text-wrap: balance;
 }
 
-[data-catalog='home'] .catalog-wrap { container-type: inline-size; }
+[data-catalog='school-supplies'] .catalog-heading { color: #fffbed; }
+
+.catalog-glass .catalog-wrap { container-type: inline-size; }
 
 .product-search {
   display: flex;
@@ -674,6 +702,11 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
 
 .product-search input::placeholder { color: #405b4b; opacity: 1; }
 .product-search input::-webkit-search-cancel-button { display: none; }
+
+[data-catalog='school-supplies'] .product-search input::placeholder { color: #2b4b3a; }
+[data-catalog='school-supplies'] :is(.product-search:focus-within, .filter-chip:focus-visible) {
+  outline-color: #fff2b9;
+}
 
 .product-search button {
   display: grid;
@@ -722,7 +755,7 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
   border-bottom: 1px solid var(--line);
 }
 
-[data-catalog='home'] .category-filters {
+.catalog-glass .category-filters {
   justify-content: center;
   column-gap: .42rem;
   padding-bottom: 0;
@@ -745,19 +778,23 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
 .filter-chip:hover { border-color: var(--ink); background: #ebf1dc; }
 .filter-chip[aria-pressed='true'] { border-color: var(--green-ink); background: var(--green-ink); color: var(--paper-light); }
 
-[data-catalog='home'] :is(.product-search, .filter-chip, .product-tray, .product-counter) {
+.catalog-glass :is(.product-search, .filter-chip, .product-tray, .product-counter) {
   background: linear-gradient(150deg, #ffffff80, #fffdf57a 54%, #fffef7b0);
   backdrop-filter: var(--glass-filter);
 }
 
-[data-catalog='home'] :is(.filter-chip, .product-counter) {
+[data-catalog='school-supplies'] :is(.product-search, .filter-chip, .product-counter) {
+  background-image: linear-gradient(150deg, #fbfff3e3, #f3f8e8be 54%, #fefff4df);
+}
+
+.catalog-glass :is(.filter-chip, .product-counter) {
   border-color: #fffdf8f2;
   color: var(--hero-ink);
   box-shadow: inset 0 1px 3px #fffffff7, inset 0 -2px 4px #fffaf1b8, 0 0 0 1px #27453659, 0 .2rem .45rem #263b2929;
 }
 
-[data-catalog='home'] .filter-chip:hover { background-color: #d9efbc80; }
-[data-catalog='home'] .filter-chip[aria-pressed='true'],
+.catalog-glass .filter-chip:hover { background-color: #d9efbc80; }
+.catalog-glass .filter-chip[aria-pressed='true'],
 .site-header nav a:is(:hover, :focus-visible, [aria-current='location']) {
   border-color: #e5f8cbb5;
   background: linear-gradient(155deg, #466c48f2, #183826ee 63%, #294f36f2);
@@ -776,7 +813,7 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
 }
 .category-filters[hidden] + .catalog-body .catalog-status { padding-top: 0; }
 
-.catalog-section[data-catalog='home'] .catalog-status:not(.sr-only) {
+.catalog-section.catalog-glass .catalog-status:not(.sr-only) {
   width: fit-content;
   max-width: 100%;
   margin-inline: auto;
@@ -829,7 +866,7 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
 .photo-card-caption strong { font: 750 1.17rem/1.2 var(--display); }
 .photo-card-caption small, .entry-kind { color: var(--muted); }
 
-[data-catalog='home'] .catalog-body {
+.catalog-glass .catalog-body {
   --product-columns: 4;
   --product-row-ratio: .9;
   --product-gap: clamp(.65rem, 1.45vw, 1.25rem);
@@ -1560,7 +1597,18 @@ ul.service-cards {
   .hero-actions { margin-top: 1.2rem; }
   .hero-actions .action { min-height: 2.95rem; }
   .hero-calendar { width: min(100%, 26rem); }
-  [data-catalog='home'] .catalog-body { --product-columns: 2; --product-row-ratio: 1; }
+  [data-catalog='school-supplies']::after {
+    /* Keep the framed corners and crop the slate instead of stretching the side illustrations. */
+    position: absolute;
+    z-index: -1;
+    inset: calc(206 * var(--chalkboard-scale)) calc(43 * var(--chalkboard-scale))
+      calc(205 * var(--chalkboard-scale)) calc(43 * var(--chalkboard-scale));
+    background: var(--chalkboard-art) center / auto 165% no-repeat;
+    mask-image: linear-gradient(transparent, #000 .8rem, #000 calc(100% - .8rem), transparent);
+    pointer-events: none;
+    content: '';
+  }
+  .catalog-glass .catalog-body { --product-columns: 2; --product-row-ratio: 1; }
   .press-art { aspect-ratio: 1.42; }
   .service-card-rail { --cord-depth: 2.25rem; --tilt-scale: .7; }
   .service-cards { grid-auto-columns: min(calc((100cqw - 2 * var(--rail-inset)) * .82), 19rem); }

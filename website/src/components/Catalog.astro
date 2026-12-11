@@ -1,5 +1,5 @@
 ---
-import { loadLocalProducts } from '../lib/local-products';
+import { loadLocalProducts, loadLocalSchoolSupplies } from '../lib/local-products';
 import { hasSanity } from '../lib/sanity';
 
 interface Props {
@@ -10,11 +10,16 @@ interface Props {
 
 const { scope, categories, title } = Astro.props;
 const isHome = scope === 'home';
+const isSchool = scope === 'school-supplies';
+const hasProductTray = isHome || isSchool;
 const sectionId = isHome ? 'products' : 'photos';
-const localProducts = isHome && !hasSanity ? await loadLocalProducts() : [];
+const searchLabel = isSchool ? 'Search school supplies' : 'Search products';
+const localProducts = hasProductTray && !hasSanity
+  ? await (isSchool ? loadLocalSchoolSupplies() : loadLocalProducts())
+  : [];
 ---
 <section
-  class="catalog-section"
+  class:list={['catalog-section', { 'catalog-glass': hasProductTray }]}
   id={sectionId}
   aria-labelledby={`${sectionId}-heading`}
   data-catalog={scope}
@@ -23,10 +28,10 @@ const localProducts = isHome && !hasSanity ? await loadLocalProducts() : [];
 >
   <div class="wrap catalog-wrap">
     <h2 class="catalog-heading" id={`${sectionId}-heading`}>{title}</h2>
-    {isHome && (
+    {hasProductTray && (
       <form class="product-search" role="search" data-product-search hidden>
-        <label class="sr-only" for="product-search">Search products</label>
-        <input id="product-search" type="search" name="q" placeholder="Search products" autocomplete="off" enterkeyhint="search" />
+        <label class="sr-only" for="product-search">{searchLabel}</label>
+        <input id="product-search" type="search" name="q" placeholder={searchLabel} autocomplete="off" enterkeyhint="search" />
         <button class="product-search-clear" type="button" aria-label="Clear search" data-product-search-clear hidden>
           <span aria-hidden="true">×</span>
         </button>
@@ -47,10 +52,10 @@ const localProducts = isHome && !hasSanity ? await loadLocalProducts() : [];
         <button type="button" class="quiet-button" data-catalog-retry hidden>Retry</button>
         {!isHome && <button type="button" class="quiet-button" data-category-reset hidden>Show all</button>}
       </div>
-      <div class={isHome ? 'product-tray' : undefined} data-catalog-results hidden>
-        <ul class="photo-grid" aria-label="Showcase photos" role="list" tabindex={isHome ? 0 : undefined} data-catalog-list></ul>
+      <div class={hasProductTray ? 'product-tray' : undefined} data-catalog-results hidden>
+        <ul class="photo-grid" aria-label="Showcase photos" role="list" tabindex={hasProductTray ? 0 : undefined} data-catalog-list></ul>
       </div>
-      {isHome && (
+      {hasProductTray && (
         <p class="product-counter" data-product-counter hidden>
           <span class="sr-only">Showing through product </span>
           <span data-product-count-shown></span><span aria-hidden="true">/</span><span class="sr-only"> of </span><span data-product-count-total></span>

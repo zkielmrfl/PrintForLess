@@ -2,13 +2,30 @@ import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import type { BulkSample } from './bulk-samples';
 import type { CatalogEntry } from './catalog';
-import { bulkSampleGroups, products } from './content';
+import { bulkSampleGroups, products, schoolSupplies } from './content';
 
 const photos = import.meta.glob<ImageMetadata>(
   '../../../assets/product-photos/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
   { eager: true, import: 'default' },
 );
 const categoryNames = new Map<string, string>(products);
+const schoolCategoryNames = new Map<string, string>(schoolSupplies);
+
+const schoolFolderCategories = new Map([
+  ['lanyard', 'lanyards'],
+  ['pen', 'pens'],
+]);
+
+const schoolPhotoCategories = new Map([
+  ['503272519_1024455569851206_6324701877463098913_n.jpg', 'name-tags'],
+  ['518313271_1050935127203250_5965725616786144331_n.jpg', 'practice-materials'],
+  ['615465027_1199884072308354_4558268580474557689_n.jpg', 'practice-materials'],
+  ['616818377_1199884122308349_2362773775062719325_n.jpg', 'practice-materials'],
+  ['720398860_1321334796829947_5398383446814239800_n.jpg', 'name-stickers'],
+  ['722408796_1321334933496600_1975990682787981835_n.jpg', 'name-stickers'],
+  ['843976376_1428993029397456_7157800026331345551_n.jpg', 'notebooks'],
+  ['844220330_1428993089397450_3246436843637003637_n.jpg', 'notebooks'],
+]);
 
 const photoTitles: Record<string, string> = {
   '844190417_1430090659287693_6929275013869425619_n.jpg': 'Printed Christmas Angpao',
@@ -52,12 +69,15 @@ function optimizedPhoto(source: ImageMetadata, width: number) {
   return getImage({ src: source, width: Math.min(width, source.width), format: 'webp', quality: 84 });
 }
 
-export async function loadLocalProducts(categoryFilter?: string): Promise<CatalogEntry[]> {
+async function loadCatalogPhotos(
+  names: ReadonlyMap<string, string>,
+  categoryFor: (folder: string, filename: string) => string | undefined,
+): Promise<CatalogEntry[]> {
   const listed = Object.entries(photos).flatMap(([path, source]) => {
     const [folder, filename] = path.split('/').slice(-2);
-    const category = folder.toLowerCase().replaceAll('_', '-');
-    const label = categoryNames.get(category);
-    if (categoryFilter && category !== categoryFilter) return [];
+    const category = categoryFor(folder.toLowerCase().replaceAll('_', '-'), filename);
+    if (!category) return [];
+    const label = names.get(category);
     return label ? [{ source, title: photoTitles[filename] ?? label, category }] : [];
   });
 
@@ -72,6 +92,18 @@ export async function loadLocalProducts(categoryFilter?: string): Promise<Catalo
       categories: [category],
     };
   }));
+}
+
+export function loadLocalProducts(categoryFilter?: string) {
+  return loadCatalogPhotos(categoryNames, (category) => {
+    return !categoryFilter || category === categoryFilter ? category : undefined;
+  });
+}
+
+export function loadLocalSchoolSupplies() {
+  return loadCatalogPhotos(schoolCategoryNames, (folder, filename) => {
+    return schoolPhotoCategories.get(filename) ?? schoolFolderCategories.get(folder);
+  });
 }
 
 export async function loadLocalBulkSamples(): Promise<BulkSample[]> {

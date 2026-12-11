@@ -13,6 +13,7 @@ export function mountCatalog(root: HTMLElement) {
   const results = root.querySelector<HTMLElement>('[data-catalog-results]')!;
   const list = root.querySelector<HTMLUListElement>('[data-catalog-list]')!;
   const counter = root.querySelector<HTMLElement>('[data-product-counter]');
+  const hasProductTray = counter !== null;
   const shownCount = counter?.querySelector<HTMLElement>('[data-product-count-shown]');
   const totalCount = counter?.querySelector<HTMLElement>('[data-product-count-total]');
   const retry = root.querySelector<HTMLButtonElement>('[data-catalog-retry]')!;
@@ -61,7 +62,7 @@ export function mountCatalog(root: HTMLElement) {
     const name = document.createElement('strong');
     name.textContent = entry.title;
     caption.append(name);
-    if (!isHome) {
+    if (!hasProductTray) {
       const label = document.createElement('small');
       label.textContent = kindLabel(entry);
       caption.append(label);
@@ -106,11 +107,11 @@ export function mountCatalog(root: HTMLElement) {
     const hasResults = visible.length > 0;
     list.replaceChildren(...visible.map(makeCard));
     results.hidden = !hasResults;
-    if (isHome) list.scrollTop = 0;
+    if (hasProductTray) list.scrollTop = 0;
     if (reset) reset.hidden = !active || hasResults || state === 'loading' || state === 'error';
     if (clearSearch) clearSearch.hidden = !searchInput?.value;
     retry.hidden = state !== 'error';
-    status.classList.toggle('sr-only', isHome && hasResults);
+    status.classList.toggle('sr-only', hasProductTray && hasResults);
     if (counter && totalCount) {
       totalCount.textContent = String(visible.length);
       counter.hidden = !hasResults;
@@ -167,7 +168,7 @@ export function mountCatalog(root: HTMLElement) {
     render();
     if (restoreFocus && document.activeElement === message) {
       if (state === 'error') retry.focus();
-      else if (isHome && !results.hidden) list.focus({ preventScroll: true });
+      else if (hasProductTray && !results.hidden) list.focus({ preventScroll: true });
     }
   }
 
