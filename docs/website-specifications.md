@@ -20,7 +20,7 @@ Printing Services uses a centered heading and four rounded cards hung from a sha
 
 On the homepage, a wide origami printer has tactile paper buttons, a Print For Less brand plate, and an “About Marfs?” display. The About sheet feeds out of the left-hand slot once the printer is in view and finishes printing even if the visitor pauses scrolling. The animation resets when visitors scroll away and replays when they return to About. On phones the printer is framed around its display and output slot. The full sheet is available immediately with reduced motion or when About receives keyboard focus. The contact section follows the About printout.
 
-The footer navigation uses crumpled emerald paper and white links. The homepage’s green torn edge meets the Contact background directly. Service page footers use a thin white torn edge.
+The footer navigation uses crumpled emerald paper and white links. The green torn edge meets the Contact background directly on every page.
 
 The website’s illustrations are decorative interface art. The catalog and service showcases use owner-approved photos and descriptions of real work.
 

@@ -6,6 +6,7 @@ import EventBoothDemo from '../components/EventBoothDemo.astro';
 import EventHero from '../components/EventHero.astro';
 import EventHighlights from '../components/EventHighlights.astro';
 import PressArt from '../components/PressArt.astro';
+import SchoolHero from '../components/SchoolHero.astro';
 import ServiceContact from '../components/ServiceContact.astro';
 import Site from '../layouts/Site.astro';
 import { schoolSupplies, services } from '../lib/content';
@@ -33,7 +34,7 @@ const isSchool = service.slug === 'school-supplies';
       example={service.example}
       examples={service.examples}
     />
-  ) : (
+  ) : isSchool ? <SchoolHero title={service.name} /> : (
     <section class="service-hero wrap" aria-labelledby="service-heading">
       <div>
         <a href="/#services" class="back-link"><span aria-hidden="true">←</span> All printing services</a>

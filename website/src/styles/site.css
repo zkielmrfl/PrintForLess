@@ -1340,8 +1340,7 @@ ul.service-cards {
   translate: -50% -50%;
 }
 
-.about-section,
-.site-footer {
+.about-section {
   border-top: 1px solid #dce6d6;
   background: #f6faef;
   color: var(--hero-ink);
@@ -1443,30 +1442,16 @@ ul.service-cards {
   color: var(--paper-light);
 }
 
-.footer-strip::before,
 .footer-strip::after {
   position: absolute;
   z-index: -1;
-  inset: 0;
+  /* Carry the full torn edge onto the contact background. */
+  inset: -9px 0 0;
   clip-path: polygon(var(--torn-footer-top), 100% 100%, 0 100%);
+  background: linear-gradient(#06322260, #082e2182), var(--printing-paper);
   pointer-events: none;
   content: '';
 }
-
-.footer-strip::before { background: #fffef8; }
-.footer-strip::after {
-  inset-block-start: .2rem;
-  background: linear-gradient(#06322260, #082e2182), var(--printing-paper);
-}
-
-.site-footer-home {
-  border-top: 0;
-  background: transparent;
-}
-
-.site-footer-home .footer-strip::before { content: none; }
-/* Carry the full torn edge onto the contact background. */
-.site-footer-home .footer-strip::after { inset-block-start: -9px; }
 
 .footer-strip a:focus-visible { outline-color: #fff2ba; }
 

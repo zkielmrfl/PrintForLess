@@ -1,0 +1,292 @@
+---
+import { Image } from 'astro:assets';
+import schoolPaper from '../assets/school-paper.webp';
+import { tornPaperEdge } from '../lib/paper';
+import ServiceBackLink from './ServiceBackLink.astro';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const supplyHighlights = ['Custom Practice Sheets', 'Personalized Notebooks', 'Name Tags & Stickers', 'Lanyards'];
+const noteEdges = `--note-edges: polygon(${tornPaperEdge('top', .34)}, ${tornPaperEdge('bottom', .48)})`;
+---
+
+<section class="school-hero" aria-labelledby="service-heading">
+  <Image
+    class="school-hero-background"
+    src={schoolPaper}
+    alt=""
+    widths={[640, 960, schoolPaper.width]}
+    sizes="(max-width: 42rem) 68rem, 100vw"
+    format="webp"
+    quality={87}
+    loading="eager"
+    fetchpriority="high"
+  />
+  <div class="wrap school-hero-inner">
+    <div class="school-hero-copy">
+      <ServiceBackLink />
+
+      <div class="school-note" style={noteEdges}>
+        <span class="school-note-sheet" aria-hidden="true"></span>
+        <span class="school-note-pin" aria-hidden="true"></span>
+        <p class="school-note-label">Classroom essentials</p>
+        <h1 id="service-heading">{title}</h1>
+        <p class="school-note-subtitle">Crafted for curious minds.</p>
+        <p class="school-note-description">
+          Custom notebooks, personalized lanyards, name stickers, and practice sheets for students, teachers, and classrooms.
+        </p>
+
+        <div class="school-highlight-rail">
+          <span class="school-highlight-lens" aria-hidden="true"></span>
+          <ul class="school-highlights" role="list" aria-label="School supply highlights">
+            {supplyHighlights.map((label) => <li>{label}</li>)}
+          </ul>
+        </div>
+
+        <a class="action action-primary school-inquiry-link" href="#contact">
+          Consult Marfs on your supplies <span aria-hidden="true">↘</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .school-hero {
+    --school-header-offset: calc(var(--header-height) + var(--header-gap));
+    position: relative;
+    isolation: isolate;
+    background: #355642;
+    color: var(--hero-ink);
+  }
+
+  .school-hero-background {
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--school-header-offset)) 0 0;
+    inline-size: 100%;
+    block-size: calc(100% + var(--school-header-offset));
+    object-fit: cover;
+  }
+
+  .school-hero-inner {
+    display: grid;
+    min-block-size: clamp(34rem, 52vw - var(--school-header-offset), 48rem);
+    align-content: center;
+    padding-block: clamp(2rem, 3vw, 3.25rem) clamp(3.5rem, 6.3vw, 6rem);
+  }
+
+  .school-hero-copy {
+    display: grid;
+    inline-size: min(54%, 41.5rem);
+    justify-items: start;
+    gap: clamp(2.1rem, 3vw, 2.8rem);
+  }
+
+  .school-note {
+    --note-margin: clamp(1.65rem, 3.3vw, 3.5rem);
+    --note-holes: clamp(.92rem, 2vw, 1.65rem);
+    --note-ruling: 2.15rem;
+    position: relative;
+    isolation: isolate;
+    container: school-note / inline-size;
+    inline-size: 100%;
+    padding: clamp(2rem, 3.4vw, 3.06rem) clamp(1.2rem, 3vw, 2.7rem)
+      clamp(2.05rem, 3.3vw, 3rem) calc(var(--note-margin) + .9rem);
+  }
+
+  .school-note::before {
+    position: absolute;
+    z-index: -2;
+    inset: .7rem .48rem -.24rem .16rem;
+    rotate: -2.6deg;
+    background:
+      repeating-linear-gradient(90deg, #3e664338 0 1.2rem, transparent 1.2rem 2.4rem),
+      repeating-linear-gradient(#3e664338 0 1.2rem, transparent 1.2rem 2.4rem),
+      linear-gradient(125deg, #bad09a, #80a774);
+    box-shadow: 0 .45rem 1.15rem #0d291d78;
+    content: '';
+  }
+
+  .school-note-sheet {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    filter: drop-shadow(0 .3rem .38rem #19342553);
+    pointer-events: none;
+  }
+
+  .school-note-sheet::before {
+    position: absolute;
+    inset: 0;
+    clip-path: var(--note-edges);
+    mask: radial-gradient(circle at var(--note-holes) 50%, transparent .2rem, #000 .245rem)
+      0 .3rem / 100% var(--note-ruling) repeat-y;
+    background:
+      linear-gradient(90deg, transparent var(--note-margin), #5b8a6280 var(--note-margin) calc(var(--note-margin) + 1px), transparent calc(var(--note-margin) + 1px)),
+      repeating-linear-gradient(transparent 0 calc(var(--note-ruling) - 1px), #648f6236 0 var(--note-ruling)),
+      linear-gradient(172deg, #f0f7d5 0%, #d6e9b7 69%, #c5dfa6);
+    content: '';
+  }
+
+  .school-note-pin {
+    position: absolute;
+    inset-block-start: -.96rem;
+    inset-inline-start: 46%;
+    inline-size: .82rem;
+    block-size: 2.06rem;
+    rotate: 27deg;
+    border-radius: .35rem;
+    background: linear-gradient(90deg, #224635, #82ae7e 36%, #487655 65%, #1c4735);
+    filter: drop-shadow(.19rem .2rem .15rem #173e2599);
+    pointer-events: none;
+  }
+
+  .school-note-pin::before, .school-note-pin::after {
+    position: absolute;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 31% 25%, #bfdb9d, #658f60 28%, #29513d 73%);
+    box-shadow: inset 0 .06rem .1rem #f5ffd6a1, 0 .12rem 0 #244b34;
+    content: '';
+  }
+
+  .school-note-pin::before { inset-block-start: -.1rem; inline-size: 1.66rem; block-size: .83rem; }
+  .school-note-pin::after { inset-block-end: 0; inline-size: 1.38rem; block-size: .64rem; }
+
+  .school-note-label {
+    color: #3e6043;
+    font-size: .74rem;
+    font-weight: 780;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .school-note h1 {
+    margin-block: .22em .06em;
+    font: 700 clamp(2.5rem, 5.15vw, 4.8rem)/.98 Georgia, serif;
+    letter-spacing: -.06em;
+    text-wrap: balance;
+  }
+
+  .school-note-subtitle {
+    color: #386340;
+    font: italic clamp(1.4rem, 2.65vw, 2.4rem)/1.18 Georgia, serif;
+    letter-spacing: -.035em;
+  }
+
+  .school-note-description {
+    max-inline-size: 49ch;
+    margin-block: .9rem 1.15rem;
+    color: #2b4731;
+    font-size: clamp(.98rem, 1.28vw, 1.13rem);
+  }
+
+  .school-highlight-rail {
+    --supply-columns: 4;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-block-end: 1.3rem;
+    border: 1px solid #75946185;
+    border-radius: .62rem;
+    background: #adc89162;
+  }
+
+  .school-highlights {
+    display: grid;
+    grid-template-columns: repeat(var(--supply-columns), minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+  }
+
+  .school-highlights li {
+    display: grid;
+    min-block-size: 2.65rem;
+    place-items: center;
+    padding: .36rem .45rem;
+    font-size: clamp(.76rem, 1.05vw, .9rem);
+    font-weight: 730;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .school-highlight-lens {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    animation: school-highlight-glide 8s ease-in-out infinite;
+  }
+
+  .school-highlight-lens::before, .school-highlight-lens::after {
+    position: absolute;
+    inset-block: .15rem;
+    inset-inline-start: .15rem;
+    inline-size: calc(100% / var(--supply-columns) - .3rem);
+    border: 1px solid #f6ffe7;
+    border-radius: .48rem;
+    background: linear-gradient(145deg, #f8ffe9ec, #cfe9abdd 67%, #ebf7d5de);
+    box-shadow: inset 0 1px 2px #fff, inset 0 -1px 3px #f8ffe6bd, 0 .14rem .35rem #3b5d3e39;
+    backdrop-filter: blur(4px) saturate(122%);
+    content: '';
+  }
+
+  .school-highlight-lens::after { inset-inline-start: calc(-100% + .15rem); }
+
+  @keyframes school-highlight-glide {
+    /* Each label holds for 1.5s and slides to the next in .5s. */
+    0%, 18.75% { transform: translateX(0); }
+    25%, 43.75% { transform: translateX(25%); }
+    50%, 68.75% { transform: translateX(50%); }
+    75%, 93.75% { transform: translateX(75%); }
+    to { transform: translateX(100%); }
+  }
+
+  .school-inquiry-link {
+    min-block-size: 2.85rem;
+    max-inline-size: 100%;
+    gap: .7rem;
+    padding: .45rem .9rem .48rem 1.08rem;
+    font-size: .96rem;
+  }
+
+  @container school-note (max-width: 28rem) {
+    .school-highlight-rail { --supply-columns: 2; }
+    .school-highlight-lens { animation-name: school-highlight-glide-rows; }
+    .school-highlight-lens::before { inset-block-end: calc(50% + .15rem); }
+    .school-highlight-lens::after { content: none; }
+  }
+
+  @keyframes school-highlight-glide-rows {
+    0%, 18.75% { transform: translateX(0); opacity: 1; }
+    25%, 43.75% { transform: translateX(50%); opacity: 1; }
+    46% { transform: translateX(55%); opacity: 0; }
+    47% { transform: translate(-5%, 50%); opacity: 0; }
+    50%, 68.75% { transform: translateY(50%); opacity: 1; }
+    75%, 93.75% { transform: translate(50%, 50%); opacity: 1; }
+    96% { transform: translate(55%, 50%); opacity: 0; }
+    97% { transform: translateX(-5%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  @media (max-width: 52rem) {
+    .school-hero-background { object-position: 18% center; }
+    .school-hero-inner { min-block-size: auto; }
+    .school-hero-copy { inline-size: min(100%, 37.5rem); }
+    .school-note h1 { font-size: clamp(2.1rem, 8.65vw, 4rem); }
+  }
+
+  @media (max-width: 26rem) {
+    .school-note { padding-inline-end: .95rem; }
+    .school-inquiry-link { font-size: .89rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .school-highlight-lens { animation: none; }
+    .school-inquiry-link:is(:hover, :focus-visible) { translate: none; }
+  }
+</style>
