@@ -1,9 +1,13 @@
-export interface ShowcaseEntry {
+interface ShowcasePhoto {
+  image: URL;
+  alt?: string;
+}
+
+export interface ShowcaseEntry extends ShowcasePhoto {
   title: string;
   kind: 'product' | 'work';
   description?: string;
-  alt?: string;
-  image: URL;
+  gallery?: ShowcasePhoto[];
   categories: string[];
 }
 
@@ -26,6 +30,7 @@ const query = `{
     (($scope == "home" && kind == "product") || ($scope != "home" && $scope in services))]
     | order(coalesce(featured, false) desc, title asc) {
       title, kind, description, "alt": image.alt, "image": image.asset->url,
+      "gallery": coalesce(gallery[]{"image": asset->url, alt}, []),
       "categories": coalesce(categories[]->slug.current, [])
     }
 }`;
@@ -36,26 +41,36 @@ function validCategory(value: unknown): value is Category {
   return typeof id === 'string' && id.length > 0 && typeof label === 'string' && label.trim().length > 0;
 }
 
-function readEntry(value: unknown): ShowcaseEntry | undefined {
+function readPhoto(value: unknown): ShowcasePhoto | undefined {
   if (!value || typeof value !== 'object') return;
-  const entry = value as Record<string, unknown>;
-  if (typeof entry.title !== 'string' || !entry.title.trim() || typeof entry.image !== 'string') return;
+  const photo = value as Record<string, unknown>;
+  if (typeof photo.image !== 'string') return;
 
   let image: URL;
   try {
-    image = new URL(entry.image);
+    image = new URL(photo.image);
   } catch {
     return;
   }
   if (image.origin !== 'https://cdn.sanity.io' ||
     !image.pathname.startsWith(`/images/${projectId}/${dataset}/`)) return;
+  return { image, alt: typeof photo.alt === 'string' ? photo.alt : undefined };
+}
+
+function readEntry(value: unknown): ShowcaseEntry | undefined {
+  const cover = readPhoto(value);
+  if (!cover) return;
+  const entry = value as Record<string, unknown>;
+  if (typeof entry.title !== 'string' || !entry.title.trim()) return;
 
   return {
+    ...cover,
     title: entry.title,
     kind: entry.kind === 'product' ? 'product' : 'work',
     description: typeof entry.description === 'string' ? entry.description : undefined,
-    alt: typeof entry.alt === 'string' ? entry.alt : undefined,
-    image,
+    gallery: Array.isArray(entry.gallery)
+      ? entry.gallery.map(readPhoto).filter(photo => photo !== undefined)
+      : undefined,
     categories: Array.isArray(entry.categories)
       ? entry.categories.filter((category): category is string => typeof category === 'string')
       : [],

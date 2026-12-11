@@ -9,14 +9,20 @@ interface Props {
   heading: string;
   prompt: string;
   anchor?: string;
+  paperTone?: 'ivory' | 'sage';
 }
 
-const { heading, prompt, anchor } = Astro.props;
+const { heading, prompt, anchor, paperTone = 'ivory' } = Astro.props;
 const headingId = anchor ? `${anchor}-heading` : 'contact-heading';
 const icons = { facebook, instagram, email, phone };
 ---
 
-<section id="contact" class="service-inquiry" aria-labelledby={headingId} tabindex="-1">
+<section
+  id="contact"
+  class:list={['service-inquiry', { 'service-inquiry-sage': paperTone === 'sage' }]}
+  aria-labelledby={headingId}
+  tabindex="-1"
+>
   <div id={anchor} class="wrap service-inquiry-layout" tabindex={anchor ? -1 : undefined}>
     <div class="service-inquiry-copy">
       <h2 id={headingId}>{heading}</h2>
@@ -49,6 +55,15 @@ const icons = { facebook, instagram, email, phone };
       radial-gradient(ellipse at 20% 25%, #fffdf8, transparent 65%),
       linear-gradient(143deg, transparent 62%, #a4907240 62.2%, #ccbaa52b 65%, #fffcf680 65.2%, transparent 78%),
       linear-gradient(112deg, #f8f3e9, #ece1d4);
+  }
+
+  .service-inquiry-sage {
+    background:
+      linear-gradient(#c3d2b7, transparent 5rem),
+      radial-gradient(ellipse at 20% 75%, #e9edd8, transparent 67%),
+      linear-gradient(143deg, transparent 65%, #90a0802e 65.2%, #f4f8e96b 68%, transparent 80%),
+      linear-gradient(180deg, #c3d2b7, #dae4cb 42%, #dce5d1);
+    color: var(--hero-ink);
   }
 
   .service-inquiry-layout {

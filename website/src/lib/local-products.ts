@@ -1,7 +1,8 @@
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
+import type { BulkSample } from './bulk-samples';
 import type { CatalogEntry } from './catalog';
-import { products } from './content';
+import { bulkSampleGroups, products } from './content';
 
 const photos = import.meta.glob<ImageMetadata>(
   '../../../assets/product-photos/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
@@ -47,6 +48,10 @@ const photoTitles: Record<string, string> = {
   '722408796_1321334933496600_1975990682787981835_n.jpg': 'Personalized School Name Labels',
 };
 
+function optimizedPhoto(source: ImageMetadata, width: number) {
+  return getImage({ src: source, width: Math.min(width, source.width), format: 'webp', quality: 84 });
+}
+
 export async function loadLocalProducts(categoryFilter?: string): Promise<CatalogEntry[]> {
   const listed = Object.entries(photos).flatMap(([path, source]) => {
     const [folder, filename] = path.split('/').slice(-2);
@@ -57,12 +62,7 @@ export async function loadLocalProducts(categoryFilter?: string): Promise<Catalo
   });
 
   return Promise.all(listed.map(async ({ source, title, category }) => {
-    const [thumbnail, image] = await Promise.all([560, 1440].map((width) => getImage({
-      src: source,
-      width: Math.min(width, source.width),
-      format: 'webp',
-      quality: 84,
-    })));
+    const [thumbnail, image] = await Promise.all([560, 1440].map(width => optimizedPhoto(source, width)));
 
     return {
       title,
@@ -72,4 +72,28 @@ export async function loadLocalProducts(categoryFilter?: string): Promise<Catalo
       categories: [category],
     };
   }));
+}
+
+export async function loadLocalBulkSamples(): Promise<BulkSample[]> {
+  const samples = await Promise.all(bulkSampleGroups.map(async ({ title, description, files }) => {
+    const available = files.flatMap(file => {
+      const source = photos[`../../../assets/product-photos/${file}`];
+      const filename = file.split('/').at(-1) ?? '';
+      return source ? [{ source, alt: photoTitles[filename] ?? title }] : [];
+    });
+    const cover = available[0];
+    if (!cover) return undefined;
+
+    const [thumbnail, ...images] = await Promise.all([
+      optimizedPhoto(cover.source, 560),
+      ...available.map(({ source }) => optimizedPhoto(source, 1440)),
+    ]);
+    return {
+      title,
+      description,
+      thumbnail: thumbnail.src,
+      photos: available.map(({ alt }, index) => ({ src: images[index].src, alt })),
+    };
+  }));
+  return samples.filter(sample => sample !== undefined);
 }

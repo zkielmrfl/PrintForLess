@@ -35,6 +35,34 @@ export const schoolSupplies = [
   ['name-stickers', 'Name Stickers'], ['sticky-notes', 'Sticky Notes'],
 ] as const;
 
+export const bulkSampleGroups = [
+  {
+    title: 'Printed Gift Pouches',
+    description: 'Custom-printed pouches prepared as Teachers’ Day gifts.',
+    files: [
+      'pouch/802460003_1400099375620155_4212004347892314329_n.jpg',
+      'pouch/802680801_1400099445620148_7622251786796398948_n.jpg',
+    ],
+  },
+  {
+    title: 'Personalized Stationery Sets',
+    description: 'Coordinated stationery sets in pink, purple, and orange.',
+    files: [
+      'notes/848833533_1431049855858440_8560562325147190120_n.jpg',
+      'notes/849427779_1431049792525113_9195661959244212698_n.jpg',
+      'notes/848481897_1431049742525118_5899066698480739881_n.jpg',
+    ],
+  },
+  {
+    title: 'Custom Desk Calendars',
+    description: 'Spiral-bound desk calendars with custom layouts and photo covers.',
+    files: [
+      'calendar/561799762_1129476182682477_3816031407983438915_n.jpg',
+      'calendar/565358094_1129475982682497_6347812455079403640_n.jpg',
+    ],
+  },
+] as const;
+
 export const services = [
   {
     slug: 'event-booking',

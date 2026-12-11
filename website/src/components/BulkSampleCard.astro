@@ -1,0 +1,114 @@
+---
+import type { BulkSample } from '../lib/bulk-samples';
+
+interface Props {
+  sample?: BulkSample;
+  index?: number;
+}
+
+const { sample, index } = Astro.props;
+---
+
+<li class="bulk-sample-item">
+  <a class="bulk-sample-card" href={sample?.photos[0]?.src} data-bulk-index={index} aria-haspopup="dialog">
+    <img
+      class="bulk-sample-cover"
+      src={sample?.thumbnail}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      data-bulk-cover
+    />
+    <span class="bulk-sample-caption">
+      <strong data-bulk-title>{sample?.title}</strong>
+      <span class="bulk-sample-action" aria-hidden="true">View details ↗</span>
+    </span>
+  </a>
+</li>
+
+<style>
+  .bulk-sample-item {
+    position: relative;
+    isolation: isolate;
+    --backing-tilt: -2.1deg;
+  }
+
+  .bulk-sample-item:nth-child(even) { --backing-tilt: 1.65deg; }
+
+  .bulk-sample-item::before {
+    position: absolute;
+    z-index: -1;
+    inset: -.23rem .17rem -.2rem .12rem;
+    border: 1px solid #baa37d;
+    border-radius: .28rem;
+    background: linear-gradient(164deg, #cebd9e, #b49b73);
+    box-shadow: 0 .35rem .7rem #5c422a21;
+    rotate: var(--backing-tilt);
+    content: '';
+  }
+
+  .bulk-sample-card {
+    position: relative;
+    display: grid;
+    gap: .65rem;
+    block-size: 100%;
+    padding: .58rem;
+    border: 1px solid #e3d8bc;
+    border-radius: .5rem;
+    background: #fffbee;
+    box-shadow: 0 .5rem .9rem #3b291d29;
+    color: var(--hero-ink);
+    text-decoration: none;
+    transition: translate .18s ease, box-shadow .18s ease;
+  }
+
+  .bulk-sample-card::before {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: -.5rem;
+    inset-inline-start: 1.38rem;
+    inline-size: .76rem;
+    block-size: 2.22rem;
+    border: 2px solid #a6a090;
+    border-block-end-color: #88806d;
+    border-radius: .44rem;
+    box-shadow: .055rem .14rem .14rem #54493e51, inset .065rem 0 #fff9;
+    rotate: -10deg;
+    pointer-events: none;
+    content: '';
+  }
+
+  .bulk-sample-card:is(:hover, :focus-visible) {
+    translate: 0 -.23rem;
+    box-shadow: 0 .8rem 1.3rem #3b291d38;
+  }
+
+  .bulk-sample-cover {
+    inline-size: 100%;
+    aspect-ratio: 1.55;
+    border-radius: .24rem;
+    background: #e9e1cb;
+    object-fit: cover;
+  }
+
+  .bulk-sample-caption {
+    display: grid;
+    align-content: start;
+    gap: .28rem;
+    padding: .15rem .28rem .38rem;
+  }
+
+  .bulk-sample-caption strong {
+    font-family: var(--display);
+    font-size: clamp(1.06rem, 1.55vw, 1.38rem);
+    line-height: 1.12;
+    letter-spacing: -.02em;
+  }
+
+  .bulk-sample-action {
+    justify-self: end;
+    color: #3c6644;
+    font-size: .8rem;
+    font-weight: 720;
+  }
+</style>

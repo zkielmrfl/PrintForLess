@@ -8,9 +8,13 @@ import ServiceBackLink from './ServiceBackLink.astro';
 interface Props {
   title: string;
   intro: string;
+  detail: string;
+  examplesTitle: string;
+  example: string;
+  examples: readonly string[];
 }
 
-const { title, intro } = Astro.props;
+const { title, intro, detail, examplesTitle, example, examples } = Astro.props;
 const steps = ['Share your idea', 'Review the proof', 'Bulk production', 'Plan hand-off'];
 ---
 
@@ -74,7 +78,7 @@ const steps = ['Share your idea', 'Review the proof', 'Bulk production', 'Plan h
   </div>
   <div class="bulk-process-copy">
     <h2 id="bulk-process-heading">Let’s work together.</h2>
-    <p>Share your design, quantity, and deadline so Marfs can confirm what’s possible.</p>
+    <p>{detail}</p>
     <ol class="bulk-steps" role="list">
       {steps.map((step, index) => (
         <li>
@@ -84,6 +88,13 @@ const steps = ['Share your idea', 'Review the proof', 'Bulk production', 'Plan h
       ))}
     </ol>
   </div>
+  <aside class="bulk-past-orders" aria-labelledby="service-examples">
+    <h3 id="service-examples">{examplesTitle}</h3>
+    {example && <p>{example}</p>}
+    <ul>
+      {examples.map(item => <li>{item}</li>)}
+    </ul>
+  </aside>
 </section>
 
 <script>
@@ -275,7 +286,7 @@ const steps = ['Share your idea', 'Review the proof', 'Bulk production', 'Plan h
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, .38fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, .74fr) minmax(0, 1.6fr) minmax(14rem, .93fr);
     align-items: center;
     min-block-size: 10rem;
     margin-block: calc(-1 * clamp(2rem, 5vw, 4.25rem)) clamp(1.8rem, 4vw, 3.25rem);
@@ -317,16 +328,15 @@ const steps = ['Share your idea', 'Review the proof', 'Bulk production', 'Plan h
   }
 
   .bulk-steps {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .55rem 1rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem;
     padding: 0;
     margin: 0;
     list-style: none;
   }
 
   .bulk-steps li {
-    position: relative;
     display: inline-flex;
     align-items: baseline;
     gap: .3rem;
@@ -340,15 +350,35 @@ const steps = ['Share your idea', 'Review the proof', 'Bulk production', 'Plan h
 
   .bulk-step-number { color: #5c6c49; }
 
-  @media (min-width: 69rem) {
-    .bulk-steps { column-gap: 1.2rem; }
-    .bulk-steps li:not(:last-child)::after {
-      position: absolute;
-      inset-inline-start: calc(100% + .24rem);
-      color: #786b4e;
-      content: '→' / '';
-    }
+  .bulk-past-orders {
+    display: grid;
+    align-content: center;
+    align-self: stretch;
+    gap: .55rem;
+    padding: clamp(1.05rem, 2.25vw, 2rem);
+    border-inline-start: 1px solid #a6bc93;
+    background: linear-gradient(144deg, #e4edcf, #c9ddba);
+    color: #234a33;
   }
+
+  .bulk-past-orders h3 {
+    font-size: clamp(1.3rem, 1.9vw, 1.72rem);
+    line-height: 1.1;
+    letter-spacing: -.023em;
+  }
+
+  .bulk-past-orders p { font-size: .9rem; line-height: 1.45; }
+
+  .bulk-past-orders ul {
+    display: grid;
+    gap: .2rem;
+    margin: 0;
+    padding-inline-start: 1.05rem;
+    font-size: .91rem;
+    font-weight: 670;
+  }
+
+  .bulk-past-orders li::marker { color: #3b7046; }
 
   @media (max-width: 69rem) {
     .bulk-hero { --truck-left: 51%; --truck-top: 8.2%; --truck-width: 40%; }
@@ -376,14 +406,21 @@ const steps = ['Share your idea', 'Review the proof', 'Bulk production', 'Plan h
       background: linear-gradient(#14382a, transparent);
       content: '';
     }
-    .bulk-process { margin-block-start: -1.95rem; }
+    .bulk-process {
+      grid-template-columns: minmax(0, .38fr) minmax(0, 1fr);
+      margin-block-start: -1.95rem;
+    }
+    .bulk-past-orders {
+      grid-column: 1 / -1;
+      border-inline-start: 0;
+      border-block-start: 1px solid #a6bc93;
+    }
   }
 
   @media (max-width: 37rem) {
     .bulk-process { grid-template-columns: minmax(0, 1fr); }
     .bulk-process-art { block-size: clamp(8rem, 42vw, 11.5rem); }
     .bulk-process-copy { padding-block-start: .75rem; }
-    .bulk-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
   }
 
   @media (max-width: 23rem) {

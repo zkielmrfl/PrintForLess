@@ -1,0 +1,209 @@
+---
+import paper from '../assets/bulk/samples-paper.webp';
+import { loadLocalBulkSamples } from '../lib/local-products';
+import { hasSanity } from '../lib/sanity';
+import BulkSampleCard from './BulkSampleCard.astro';
+
+const samples = hasSanity ? [] : await loadLocalBulkSamples();
+---
+
+<section
+  id="photos"
+  class="bulk-samples"
+  aria-labelledby="bulk-samples-heading"
+  data-bulk-samples
+  data-local-samples={JSON.stringify(samples)}
+  style={`--bulk-sample-paper: url("${paper.src}")`}
+  tabindex="-1"
+>
+  <div class="wrap bulk-samples-inner">
+    <header class="bulk-samples-heading">
+      <h2 id="bulk-samples-heading">Bulk Order Samples</h2>
+      <p>See examples of Marfs’ custom printing for gifts, groups, and celebrations.</p>
+    </header>
+
+    <ul class="bulk-sample-grid" aria-label="Bulk order samples" role="list" data-bulk-sample-grid hidden={!samples.length}>
+      {samples.map((sample, index) => <BulkSampleCard {sample} {index} />)}
+    </ul>
+    <div class="bulk-samples-status" data-bulk-status hidden={samples.length > 0}>
+      <p role="status" data-bulk-message>Photos of Marfs’ work will appear here as they’re added.</p>
+      <button type="button" class="quiet-button" data-bulk-retry hidden>Retry</button>
+    </div>
+
+    <template data-bulk-card-template><BulkSampleCard /></template>
+  </div>
+
+  <div class="bulk-samples-divider" aria-hidden="true"></div>
+
+  <dialog class="photo-dialog bulk-sample-dialog" aria-labelledby="bulk-dialog-heading" data-bulk-dialog>
+    <article>
+      <button type="button" class="dialog-close" aria-label="Close sample" data-bulk-close autofocus>×</button>
+      <div class="bulk-dialog-head">
+        <h3 id="bulk-dialog-heading" data-bulk-dialog-title></h3>
+        <p data-bulk-dialog-description hidden></p>
+      </div>
+      <div class="bulk-dialog-stage" data-bulk-stage></div>
+      <div class="bulk-dialog-controls" data-bulk-controls hidden>
+        <span class="bulk-photo-position" data-bulk-position></span>
+        <div class="bulk-dialog-buttons">
+          <button type="button" class="quiet-button" aria-label="Previous photo" data-bulk-direction="-1">←</button>
+          <button type="button" class="quiet-button" data-bulk-play>Pause</button>
+          <button type="button" class="quiet-button" aria-label="Next photo" data-bulk-direction="1">→</button>
+        </div>
+      </div>
+      <p class="sr-only" role="status" data-bulk-announcement></p>
+    </article>
+  </dialog>
+</section>
+
+<script>
+  import { mountBulkSamples } from '../lib/bulk-samples';
+
+  const gallery = document.querySelector<HTMLElement>('[data-bulk-samples]');
+  if (gallery) mountBulkSamples(gallery);
+</script>
+
+<style>
+  .bulk-samples {
+    --bulk-paper-cream: #f7f1e3;
+    --bulk-paper-wall: var(--bulk-sample-paper);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--bulk-paper-cream) var(--bulk-paper-wall) center / 100% 100% no-repeat;
+    color: var(--hero-ink);
+  }
+
+  .bulk-samples:has(.bulk-sample-grid :global(.bulk-sample-item:nth-child(4))) {
+    --bulk-paper-wall: none;
+    --bulk-paper-top: var(--bulk-sample-paper);
+    --bulk-paper-bottom: var(--bulk-sample-paper);
+  }
+
+  .bulk-samples::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    block-size: calc(max(100vw, 40rem) * .47);
+    background: var(--bulk-paper-top, none) center top / max(100%, 40rem) auto no-repeat;
+    mask-image: linear-gradient(#000 60%, transparent);
+    pointer-events: none;
+    content: '';
+  }
+
+  .bulk-samples-inner {
+    inline-size: min(100% - var(--gutter) * 2, 67rem);
+    padding-block: clamp(4.65rem, 8.8vw, 7rem) clamp(2.25rem, 4.7vw, 4.4rem);
+  }
+
+  .bulk-samples-heading {
+    margin-block-end: clamp(1.8rem, 4vw, 3.2rem);
+    text-align: center;
+  }
+
+  .bulk-samples-heading h2 {
+    font-size: clamp(2.4rem, 4.75vw, 4.3rem);
+    text-wrap: balance;
+  }
+
+  .bulk-samples-heading p {
+    max-inline-size: 37ch;
+    margin: .7rem auto 0;
+    color: #465747;
+    text-wrap: balance;
+  }
+
+  .bulk-sample-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.1rem, 2vw, 1.7rem);
+  }
+
+  .bulk-samples-status {
+    display: grid;
+    justify-items: center;
+    gap: .55rem;
+    min-block-size: 6rem;
+    align-content: center;
+    text-align: center;
+  }
+
+  .bulk-samples-divider {
+    block-size: clamp(5.35rem, 10.4vw, 11rem);
+    background:
+      linear-gradient(0deg, #c3d2b7 0, transparent 20%),
+      var(--bulk-paper-bottom, none) center bottom / 100% auto no-repeat;
+    mask-image: linear-gradient(transparent, #000 27%);
+  }
+
+  .bulk-sample-dialog {
+    border: 1px solid #e0d5bb;
+    border-radius: 1.35rem;
+    background: #fffaee;
+    color: var(--hero-ink);
+  }
+
+  .bulk-sample-dialog .dialog-close { z-index: 1; }
+
+  .bulk-dialog-head {
+    padding: 1rem 3.95rem .8rem 1.1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .bulk-dialog-head h3 {
+    font-size: clamp(1.45rem, 4.5vw, 2.1rem);
+    letter-spacing: -.026em;
+    line-height: 1.12;
+  }
+
+  .bulk-dialog-head p {
+    margin-block-start: .32rem;
+    color: var(--muted);
+    font-size: .92rem;
+  }
+
+  .bulk-dialog-stage {
+    position: relative;
+    overflow: hidden;
+    block-size: min(52dvh, 31rem);
+    background: #eae2cf;
+  }
+
+  .bulk-dialog-stage > :global(img) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .bulk-dialog-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .55rem;
+    padding: .68rem 1rem .78rem;
+  }
+
+  .bulk-photo-position { font-size: .86rem; font-weight: 690; }
+  .bulk-dialog-buttons { display: flex; gap: .4rem; }
+  .bulk-dialog-buttons button { min-inline-size: 2.75rem; min-block-size: 2.75rem; }
+
+  @media (max-width: 50rem) {
+    .bulk-samples {
+      --bulk-paper-wall: none;
+      --bulk-paper-top: var(--bulk-sample-paper);
+      --bulk-paper-bottom: var(--bulk-sample-paper);
+    }
+    .bulk-sample-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 32rem) {
+    .bulk-sample-grid {
+      grid-template-columns: minmax(0, 1fr);
+      inline-size: min(100%, 26rem);
+      margin-inline: auto;
+    }
+    .bulk-dialog-controls { padding-inline: .7rem; }
+  }
+</style>

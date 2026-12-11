@@ -1,5 +1,6 @@
 ---
 import BulkIntro from '../components/BulkIntro.astro';
+import BulkSamples from '../components/BulkSamples.astro';
 import Catalog from '../components/Catalog.astro';
 import EventBoothDemo from '../components/EventBoothDemo.astro';
 import EventHero from '../components/EventHero.astro';
@@ -23,7 +24,16 @@ const isBulk = service.slug === 'bulk-and-custom-orders';
 const isSchool = service.slug === 'school-supplies';
 ---
 <Site title={service.name} description={service.intro}>
-  {isEvent ? <EventHero /> : isBulk ? <BulkIntro title={service.name} intro={service.intro} /> : (
+  {isEvent ? <EventHero /> : isBulk ? (
+    <BulkIntro
+      title={service.name}
+      intro={service.intro}
+      detail={service.detail}
+      examplesTitle={service.examplesTitle}
+      example={service.example}
+      examples={service.examples}
+    />
+  ) : (
     <section class="service-hero wrap" aria-labelledby="service-heading">
       <div>
         <a href="/#services" class="back-link"><span aria-hidden="true">←</span> All printing services</a>
@@ -35,7 +45,7 @@ const isSchool = service.slug === 'school-supplies';
     </section>
   )}
 
-  {!isSchool && !isEvent && (
+  {!isSchool && !isEvent && !isBulk && (
     <section class="service-notes" aria-labelledby="service-examples">
       <div class="wrap notes-layout">
         <p class="service-detail">{service.detail}</p>
@@ -52,7 +62,7 @@ const isSchool = service.slug === 'school-supplies';
 
   {isEvent && <><EventBoothDemo /><EventHighlights /></>}
 
-  {(!isEvent || hasSanity) && (
+  {isBulk ? <BulkSamples /> : (!isEvent || hasSanity) && (
     <Catalog
       scope={service.slug}
       categories={isSchool ? schoolSupplies : []}
@@ -60,5 +70,9 @@ const isSchool = service.slug === 'school-supplies';
     />
   )}
 
-  <ServiceContact {...service.inquiry} anchor={isEvent ? 'event-inquiry' : undefined} />
+  <ServiceContact
+    {...service.inquiry}
+    anchor={isEvent ? 'event-inquiry' : undefined}
+    paperTone={isBulk ? 'sage' : 'ivory'}
+  />
 </Site>

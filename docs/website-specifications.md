@@ -54,7 +54,11 @@ The inquiry section asks visitors to share their event date, location, and estim
 
 ### Bulk and Custom Orders
 
-The hero puts the order introduction and inquiry button in a rounded dark-green liquid-glass panel beside a paper delivery truck. The road and its shoulders span the folded-paper scene. The truck drives off to the left as visitors scroll down and drives in from the right when they return to the hero. Reduced motion keeps it parked. The “Let’s work together” card overlaps the bottom of the hero and pairs the supplied handshake illustration with four order steps.
+The hero puts the order introduction and inquiry button in a rounded dark-green liquid-glass panel beside a paper delivery truck. The road and its shoulders span the folded-paper scene. The truck drives off to the left as visitors scroll down and drives in from the right when they return to the hero. Reduced motion keeps it parked. The “Let’s work together” card overlaps the bottom of the hero and pairs the supplied handshake illustration with four order steps and a green list of past bulk orders.
+
+Bulk Order Samples shows paper-clipped photos on the supplied folded-paper background. Each sample opens a detail viewer with its photos, which slide from left to right. The viewer has pause and previous/next controls. Reduced motion keeps the photos available through the manual controls. The supplied green torn-paper edge leads into the “Tell us about your order” panel.
+
+The sample groups in `website/src/lib/content.ts` use the owner’s local photos until Sanity is configured. In Sanity, add extra pictures to the optional `gallery` image array on a showcase item. The cover image is the first photo in its viewer.
 
 Explain that the business accepts large-quantity customized printing orders within its capabilities. Highlight samples of previous bulk orders and packages. The samples are examples rather than an exhaustive list; orders and inclusions can be discussed with the owner. Pricing is to follow.
 
@@ -72,7 +76,7 @@ About, FAQ, and contact information were discussed previously; their final conte
 
 ## Contact information
 
-The homepage and all four service pages end with an inquiry prompt and a clear liquid-glass contact panel on warm ivory paper, directly above the green paper footer. The panel uses the supplied Facebook, Instagram, email, and phone icons. Each channel has room for an account name or contact detail and links when its address is configured in `website/src/lib/content.ts`.
+The homepage and all four service pages end with an inquiry prompt and a clear liquid-glass contact panel above the green paper footer. The panel uses the supplied Facebook, Instagram, email, and phone icons. Each channel has room for an account name or contact detail and links when its address is configured in `website/src/lib/content.ts`.
 
 Provide the owner's Facebook page, Instagram, email address, and contact number. Exact details are to be supplied. Contact links allow visitors to inquire directly; no dedicated booking or order processing is specified.
 
