@@ -1,0 +1,392 @@
+---
+import { Image } from 'astro:assets';
+import handshake from '../assets/bulk/handshake.webp';
+import road from '../assets/bulk/road.webp';
+import truck from '../assets/bulk/truck.webp';
+import ServiceBackLink from './ServiceBackLink.astro';
+
+interface Props {
+  title: string;
+  intro: string;
+}
+
+const { title, intro } = Astro.props;
+const steps = ['Share your idea', 'Review the proof', 'Bulk production', 'Plan hand-off'];
+---
+
+<section
+  class="bulk-hero"
+  aria-labelledby="service-heading"
+  data-bulk-hero
+  style={`--bulk-road-ratio: ${road.width / road.height}`}
+>
+  <div class="wrap bulk-hero-inner">
+    <div class="bulk-hero-copy">
+      <ServiceBackLink />
+      <div class="bulk-hero-glass">
+        <h1 id="service-heading">{title}</h1>
+        <p>{intro}</p>
+        <a class="action action-primary" href="#contact">Start your custom order <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bulk-scene" aria-hidden="true">
+    <div class="bulk-landscape">
+      <Image
+        class="bulk-road"
+        src={road}
+        alt=""
+        widths={[640, 960, 1280, road.width]}
+        sizes="(max-width: 40rem) 650px, (max-width: 74rem) 1160px, 100vw"
+        format="webp"
+        quality={86}
+        loading="eager"
+        decoding="sync"
+        fetchpriority="high"
+      />
+      <div class="bulk-truck">
+        <Image
+          src={truck}
+          alt=""
+          widths={[384, 576, 864, truck.width]}
+          sizes="(max-width: 55rem) 86vw, (max-width: 74rem) 480px, 43vw"
+          format="webp"
+          quality={89}
+          loading="eager"
+          decoding="sync"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap bulk-process" aria-labelledby="bulk-process-heading">
+  <div class="bulk-process-art" aria-hidden="true">
+    <Image
+      src={handshake}
+      alt=""
+      widths={[352, 640, handshake.width]}
+      sizes="(max-width: 37rem) 85vw, 340px"
+      format="webp"
+      quality={86}
+    />
+  </div>
+  <div class="bulk-process-copy">
+    <h2 id="bulk-process-heading">Let’s work together.</h2>
+    <p>Share your design, quantity, and deadline so Marfs can confirm what’s possible.</p>
+    <ol class="bulk-steps" role="list">
+      {steps.map((step, index) => (
+        <li>
+          <span class="bulk-step-number" aria-hidden="true">{index + 1}.</span>
+          {step}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-bulk-hero]');
+  const scene = hero?.querySelector<HTMLElement>('.bulk-scene');
+  const truck = scene?.querySelector<HTMLElement>('.bulk-truck');
+  const header = document.querySelector('.site-header');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (hero && scene && truck) {
+    let frame = 0;
+    let drive: Animation | null = null;
+    let parked = true;
+    let shouldPark = true;
+
+    const moveTruck = (arriving: boolean) => {
+      truck.hidden = false;
+      const roadBounds = scene.getBoundingClientRect();
+      const truckBounds = truck.getBoundingClientRect();
+      const distance = arriving
+        ? roadBounds.right - truckBounds.left + 24
+        : roadBounds.left - truckBounds.right - 24;
+      // Match the incline of the illustrated road.
+      const offscreen = `translate3d(${distance}px, ${distance * -.18}px, 0)`;
+      const atRest = 'translate3d(0, 0, 0)';
+      const animation = truck.animate(
+        arriving ? [{ transform: offscreen }, { transform: atRest }] : [{ transform: atRest }, { transform: offscreen }],
+        {
+          duration: arriving ? 1050 : 1200,
+          easing: arriving ? 'cubic-bezier(.2, .65, .34, 1)' : 'cubic-bezier(.44, .03, .62, .51)',
+          fill: 'both',
+        },
+      );
+      drive = animation;
+      animation.onfinish = () => {
+        if (drive !== animation) return;
+        parked = arriving;
+        truck.hidden = !parked;
+        animation.cancel();
+        drive = null;
+        queueDrive();
+      };
+    };
+
+    const updateDrive = () => {
+      frame = 0;
+      if (reducedMotion.matches) return;
+
+      const { top, bottom, height } = hero.getBoundingClientRect();
+      const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+      const scrolled = (headerBottom - top) / height;
+      if (scrolled >= .24) shouldPark = false;
+      else if (scrolled <= .14) shouldPark = true;
+
+      if (bottom <= headerBottom) {
+        drive?.cancel();
+        drive = null;
+        parked = false;
+        truck.hidden = true;
+      } else if (!drive && parked !== shouldPark) {
+        moveTruck(shouldPark);
+      }
+    };
+
+    function queueDrive() {
+      if (!frame) frame = requestAnimationFrame(updateDrive);
+    }
+
+    reducedMotion.addEventListener('change', () => {
+      drive?.cancel();
+      drive = null;
+      parked = true;
+      shouldPark = true;
+      truck.hidden = false;
+      queueDrive();
+    });
+    window.addEventListener('scroll', queueDrive, { passive: true });
+    window.addEventListener('resize', queueDrive);
+    window.addEventListener('pageshow', queueDrive);
+    queueDrive();
+  }
+</script>
+
+<style>
+  .bulk-hero {
+    --bulk-header-offset: calc(var(--header-height) + var(--header-gap));
+    --truck-left: 46%;
+    --truck-top: 6.6%;
+    --truck-width: 43%;
+    position: relative;
+    isolation: isolate;
+    background: #14382a;
+    color: #fff8e8;
+  }
+
+  .bulk-hero::before {
+    position: absolute;
+    z-index: -2;
+    inset: calc(-1 * var(--bulk-header-offset)) 0 0;
+    background: radial-gradient(ellipse at 24% 12%, #2a553a, #14382a 70%);
+    content: '';
+  }
+
+  .bulk-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+    min-block-size: clamp(32rem, 47vw - var(--bulk-header-offset), 52rem);
+    align-items: center;
+    padding-block: clamp(2.2rem, 3vw, 3.6rem) clamp(4rem, 6.2vw, 6.2rem);
+  }
+
+  .bulk-hero-copy {
+    display: grid;
+    justify-items: start;
+    gap: .9rem;
+  }
+
+  .bulk-hero-glass {
+    inline-size: min(100%, 35rem);
+    padding: clamp(1.45rem, 2.7vw, 2.6rem);
+    border: 1px solid #f0f6dfa1;
+    border-radius: clamp(1.5rem, 2.65vw, 2.4rem);
+    background:
+      radial-gradient(ellipse at 11% 0, #aac9a13b, transparent 53%),
+      linear-gradient(145deg, #194132d9, #102f27e8 65%, #305242d4);
+    box-shadow:
+      inset 0 .16rem .2rem #f0ffe14a,
+      inset 0 -.3rem .9rem #d3e9cc20,
+      0 .65rem 1.65rem #061d1870;
+    backdrop-filter: blur(12px) saturate(112%);
+  }
+
+  .bulk-hero-glass h1 {
+    font: 700 clamp(2.8rem, 4.45vw, 4.65rem)/.98 Georgia, serif;
+    letter-spacing: -.046em;
+  }
+
+  .bulk-hero-glass p {
+    max-inline-size: 36ch;
+    margin-block: 1.05rem 1.4rem;
+    color: #f4f4de;
+    font-size: clamp(1rem, 1.45vw, 1.19rem);
+    line-height: 1.5;
+  }
+
+  .bulk-hero-glass .action {
+    justify-content: center;
+    min-block-size: 2.85rem;
+  }
+
+  .bulk-hero-glass .action:focus-visible { outline-color: #fff0b7; }
+
+  .bulk-scene {
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--bulk-header-offset)) 0 0;
+    overflow: hidden;
+    container-type: size;
+    pointer-events: none;
+  }
+
+  .bulk-landscape {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: max(100%, calc(100cqh * var(--bulk-road-ratio)));
+  }
+
+  .bulk-road,
+  .bulk-truck img {
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .bulk-truck {
+    position: absolute;
+    inset-block-start: var(--truck-top);
+    inset-inline-start: var(--truck-left);
+    inline-size: var(--truck-width);
+  }
+
+  .bulk-truck img {
+    transform-origin: 35% 88%;
+    rotate: 3deg;
+    filter: drop-shadow(0 .75rem .55rem #162d1f66);
+  }
+
+  .bulk-process {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, .38fr) minmax(0, 1fr);
+    align-items: center;
+    min-block-size: 10rem;
+    margin-block: calc(-1 * clamp(2rem, 5vw, 4.25rem)) clamp(1.8rem, 4vw, 3.25rem);
+    overflow: hidden;
+    border: 1px solid #fffdf5;
+    border-radius: clamp(1.2rem, 2vw, 1.65rem);
+    background: linear-gradient(120deg, #f2ead6, #fff9eb 53%, #f5eddc);
+    box-shadow: 0 0 0 1px #56402820, 0 .7rem 1.5rem #32291d24;
+    color: var(--hero-ink);
+  }
+
+  .bulk-process-art {
+    position: relative;
+    align-self: stretch;
+    overflow: hidden;
+    background: radial-gradient(ellipse, #d9c89c62, transparent 70%);
+  }
+
+  .bulk-process-art img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    filter: drop-shadow(0 .42rem .43rem #5e492841);
+  }
+
+  .bulk-process-copy { padding: clamp(1.2rem, 2.7vw, 2.45rem); }
+
+  .bulk-process h2 {
+    font: 700 clamp(1.7rem, 3vw, 2.65rem)/1.06 Georgia, serif;
+    letter-spacing: -.032em;
+  }
+
+  .bulk-process-copy p {
+    margin-block: .55rem 1rem;
+    color: #445348;
+    line-height: 1.5;
+  }
+
+  .bulk-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem 1rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .bulk-steps li {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: .3rem;
+    padding: .32rem .6rem;
+    border: 1px solid #d9c9aa;
+    border-radius: .55rem;
+    background: #f2ead7;
+    font-size: .84rem;
+    font-weight: 620;
+  }
+
+  .bulk-step-number { color: #5c6c49; }
+
+  @media (min-width: 69rem) {
+    .bulk-steps { column-gap: 1.2rem; }
+    .bulk-steps li:not(:last-child)::after {
+      position: absolute;
+      inset-inline-start: calc(100% + .24rem);
+      color: #786b4e;
+      content: '→' / '';
+    }
+  }
+
+  @media (max-width: 69rem) {
+    .bulk-hero { --truck-left: 51%; --truck-top: 8.2%; --truck-width: 40%; }
+  }
+
+  @media (max-width: 55rem) {
+    .bulk-hero { --truck-left: 34%; --truck-top: -5.5%; --truck-width: 54%; }
+    .bulk-hero-inner {
+      grid-template-columns: minmax(0, 1fr);
+      min-block-size: 0;
+      padding-block: 1.65rem 0;
+    }
+    .bulk-hero-copy { inline-size: min(100%, 38rem); margin-inline: auto; }
+    .bulk-hero-glass { inline-size: 100%; }
+    .bulk-hero-glass h1 { font-size: clamp(2.45rem, 10.3vw, 4rem); text-wrap: balance; }
+    .bulk-scene {
+      position: relative;
+      inset: auto;
+      block-size: clamp(16rem, 69vw, 25rem);
+    }
+    .bulk-scene::after {
+      position: absolute;
+      inset: 0 0 auto;
+      block-size: 2.6rem;
+      background: linear-gradient(#14382a, transparent);
+      content: '';
+    }
+    .bulk-process { margin-block-start: -1.95rem; }
+  }
+
+  @media (max-width: 37rem) {
+    .bulk-process { grid-template-columns: minmax(0, 1fr); }
+    .bulk-process-art { block-size: clamp(8rem, 42vw, 11.5rem); }
+    .bulk-process-copy { padding-block-start: .75rem; }
+    .bulk-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  }
+
+  @media (max-width: 23rem) {
+    .bulk-hero-glass .action { gap: .55rem; padding-inline: .95rem; font-size: .9rem; }
+  }
+</style>

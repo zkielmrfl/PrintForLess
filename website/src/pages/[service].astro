@@ -1,4 +1,5 @@
 ---
+import BulkIntro from '../components/BulkIntro.astro';
 import Catalog from '../components/Catalog.astro';
 import EventBoothDemo from '../components/EventBoothDemo.astro';
 import EventHero from '../components/EventHero.astro';
@@ -18,10 +19,11 @@ export function getStaticPaths() {
 
 const { service } = Astro.props;
 const isEvent = service.slug === 'event-booking';
+const isBulk = service.slug === 'bulk-and-custom-orders';
 const isSchool = service.slug === 'school-supplies';
 ---
 <Site title={service.name} description={service.intro}>
-  {isEvent ? <EventHero /> : (
+  {isEvent ? <EventHero /> : isBulk ? <BulkIntro title={service.name} intro={service.intro} /> : (
     <section class="service-hero wrap" aria-labelledby="service-heading">
       <div>
         <a href="/#services" class="back-link"><span aria-hidden="true">←</span> All printing services</a>

@@ -54,6 +54,8 @@ The inquiry section asks visitors to share their event date, location, and estim
 
 ### Bulk and Custom Orders
 
+The hero puts the order introduction and inquiry button in a rounded dark-green liquid-glass panel beside a paper delivery truck. The road and its shoulders span the folded-paper scene. The truck drives off to the left as visitors scroll down and drives in from the right when they return to the hero. Reduced motion keeps it parked. The “Let’s work together” card overlaps the bottom of the hero and pairs the supplied handshake illustration with four order steps.
+
 Explain that the business accepts large-quantity customized printing orders within its capabilities. Highlight samples of previous bulk orders and packages. The samples are examples rather than an exhaustive list; orders and inclusions can be discussed with the owner. Pricing is to follow.
 
 ### School Supplies
