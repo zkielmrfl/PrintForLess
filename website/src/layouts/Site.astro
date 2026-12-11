@@ -12,7 +12,8 @@ interface Props {
 
 const { title, description } = Astro.props;
 const pageTitle = title ? `${title} | Marfs: Print for Less` : 'Marfs: Print for Less | Custom Printing & Keepsakes';
-const aboutHref = Astro.url.pathname === '/' ? '#about' : '/#about';
+const isHome = Astro.url.pathname === '/';
+const aboutHref = isHome ? '#about' : '/#about';
 const footerEdge = `--torn-footer-top: ${tornPaperEdge('top', .22)}`;
 ---
 <!doctype html>
@@ -31,7 +32,7 @@ const footerEdge = `--torn-footer-top: ${tornPaperEdge('top', .22)}`;
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer class="site-footer">
+    <footer class:list={['site-footer', { 'site-footer-home': isHome }]}>
       <div class="footer-strip" style={footerEdge}>
         <div class="wrap footer-inner">
           <a class="footer-brand" href="/">Marfs: Print for Less</a>

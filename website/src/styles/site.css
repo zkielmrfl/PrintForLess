@@ -1459,6 +1459,15 @@ ul.service-cards {
   background: linear-gradient(#06322260, #082e2182), var(--printing-paper);
 }
 
+.site-footer-home {
+  border-top: 0;
+  background: transparent;
+}
+
+.site-footer-home .footer-strip::before { content: none; }
+/* Carry the full torn edge onto the contact background. */
+.site-footer-home .footer-strip::after { inset-block-start: -9px; }
+
 .footer-strip a:focus-visible { outline-color: #fff2ba; }
 
 .footer-inner {

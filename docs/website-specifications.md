@@ -2,7 +2,7 @@
 
 Status: Working specification with an initial Astro build
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ## Purpose
 
@@ -14,13 +14,13 @@ Use a playful print-shop style with a soft mint introduction, a sticky glass hea
 
 Header links use the selected category’s green glass style on hover, on keyboard focus, and while their section is the current location during scrolling. The mobile menu uses the same highlight.
 
-The homepage opens with a folded-paper background and an origami calendar showcasing personalized notebooks, custom birthday packaging, and personalized photo prints. Each sample displays for two seconds before its sheet peels away from the binding, drops, and fades to reveal the next sample. The calendar loops and offers pause and next-sample controls. With reduced motion, the calendar starts paused and pages change immediately. A continuously scrolling banner separates the introduction from the product catalog. It moves more slowly when reduced motion is enabled. Category controls and the photo viewer support touch and keyboard input.
+The homepage opens with a folded-paper background and an origami calendar showcasing personalized notebooks, custom birthday packaging, and personalized photo prints. Each sample displays for two seconds before its sheet peels away from the binding, drops, and fades to reveal the next sample. The calendar loops and offers pause and next-sample controls. With reduced motion, the calendar starts paused and pages change immediately. A continuously scrolling banner separates the introduction from the product catalog and appears again between About and Contact. It moves more slowly when reduced motion is enabled. Category controls and the photo viewer support touch and keyboard input.
 
 Printing Services uses a centered heading and four rounded cards hung from a shared string like banderitas. The supplied craft-table background sits inside the white torn edges and emerald paper border. On smaller screens, the string moves with the cards when visitors swipe or use the arrow buttons. Scrolling down moves scissors across the crumpled emerald cover with the origami logo. The cut exposes pale torn fibers as the two halves separate to reveal the section. Scrolling back up reverses the cut so it can play again. The heading and cards are immediately visible with reduced motion or when a card or arrow receives keyboard focus.
 
 On the homepage, a wide origami printer has tactile paper buttons, a Print For Less brand plate, and an “About Marfs?” display. The About sheet feeds out of the left-hand slot once the printer is in view and finishes printing even if the visitor pauses scrolling. The animation resets when visitors scroll away and replays when they return to About. On phones the printer is framed around its display and output slot. The full sheet is available immediately with reduced motion or when About receives keyboard focus. The contact section follows the About printout.
 
-The footer navigation uses crumpled emerald paper, a thin torn white edge, and white links.
+The footer navigation uses crumpled emerald paper and white links. The homepage’s green torn edge meets the Contact background directly. Service page footers use a thin white torn edge.
 
 The website’s illustrations are decorative interface art. The catalog and service showcases use owner-approved photos and descriptions of real work.
 

@@ -1,9 +1,14 @@
 ---
+interface Props {
+  decorative?: boolean;
+}
+
+const { decorative = false } = Astro.props;
 const phrases = ['Personalized prints', 'Thoughtful keepsakes', 'Made for your moments'];
 const repeat = [...phrases, ...phrases, ...phrases];
 ---
 <div class="print-ribbon">
-  <p class="sr-only">{phrases.join('. ')}.</p>
+  {!decorative && <p class="sr-only">{phrases.join('. ')}.</p>}
   <div class="ribbon-track" aria-hidden="true">
     {Array.from({ length: 2 }, () => (
       <div class="ribbon-copy">
