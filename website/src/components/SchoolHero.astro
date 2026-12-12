@@ -1,5 +1,9 @@
 ---
 import { Image } from 'astro:assets';
+import lanyards from '../assets/school/lanyards.webp';
+import nameTagsAndStickers from '../assets/school/name-tags-and-stickers.webp';
+import personalizedNotebooks from '../assets/school/personalized-notebooks.webp';
+import practiceSheets from '../assets/school/practice-sheets.webp';
 import schoolPaper from '../assets/school-paper.webp';
 import { tornPaperEdge } from '../lib/paper';
 import ServiceBackLink from './ServiceBackLink.astro';
@@ -9,7 +13,12 @@ interface Props {
 }
 
 const { title } = Astro.props;
-const supplyHighlights = ['Custom Practice Sheets', 'Personalized Notebooks', 'Name Tags & Stickers', 'Lanyards'];
+const supplyHighlights = [
+  { label: 'Custom Practice Sheets', art: practiceSheets, logo: { x: 77.5, y: 80.1, size: 15.2, angle: 3 } },
+  { label: 'Personalized Notebooks', art: personalizedNotebooks, logo: { x: 73.8, y: 67.6, size: 19.3, angle: 0 } },
+  { label: 'Name Tags & Stickers', art: nameTagsAndStickers, logo: { x: 72.5, y: 78, size: 23.8, angle: -10 } },
+  { label: 'Lanyards', art: lanyards, logo: { x: 49, y: 85.5, size: 23, angle: 0 } },
+];
 const noteEdges = `--note-edges: polygon(${tornPaperEdge('top', .34)}, ${tornPaperEdge('bottom', .48)})`;
 ---
 
@@ -42,7 +51,7 @@ const noteEdges = `--note-edges: polygon(${tornPaperEdge('top', .34)}, ${tornPap
         <div class="school-highlight-rail">
           <span class="school-highlight-lens" aria-hidden="true"></span>
           <ul class="school-highlights" role="list" aria-label="School supply highlights">
-            {supplyHighlights.map((label) => <li>{label}</li>)}
+            {supplyHighlights.map(({ label }) => <li>{label}</li>)}
           </ul>
         </div>
 
@@ -51,12 +60,44 @@ const noteEdges = `--note-edges: polygon(${tornPaperEdge('top', .34)}, ${tornPap
         </a>
       </div>
     </div>
+
+    <figure class="school-showcase">
+      <div class="school-showcase-stage" aria-hidden="true">
+        {supplyHighlights.map(({ art, logo }, index) => (
+          <div
+            class="school-example"
+            style={`--example-offset: ${index - supplyHighlights.length}; --logo-x: ${logo.x}%; --logo-y: ${logo.y}%; --logo-size: ${logo.size}%; --logo-angle: ${logo.angle}deg`}
+          >
+            <Image
+              class="school-example-art"
+              src={art}
+              alt=""
+              widths={[384, 672, art.width]}
+              sizes="(max-width: 32rem) 88vw, (max-width: 52rem) 28rem, (max-width: 90rem) 42vw, 34.5rem"
+              format="webp"
+              quality={86}
+              loading="eager"
+            />
+            <img
+              class="school-example-logo"
+              src="/brand/marfs-logo.jpg"
+              alt=""
+              width="196"
+              height="196"
+            />
+          </div>
+        ))}
+      </div>
+      <figcaption>Illustrative mockups</figcaption>
+    </figure>
   </div>
 </section>
 
 <style>
   .school-hero {
     --school-header-offset: calc(var(--header-height) + var(--header-gap));
+    --school-example-cycle: 8s;
+    --school-example-step: calc(var(--school-example-cycle) / 4);
     position: relative;
     isolation: isolate;
     background: #355642;
@@ -74,14 +115,17 @@ const noteEdges = `--note-edges: polygon(${tornPaperEdge('top', .34)}, ${tornPap
 
   .school-hero-inner {
     display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
     min-block-size: clamp(34rem, 52vw - var(--school-header-offset), 48rem);
     align-content: center;
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 3rem);
     padding-block: clamp(2rem, 3vw, 3.25rem) clamp(3.5rem, 6.3vw, 6rem);
   }
 
   .school-hero-copy {
     display: grid;
-    inline-size: min(54%, 41.5rem);
+    inline-size: min(100%, 41.5rem);
     justify-items: start;
     gap: clamp(2.1rem, 3vw, 2.8rem);
   }
@@ -128,7 +172,7 @@ const noteEdges = `--note-edges: polygon(${tornPaperEdge('top', .34)}, ${tornPap
     background:
       linear-gradient(90deg, transparent var(--note-margin), #5b8a6280 var(--note-margin) calc(var(--note-margin) + 1px), transparent calc(var(--note-margin) + 1px)),
       repeating-linear-gradient(transparent 0 calc(var(--note-ruling) - 1px), #648f6236 0 var(--note-ruling)),
-      linear-gradient(172deg, #f0f7d5 0%, #d6e9b7 69%, #c5dfa6);
+      linear-gradient(172deg, #e4e1e1 0%, #d2e2b8 69%, #c5dfa6);
     content: '';
   }
 
@@ -215,11 +259,17 @@ const noteEdges = `--note-edges: polygon(${tornPaperEdge('top', .34)}, ${tornPap
   }
 
   .school-highlight-lens {
+    --lens-second: translateX(25%);
+    --lens-third: translateX(50%);
+    --lens-fourth: translateX(75%);
+    --lens-wrap: translateX(100%);
     position: absolute;
     z-index: -1;
     inset: 0;
     pointer-events: none;
-    animation: school-highlight-glide 8s ease-in-out infinite;
+    animation:
+      school-highlight-glide var(--school-example-cycle) ease-in-out infinite,
+      school-highlight-wrap var(--school-example-cycle) linear infinite;
   }
 
   .school-highlight-lens::before, .school-highlight-lens::after {
@@ -238,12 +288,17 @@ const noteEdges = `--note-edges: polygon(${tornPaperEdge('top', .34)}, ${tornPap
   .school-highlight-lens::after { inset-inline-start: calc(-100% + .15rem); }
 
   @keyframes school-highlight-glide {
-    /* Each label holds for 1.5s and slides to the next in .5s. */
+    /* The label and its render share a 1.5s hold and a .5s transition. */
     0%, 18.75% { transform: translateX(0); }
-    25%, 43.75% { transform: translateX(25%); }
-    50%, 68.75% { transform: translateX(50%); }
-    75%, 93.75% { transform: translateX(75%); }
-    to { transform: translateX(100%); }
+    25%, 43.75% { transform: var(--lens-second); }
+    50%, 68.75% { transform: var(--lens-third); }
+    75%, 93.75% { transform: var(--lens-fourth); }
+    to { transform: var(--lens-wrap); }
+  }
+
+  @keyframes school-highlight-wrap {
+    0%, 43.75%, 50%, 93.75%, to { opacity: 1; }
+    46%, 47%, 96%, 97% { opacity: var(--lens-wrap-opacity, 1); }
   }
 
   .school-inquiry-link {
@@ -254,29 +309,87 @@ const noteEdges = `--note-edges: polygon(${tornPaperEdge('top', .34)}, ${tornPap
     font-size: .96rem;
   }
 
+  .school-showcase {
+    inline-size: min(100%, 34.5rem);
+    justify-self: center;
+    margin: 0;
+  }
+
+  .school-showcase-stage {
+    position: relative;
+    display: grid;
+    isolation: isolate;
+    aspect-ratio: 1;
+  }
+
+  .school-showcase-stage::before {
+    position: absolute;
+    z-index: -1;
+    inset: -2%;
+    background: radial-gradient(ellipse closest-side, #d0e7ac55, transparent 91%);
+    content: '';
+  }
+
+  .school-example {
+    position: relative;
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    opacity: 0;
+    animation: school-example-glide var(--school-example-cycle) ease-in-out infinite;
+    animation-delay: calc(var(--example-offset) * var(--school-example-step));
+  }
+
+  .school-example:first-child { opacity: 1; }
+
+  .school-example-art {
+    inline-size: 100%;
+    block-size: auto;
+    filter: drop-shadow(0 .9rem 1.1rem #122e2580);
+  }
+
+  .school-example-logo {
+    position: absolute;
+    inset-inline-start: var(--logo-x);
+    inset-block-start: var(--logo-y);
+    inline-size: var(--logo-size);
+    block-size: auto;
+    clip-path: circle(46%);
+    translate: -50% -50%;
+    rotate: var(--logo-angle);
+  }
+
+  .school-showcase figcaption {
+    margin-block-start: .7rem;
+    color: #fbffe9;
+    font-size: .77rem;
+    font-weight: 650;
+    text-align: center;
+  }
+
+  @keyframes school-example-glide {
+    0%, 18.75%, to { opacity: 1; translate: 0; }
+    25% { opacity: 0; translate: 1rem 0; }
+    25.01%, 93.75% { opacity: 0; translate: -1rem 0; }
+  }
+
   @container school-note (max-width: 23.75rem) {
     .school-highlight-rail { --supply-columns: 2; }
-    .school-highlight-lens { animation-name: school-highlight-glide-rows; }
+    .school-highlight-lens {
+      --lens-second: translateX(50%);
+      --lens-third: translateY(50%);
+      --lens-fourth: translate(50%, 50%);
+      --lens-wrap: translateX(0);
+      --lens-wrap-opacity: 0;
+    }
     .school-highlight-lens::before { inset-block-end: calc(50% + .15rem); }
     .school-highlight-lens::after { content: none; }
   }
 
-  @keyframes school-highlight-glide-rows {
-    0%, 18.75% { transform: translateX(0); opacity: 1; }
-    25%, 43.75% { transform: translateX(50%); opacity: 1; }
-    46% { transform: translateX(55%); opacity: 0; }
-    47% { transform: translate(-5%, 50%); opacity: 0; }
-    50%, 68.75% { transform: translateY(50%); opacity: 1; }
-    75%, 93.75% { transform: translate(50%, 50%); opacity: 1; }
-    96% { transform: translate(55%, 50%); opacity: 0; }
-    97% { transform: translateX(-5%); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
-  }
-
   @media (max-width: 52rem) {
     .school-hero-background { object-position: 18% center; }
-    .school-hero-inner { min-block-size: auto; }
+    .school-hero-inner { min-block-size: auto; grid-template-columns: minmax(0, 1fr); }
     .school-hero-copy { inline-size: min(100%, 37.5rem); }
+    .school-showcase { inline-size: min(100%, 28rem); }
     .school-note h1 { font-size: clamp(2.1rem, 8.65vw, 4rem); }
   }
 
@@ -293,7 +406,8 @@ const noteEdges = `--note-edges: polygon(${tornPaperEdge('top', .34)}, ${tornPap
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .school-highlight-lens { animation: none; }
+    .school-highlight-lens, .school-example { animation: none; }
+    .school-example:not(:first-child) { display: none; }
     .school-inquiry-link:is(:hover, :focus-visible) { translate: none; }
   }
 </style>
