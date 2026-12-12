@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import portraitBackdrop from '../assets/portrait-paper-backdrop.webp';
 import BulkIntro from '../components/BulkIntro.astro';
 import BulkSamples from '../components/BulkSamples.astro';
 import Catalog from '../components/Catalog.astro';
@@ -35,14 +37,27 @@ const isSchool = service.slug === 'school-supplies';
       examples={service.examples}
     />
   ) : isSchool ? <SchoolHero title={service.name} /> : (
-    <section class="service-hero wrap" aria-labelledby="service-heading">
-      <div>
-        <a href="/#services" class="back-link"><span aria-hidden="true">←</span> All printing services</a>
-        <h1 id="service-heading">{service.name}</h1>
-        <p>{service.intro}</p>
-        <a href="#contact" class="action action-primary">Contact Marfs <span aria-hidden="true">↘</span></a>
+    <section class="portrait-hero" aria-labelledby="service-heading">
+      <Image
+        class="portrait-hero-background"
+        src={portraitBackdrop}
+        alt=""
+        widths={[640, 960, portraitBackdrop.width]}
+        sizes="(max-width: 47.5rem) 72rem, 100vw"
+        format="webp"
+        quality={88}
+        loading="eager"
+        fetchpriority="high"
+      />
+      <div class="service-hero wrap">
+        <div>
+          <a href="/#services" class="back-link"><span aria-hidden="true">←</span> All printing services</a>
+          <h1 id="service-heading">{service.name}</h1>
+          <p>{service.intro}</p>
+          <a href="#contact" class="action action-primary">Contact Marfs <span aria-hidden="true">↘</span></a>
+        </div>
+        <PressArt ink={service.ink} />
       </div>
-      <PressArt ink={service.ink} />
     </section>
   )}
 
@@ -77,3 +92,34 @@ const isSchool = service.slug === 'school-supplies';
     paperTone={isBulk ? 'sage' : 'ivory'}
   />
 </Site>
+
+<style>
+  .portrait-hero {
+    --portrait-header-offset: calc(var(--header-height) + var(--header-gap));
+    position: relative;
+    isolation: isolate;
+    background: #193d2c;
+    color: #fff8e8;
+  }
+
+  .portrait-hero-background {
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--portrait-header-offset)) 0 0;
+    inline-size: 100%;
+    block-size: calc(100% + var(--portrait-header-offset));
+    object-fit: cover;
+  }
+
+  .portrait-hero .service-hero {
+    min-block-size: clamp(31rem, 56.25vw - var(--portrait-header-offset), 47rem);
+  }
+
+  .portrait-hero .service-hero p { color: #f3efd9; }
+  .portrait-hero a:focus-visible { outline-color: #ffe5a1; }
+
+  @media (max-width: 47.5rem) {
+    .portrait-hero .service-hero { min-block-size: auto; }
+    .portrait-hero-background { object-position: 30% center; }
+  }
+</style>
