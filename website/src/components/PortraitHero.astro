@@ -5,6 +5,7 @@ import familyPrints from '../../../assets/product-photos/portrait-prints/family-
 import graduationPrints from '../../../assets/product-photos/portrait-prints/graduation-photo-prints.webp';
 import graduationCards from '../../../assets/product-photos/portrait-prints/graduation-portrait-cards.webp';
 import portraitBackdrop from '../assets/portrait-paper-backdrop.webp';
+import ServiceBackLink from './ServiceBackLink.astro';
 
 const categories = ['Family Portraits', 'Graduation Prints', 'Couples & Weddings', 'Baby & Milestones'];
 const printSamples = [
@@ -51,7 +52,7 @@ const sprigs = ['upper', 'lower'];
 
   <div class="portrait-hero-inner wrap">
     <div class="portrait-hero-copy">
-      <a href="/#services" class="back-link"><span aria-hidden="true">←</span> All printing services</a>
+      <ServiceBackLink />
       <h1 id="service-heading">Preserve your <em>favorites.</em></h1>
       <p class="portrait-intro">
         Custom portrait prints for family photos, graduations, weddings, and milestones worth keeping.
@@ -121,15 +122,10 @@ const sprigs = ['upper', 'lower'];
     margin-inline-start: clamp(0rem, 2.35vw, 2.35rem);
   }
 
-  .portrait-hero .back-link {
-    margin-block-end: clamp(1rem, 2.35vw, 2.05rem);
-    color: #eaf0dc;
-    font-size: .93rem;
-  }
-
-  .portrait-hero a:focus-visible { outline-color: #ffe5a1; }
+  .portrait-cta:focus-visible { outline-color: #ffe5a1; }
 
   .portrait-hero h1 {
+    margin-block-start: clamp(1rem, 2.35vw, 2.05rem);
     font: 700 clamp(3.1rem, 5.45vw, 5.5rem)/.98 Georgia, 'Times New Roman', serif;
     letter-spacing: -.055em;
     text-wrap: balance;
