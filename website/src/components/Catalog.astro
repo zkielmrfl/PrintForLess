@@ -50,17 +50,19 @@ const localProducts = !hasSanity && loadLocal ? await loadLocal() : [];
         </button>
       </form>
     )}
-    <div class="category-filters" role="group" aria-label="Filter by category" data-category-filters hidden>
-      <button type="button" class="filter-chip" aria-pressed="true" data-category="">All</button>
-      {categories.map(([id, label]) => (
-        <button type="button" class="filter-chip" aria-pressed="false" data-category={id}>{label}</button>
-      ))}
-    </div>
+    {!isPortrait && (
+      <div class="category-filters" role="group" aria-label="Filter by category" data-category-filters hidden>
+        <button type="button" class="filter-chip" aria-pressed="true" data-category="">All</button>
+        {categories.map(([id, label]) => (
+          <button type="button" class="filter-chip" aria-pressed="false" data-category={id}>{label}</button>
+        ))}
+      </div>
+    )}
     <div class="catalog-body">
       <div class="catalog-status" data-catalog-status>
         <p role="status" data-catalog-message>Photos of Marfs’ work will appear here as they’re added.</p>
         <button type="button" class="quiet-button" data-catalog-retry hidden>Retry</button>
-        {!isHome && <button type="button" class="quiet-button" data-category-reset hidden>Show all</button>}
+        {!isHome && !isPortrait && <button type="button" class="quiet-button" data-category-reset hidden>Show all</button>}
       </div>
       {isPortrait ? <PortraitWall /> : (
         <div class={hasProductTray ? 'product-tray' : undefined} data-catalog-results hidden>
@@ -104,7 +106,6 @@ const localProducts = !hasSanity && loadLocal ? await loadLocal() : [];
     color: #fff8e7;
   }
 
-  /* Scale both parts of the supplied wall so the trim stays below the frame. */
   .portrait-catalog::before, .portrait-catalog::after {
     position: absolute;
     z-index: -1;
@@ -114,10 +115,8 @@ const localProducts = !hasSanity && loadLocal ? await loadLocal() : [];
 
   .portrait-catalog::before {
     inset: 0 0 var(--portrait-wood-height);
-    background:
-      linear-gradient(180deg, #14231782, transparent 47%),
-      radial-gradient(ellipse at 50% 52%, #f9dda224, transparent 70%),
-      var(--portrait-wallpaper) center top / auto calc(100% * 768 / 541) repeat-x;
+    /* Repeat a 488 × 388 patch of the wallpaper at its original scale. */
+    border-image: var(--portrait-wallpaper) 80 8 300 768 fill / 0 repeat;
   }
 
   .portrait-catalog::after {
@@ -142,27 +141,6 @@ const localProducts = !hasSanity && loadLocal ? await loadLocal() : [];
     text-wrap: balance;
   }
 
-  .portrait-catalog .category-filters {
-    justify-content: center;
-    padding-block-end: 0;
-    border: 0;
-  }
-
-  .portrait-catalog :global(.filter-chip) {
-    border-color: #d8bd8a90;
-    background: #263c2ae8;
-    color: #fff8e5;
-    font-size: .86rem;
-  }
-
-  .portrait-catalog :global(.filter-chip:hover) { background: #39553b; }
-  .portrait-catalog :global(.filter-chip[aria-pressed='true']) {
-    border-color: #e6d3aa;
-    background: linear-gradient(145deg, #f6e4bf, #d6b374);
-    color: #223521;
-  }
-
-  .portrait-catalog :global(.filter-chip:focus-visible) { outline-color: #ffe7a3; }
   .portrait-catalog .catalog-status { justify-content: center; color: #fff6df; }
   .portrait-catalog .catalog-status .quiet-button { color: #fff2c2; }
   .portrait-catalog .photo-dialog { border-color: #bfa37b; border-radius: 1.05rem; }

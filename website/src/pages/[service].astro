@@ -6,11 +6,10 @@ import EventBoothDemo from '../components/EventBoothDemo.astro';
 import EventHero from '../components/EventHero.astro';
 import EventHighlights from '../components/EventHighlights.astro';
 import PortraitHero from '../components/PortraitHero.astro';
-import PortraitInquiry from '../components/PortraitInquiry.astro';
 import SchoolHero from '../components/SchoolHero.astro';
 import ServiceContact from '../components/ServiceContact.astro';
 import Site from '../layouts/Site.astro';
-import { portraitCategories, schoolSupplies, services } from '../lib/content';
+import { schoolSupplies, services } from '../lib/content';
 import { hasSanity } from '../lib/sanity';
 
 export function getStaticPaths() {
@@ -43,7 +42,7 @@ const isPortrait = service.slug === 'portrait-prints';
   {isBulk ? <BulkSamples /> : (!isEvent || hasSanity) && (
     <Catalog
       scope={service.slug}
-      categories={isSchool ? schoolSupplies : isPortrait ? portraitCategories : []}
+      categories={isSchool ? schoolSupplies : []}
       title={isSchool ? 'Browse school supplies' : isPortrait ? 'Browse portrait prints' : 'Photos from Marfs'}
     />
   )}
@@ -51,8 +50,7 @@ const isPortrait = service.slug === 'portrait-prints';
   <ServiceContact
     {...service.inquiry}
     anchor={isEvent ? 'event-inquiry' : undefined}
-    paperTone={isPortrait ? 'portrait' : isBulk ? 'sage' : 'ivory'}
-  >
-    {isPortrait && <PortraitInquiry slot="details" />}
-  </ServiceContact>
+    paperTone={isBulk ? 'sage' : 'ivory'}
+    portraitDivider={isPortrait}
+  />
 </Site>

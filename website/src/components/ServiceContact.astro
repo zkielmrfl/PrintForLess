@@ -9,11 +9,11 @@ interface Props {
   heading: string;
   prompt: string;
   anchor?: string;
-  paperTone?: 'ivory' | 'sage' | 'portrait';
+  paperTone?: 'ivory' | 'sage';
+  portraitDivider?: boolean;
 }
 
-const { heading, prompt, anchor, paperTone = 'ivory' } = Astro.props;
-const isPortrait = paperTone === 'portrait';
+const { heading, prompt, anchor, paperTone = 'ivory', portraitDivider = false } = Astro.props;
 const headingId = anchor ? `${anchor}-heading` : 'contact-heading';
 const icons = { facebook, instagram, email, phone };
 ---
@@ -22,22 +22,19 @@ const icons = { facebook, instagram, email, phone };
   id="contact"
   class:list={[
     'service-inquiry',
-    { 'service-inquiry-sage': paperTone !== 'ivory', 'service-inquiry-portrait': isPortrait },
+    { 'service-inquiry-sage': paperTone === 'sage', 'service-inquiry-with-portrait-divider': portraitDivider },
   ]}
   aria-labelledby={headingId}
   tabindex="-1"
 >
-  {isPortrait && <div class="portrait-inquiry-divider" aria-hidden="true"><span></span><span></span></div>}
+  {portraitDivider && <div class="portrait-inquiry-divider" aria-hidden="true"><span></span><span></span></div>}
   <div id={anchor} class="wrap service-inquiry-layout" tabindex={anchor ? -1 : undefined}>
     <div class="service-inquiry-copy">
       <h2 id={headingId}>{heading}</h2>
       <p>{prompt}</p>
     </div>
 
-    <slot name="details" />
-
     <div class="service-inquiry-glass">
-      {isPortrait && <h3>Get in touch directly</h3>}
       <ul class="service-inquiry-channels" aria-label="Contact channels" role="list">
         {contactChannels.map(({ id, label, detail, href }) => {
           const Method = href ? 'a' : 'div';
@@ -59,10 +56,11 @@ const icons = { facebook, instagram, email, phone };
 
 <style>
   .service-inquiry {
-    background:
+    --inquiry-ivory:
       radial-gradient(ellipse at 20% 25%, #fffdf8, transparent 65%),
       linear-gradient(143deg, transparent 62%, #a4907240 62.2%, #ccbaa52b 65%, #fffcf680 65.2%, transparent 78%),
       linear-gradient(112deg, #f8f3e9, #ece1d4);
+    background: var(--inquiry-ivory);
   }
 
   .service-inquiry-sage {
@@ -157,9 +155,11 @@ const icons = { facebook, instagram, email, phone };
     text-align: center;
   }
 
-  .service-inquiry-portrait {
+  .service-inquiry-with-portrait-divider {
+    --portrait-paper-start: #f8f3e9;
     position: relative;
     isolation: isolate;
+    background: linear-gradient(var(--portrait-paper-start), transparent 3rem), var(--inquiry-ivory);
   }
 
   .portrait-inquiry-divider {
@@ -193,55 +193,7 @@ const icons = { facebook, instagram, email, phone };
   }
   .portrait-inquiry-divider::after {
     inset-block-start: .95rem;
-    background: #c3d2b7;
-  }
-
-  .service-inquiry-portrait .service-inquiry-layout {
-    inline-size: min(100% - var(--gutter) * 2, 63rem);
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
-    align-items: start;
-    gap: clamp(2rem, 4.4vw, 3.55rem) clamp(1.3rem, 3.5vw, 2.8rem);
-    padding-block: clamp(2.7rem, 5.4vw, 4.5rem) clamp(3.5rem, 6.5vw, 5.5rem);
-  }
-
-  .service-inquiry-portrait .service-inquiry-copy { grid-column: 1 / -1; text-align: center; }
-  .service-inquiry-portrait .service-inquiry-copy h2 {
-    max-inline-size: none;
-    font: 700 clamp(2.1rem, 4.3vw, 3.6rem)/1.07 Georgia, 'Times New Roman', serif;
-    letter-spacing: -.04em;
-  }
-  .service-inquiry-portrait .service-inquiry-copy p {
-    max-inline-size: 46ch;
-    margin: .65rem auto 0;
-    color: #405841;
-    text-wrap: balance;
-  }
-
-  .service-inquiry-portrait .service-inquiry-glass h3 {
-    margin-block-end: .55rem;
-    font-size: 1.13rem;
-  }
-
-  .service-inquiry-portrait .service-inquiry-channels {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .2rem .25rem;
-    text-align: start;
-  }
-  .service-inquiry-portrait .service-inquiry-channels li::before { display: none; }
-  .service-inquiry-portrait .service-inquiry-channels li:nth-child(n + 3) { border: 0; }
-  .service-inquiry-portrait .service-inquiry-method {
-    grid-template-columns: clamp(2rem, 3.5vw, 3rem) minmax(0, 1fr);
-    align-content: center;
-    align-items: center;
-    justify-items: start;
-    gap: .1rem .4rem;
-    padding: .18rem .15rem;
-    font-size: .91rem;
-  }
-  .service-inquiry-portrait .service-inquiry-icon { grid-row: 1 / span 2; inline-size: 100%; }
-
-  @media (max-width: 47.5rem) {
-    .service-inquiry-portrait .service-inquiry-layout { grid-template-columns: minmax(0, 1fr); }
+    background: var(--portrait-paper-start);
   }
 
   @media (max-width: 57rem) {

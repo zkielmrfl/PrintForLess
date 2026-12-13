@@ -8,7 +8,7 @@ function mountPortraitWall(
   makeCard: (entry: CatalogEntry) => HTMLLIElement,
 ) {
   const arrows = [...wall.querySelectorAll<HTMLButtonElement>('[data-portrait-step]')];
-  const position = wall.querySelector<HTMLElement>('[data-portrait-position]')!;
+  const announcement = wall.querySelector<HTMLElement>('[data-portrait-announcement]')!;
   let entries: CatalogEntry[] = [];
   let index = 0;
 
@@ -16,7 +16,7 @@ function mountPortraitWall(
     const entry = entries[index];
     const restoreFocus = list.contains(document.activeElement);
     list.replaceChildren(...(entry ? [makeCard(entry)] : []));
-    position.textContent = entry ? `${index + 1} of ${entries.length}` : '';
+    announcement.textContent = entry?.title ?? '';
     if (restoreFocus) list.querySelector('button')?.focus({ preventScroll: true });
   }
 
@@ -48,7 +48,7 @@ export function mountCatalog(root: HTMLElement) {
   const search = root.querySelector<HTMLFormElement>('[data-product-search]');
   const searchInput = search?.querySelector<HTMLInputElement>('input[type="search"]');
   const clearSearch = search?.querySelector<HTMLButtonElement>('[data-product-search-clear]');
-  const filters = root.querySelector<HTMLElement>('[data-category-filters]')!;
+  const filters = root.querySelector<HTMLElement>('[data-category-filters]');
   const status = root.querySelector<HTMLElement>('[data-catalog-status]')!;
   const message = root.querySelector<HTMLElement>('[data-catalog-message]')!;
   const results = root.querySelector<HTMLElement>('[data-catalog-results]')!;
@@ -73,7 +73,7 @@ export function mountCatalog(root: HTMLElement) {
   let state: 'idle' | 'loading' | 'ready' | 'error' = 'idle';
   let opener: HTMLButtonElement | undefined;
 
-  const buttons = () => [...filters.querySelectorAll<HTMLButtonElement>('[data-category]')];
+  const buttons = () => [...(filters?.querySelectorAll<HTMLButtonElement>('[data-category]') ?? [])];
   const kindLabel = (entry: CatalogEntry) => entry.kind === 'product' ? 'Current product' : 'Past work';
 
   function openPhoto(entry: CatalogEntry, trigger: HTMLButtonElement) {
@@ -155,7 +155,8 @@ export function mountCatalog(root: HTMLElement) {
     if (reset) reset.hidden = !active || hasResults || state === 'loading' || state === 'error';
     if (clearSearch) clearSearch.hidden = !searchInput?.value;
     retry.hidden = state !== 'error';
-    status.classList.toggle('sr-only', (hasProductTray || Boolean(portraitWall)) && hasResults);
+    status.hidden = Boolean(portraitWall) && hasResults;
+    status.classList.toggle('sr-only', hasProductTray && hasResults);
     if (counter && totalCount) {
       totalCount.textContent = String(visible.length);
       counter.hidden = !hasResults;
@@ -164,7 +165,7 @@ export function mountCatalog(root: HTMLElement) {
 
     if (state === 'loading') message.textContent = 'Loading photos…';
     else if (state === 'error') message.textContent = 'The photos couldn’t load. Try again in a moment.';
-    else if (hasResults) message.textContent = `${visible.length} ${visible.length === 1 ? 'photo' : 'photos'}`;
+    else if (hasResults) message.textContent = portraitWall ? '' : `${visible.length} ${visible.length === 1 ? 'photo' : 'photos'}`;
     else if (terms.length && categoryItems.length) message.textContent = 'No products match your search.';
     else if (active && !isHome) message.textContent = `Photos for ${selected?.textContent?.trim()} will appear here when available.`;
     else message.textContent = 'Photos of Marfs’ work will appear here as they’re added.';
@@ -184,7 +185,7 @@ export function mountCatalog(root: HTMLElement) {
         image: photoUrl(entry.image, 1440),
         thumbnail: photoUrl(entry.image, 640),
       }));
-      if (result.categories.length > 0) {
+      if (filters && result.categories.length > 0) {
         const previous = buttons();
         const focusedCategory = previous.find((button) => button === document.activeElement)?.dataset.category;
         const all = previous[0];
@@ -217,7 +218,7 @@ export function mountCatalog(root: HTMLElement) {
     }
   }
 
-  filters.hidden = buttons().length <= 1;
+  if (filters) filters.hidden = buttons().length <= 1;
   message.tabIndex = -1;
   if (search && searchInput) {
     search.hidden = false;
@@ -232,7 +233,7 @@ export function mountCatalog(root: HTMLElement) {
       render();
     });
   }
-  filters.addEventListener('click', (event) => {
+  filters?.addEventListener('click', (event) => {
     const button = event.target instanceof Element ? event.target.closest('button[data-category]') : null;
     if (!(button instanceof HTMLButtonElement) || button.dataset.category === active) return;
     active = button.dataset.category ?? '';
@@ -242,7 +243,7 @@ export function mountCatalog(root: HTMLElement) {
   reset?.addEventListener('click', () => {
     active = '';
     render();
-    buttons()[0].focus();
+    buttons()[0]?.focus();
   });
   retry.addEventListener('click', load);
   close.addEventListener('click', () => dialog.close());
