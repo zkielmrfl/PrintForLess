@@ -27,6 +27,16 @@ const schoolPhotoCategories = new Map([
   ['844220330_1428993089397450_3246436843637003637_n.jpg', 'notebooks'],
 ]);
 
+const portraitSampleFiles = [
+  'portrait-prints/family-portrait-prints.webp',
+  'portrait-prints/graduation-photo-prints.webp',
+  'portrait-prints/graduation-portrait-cards.webp',
+  'personalized_decor/844105488_1428342266129199_8424451817336830350_n.jpg',
+  'personalized_decor/536273275_1084725560490873_3672114365845407691_n.jpg',
+  'personalized_decor/547370330_1103530431943719_8876337599138755533_n.jpg',
+  'personalized_decor/595141887_1172578815038880_268429123838868266_n.jpg',
+];
+
 const photoTitles: Record<string, string> = {
   '844190417_1430090659287693_6929275013869425619_n.jpg': 'Printed Christmas Angpao',
   '846612788_1430090732621019_1917524729480257262_n.jpg': 'Personalized Holiday Angpao',
@@ -63,10 +73,23 @@ const photoTitles: Record<string, string> = {
   '616818377_1199884122308349_2362773775062719325_n.jpg': 'Illustrated Math Practice Sheets',
   '720398860_1321334796829947_5398383446814239800_n.jpg': 'Classroom Subject Labels',
   '722408796_1321334933496600_1975990682787981835_n.jpg': 'Personalized School Name Labels',
+  'family-portrait-prints.webp': 'Family Portrait Prints',
+  'graduation-photo-prints.webp': 'Graduation Photo Prints',
+  'graduation-portrait-cards.webp': 'Graduation Portrait Cards',
 };
 
 function optimizedPhoto(source: ImageMetadata, width: number) {
   return getImage({ src: source, width: Math.min(width, source.width), format: 'webp', quality: 84 });
+}
+
+async function makeCatalogPhoto(
+  source: ImageMetadata,
+  title: string,
+  kind: CatalogEntry['kind'],
+  categories: string[] = [],
+): Promise<CatalogEntry> {
+  const [thumbnail, image] = await Promise.all([560, 1440].map(width => optimizedPhoto(source, width)));
+  return { title, kind, image: image.src, thumbnail: thumbnail.src, categories };
 }
 
 async function loadCatalogPhotos(
@@ -81,17 +104,9 @@ async function loadCatalogPhotos(
     return label ? [{ source, title: photoTitles[filename] ?? label, category }] : [];
   });
 
-  return Promise.all(listed.map(async ({ source, title, category }) => {
-    const [thumbnail, image] = await Promise.all([560, 1440].map(width => optimizedPhoto(source, width)));
-
-    return {
-      title,
-      kind: 'product',
-      image: image.src,
-      thumbnail: thumbnail.src,
-      categories: [category],
-    };
-  }));
+  return Promise.all(listed.map(({ source, title, category }) => (
+    makeCatalogPhoto(source, title, 'product', [category])
+  )));
 }
 
 export function loadLocalProducts(categoryFilter?: string) {
@@ -104,6 +119,15 @@ export function loadLocalSchoolSupplies() {
   return loadCatalogPhotos(schoolCategoryNames, (folder, filename) => {
     return schoolPhotoCategories.get(filename) ?? schoolFolderCategories.get(folder);
   });
+}
+
+export function loadLocalPortraitSamples() {
+  const entries = portraitSampleFiles.flatMap(file => {
+    const source = photos[`../../../assets/product-photos/${file}`];
+    const filename = file.split('/').at(-1) ?? '';
+    return source ? [makeCatalogPhoto(source, photoTitles[filename] ?? 'Portrait Print', 'work')] : [];
+  });
+  return Promise.all(entries);
 }
 
 export async function loadLocalBulkSamples(): Promise<BulkSample[]> {

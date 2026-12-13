@@ -1,5 +1,6 @@
 ---
-import { loadLocalProducts, loadLocalSchoolSupplies } from '../lib/local-products';
+import type { CatalogEntry } from '../lib/catalog';
+import { loadLocalPortraitSamples, loadLocalProducts, loadLocalSchoolSupplies } from '../lib/local-products';
 import { hasSanity } from '../lib/sanity';
 
 interface Props {
@@ -14,9 +15,13 @@ const isSchool = scope === 'school-supplies';
 const hasProductTray = isHome || isSchool;
 const sectionId = isHome ? 'products' : 'photos';
 const searchLabel = isSchool ? 'Search school supplies' : 'Search products';
-const localProducts = hasProductTray && !hasSanity
-  ? await (isSchool ? loadLocalSchoolSupplies() : loadLocalProducts())
-  : [];
+const localLoaders: Partial<Record<string, () => Promise<CatalogEntry[]>>> = {
+  home: loadLocalProducts,
+  'school-supplies': loadLocalSchoolSupplies,
+  'portrait-prints': loadLocalPortraitSamples,
+};
+const loadLocal = localLoaders[scope];
+const localProducts = !hasSanity && loadLocal ? await loadLocal() : [];
 ---
 <section
   class:list={['catalog-section', { 'catalog-glass': hasProductTray }]}
@@ -81,3 +86,7 @@ const localProducts = hasProductTray && !hasSanity
 
   document.querySelectorAll<HTMLElement>('[data-catalog]').forEach(mountCatalog);
 </script>
+
+<style>
+  [data-catalog='portrait-prints'] :global(.photo-card img) { object-position: center top; }
+</style>

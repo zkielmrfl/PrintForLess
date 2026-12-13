@@ -1,29 +1,29 @@
 ---
 import { Image } from 'astro:assets';
-import portraitDisplay from '../../../assets/product-photos/personalized_decor/536273275_1084725560490873_3672114365845407691_n.jpg';
-import portraitSheets from '../../../assets/product-photos/personalized_decor/547370330_1103530431943719_8876337599138755533_n.jpg';
 import portraitKeepsakes from '../../../assets/product-photos/personalized_decor/595141887_1172578815038880_268429123838868266_n.jpg';
-import familyPrints from '../../../assets/product-photos/personalized_decor/844105488_1428342266129199_8424451817336830350_n.jpg';
+import familyPrints from '../../../assets/product-photos/portrait-prints/family-portrait-prints.webp';
+import graduationPrints from '../../../assets/product-photos/portrait-prints/graduation-photo-prints.webp';
+import graduationCards from '../../../assets/product-photos/portrait-prints/graduation-portrait-cards.webp';
 import portraitBackdrop from '../assets/portrait-paper-backdrop.webp';
 
 const categories = ['Family Portraits', 'Graduation Prints', 'Couples & Weddings', 'Baby & Milestones'];
 const printSamples = [
   {
-    placement: 'sheets',
-    source: portraitSheets,
-    alt: 'Portrait photos printed in a grid on sheets of paper',
+    placement: 'cards',
+    source: graduationCards,
+    alt: 'Stacks of printed graduation portrait cards on a green cutting mat',
     width: 440,
   },
   {
     placement: 'family',
     source: familyPrints,
-    alt: 'Illustrated family portraits on personalized photo prints',
+    alt: 'A family portrait print surrounded by smaller family photo prints',
     width: 680,
   },
   {
-    placement: 'display',
-    source: portraitDisplay,
-    alt: 'A custom print featuring a portrait in blue',
+    placement: 'graduation',
+    source: graduationPrints,
+    alt: 'Graduation portrait prints with one photo displayed on a small easel',
     width: 460,
   },
   {
@@ -290,7 +290,7 @@ const sprigs = ['upper', 'lower'];
     rotate: -2deg;
   }
 
-  .portrait-frame-display {
+  .portrait-frame-graduation {
     z-index: 3;
     inset-inline-start: 6%;
     inset-block-end: 9%;
@@ -300,9 +300,9 @@ const sprigs = ['upper', 'lower'];
     background: linear-gradient(135deg, #f8edcf, #d0bf9a);
   }
 
-  .portrait-frame-display img { object-position: 32% center; }
+  .portrait-frame-graduation img { object-position: 32% top; }
 
-  .portrait-frame-sheets {
+  .portrait-frame-cards {
     z-index: 1;
     inset-inline-end: 7%;
     inset-block-end: 12%;
