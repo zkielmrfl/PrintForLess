@@ -1,7 +1,9 @@
 ---
+import wallpaper from '../assets/portrait-wallpaper.webp';
 import type { CatalogEntry } from '../lib/catalog';
 import { loadLocalPortraitSamples, loadLocalProducts, loadLocalSchoolSupplies } from '../lib/local-products';
 import { hasSanity } from '../lib/sanity';
+import PortraitWall from './PortraitWall.astro';
 
 interface Props {
   scope: string;
@@ -12,6 +14,7 @@ interface Props {
 const { scope, categories, title } = Astro.props;
 const isHome = scope === 'home';
 const isSchool = scope === 'school-supplies';
+const isPortrait = scope === 'portrait-prints';
 const hasProductTray = isHome || isSchool;
 const sectionId = isHome ? 'products' : 'photos';
 const searchLabel = isSchool ? 'Search school supplies' : 'Search products';
@@ -24,15 +27,17 @@ const loadLocal = localLoaders[scope];
 const localProducts = !hasSanity && loadLocal ? await loadLocal() : [];
 ---
 <section
-  class:list={['catalog-section', { 'catalog-glass': hasProductTray }]}
+  class:list={['catalog-section', { 'catalog-glass': hasProductTray, 'portrait-catalog': isPortrait }]}
   id={sectionId}
   aria-labelledby={`${sectionId}-heading`}
   data-catalog={scope}
   data-local-products={localProducts.length ? JSON.stringify(localProducts) : undefined}
+  style={isPortrait ? `--portrait-wallpaper: url("${wallpaper.src}")` : undefined}
   tabindex="-1"
 >
   <div class="wrap catalog-wrap">
     <h2 class="catalog-heading" id={`${sectionId}-heading`}>{title}</h2>
+    {isPortrait && <p class="portrait-catalog-intro">Explore portrait prints for family moments, graduations, and milestones.</p>}
     {hasProductTray && (
       <form class="product-search" role="search" data-product-search hidden>
         <label class="sr-only" for="product-search">{searchLabel}</label>
@@ -57,9 +62,11 @@ const localProducts = !hasSanity && loadLocal ? await loadLocal() : [];
         <button type="button" class="quiet-button" data-catalog-retry hidden>Retry</button>
         {!isHome && <button type="button" class="quiet-button" data-category-reset hidden>Show all</button>}
       </div>
-      <div class={hasProductTray ? 'product-tray' : undefined} data-catalog-results hidden>
-        <ul class="photo-grid" aria-label="Showcase photos" role="list" tabindex={hasProductTray ? 0 : undefined} data-catalog-list></ul>
-      </div>
+      {isPortrait ? <PortraitWall /> : (
+        <div class={hasProductTray ? 'product-tray' : undefined} data-catalog-results hidden>
+          <ul class="photo-grid" aria-label="Showcase photos" role="list" tabindex={hasProductTray ? 0 : undefined} data-catalog-list></ul>
+        </div>
+      )}
       {hasProductTray && (
         <p class="product-counter" data-product-counter hidden>
           <span class="sr-only">Showing through product </span>
@@ -88,5 +95,75 @@ const localProducts = !hasSanity && loadLocal ? await loadLocal() : [];
 </script>
 
 <style>
-  [data-catalog='portrait-prints'] :global(.photo-card img) { object-position: center top; }
+  .portrait-catalog {
+    --portrait-wood-height: clamp(3.5rem, 8.2vw, 7.25rem);
+    position: relative;
+    isolation: isolate;
+    padding-block: clamp(2.8rem, 5vw, 4.75rem) calc(var(--portrait-wood-height) + 1.05rem);
+    background: #253326;
+    color: #fff8e7;
+  }
+
+  /* Scale both parts of the supplied wall so the trim stays below the frame. */
+  .portrait-catalog::before, .portrait-catalog::after {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    content: '';
+  }
+
+  .portrait-catalog::before {
+    inset: 0 0 var(--portrait-wood-height);
+    background:
+      linear-gradient(180deg, #14231782, transparent 47%),
+      radial-gradient(ellipse at 50% 52%, #f9dda224, transparent 70%),
+      var(--portrait-wallpaper) center top / auto calc(100% * 768 / 541) repeat-x;
+  }
+
+  .portrait-catalog::after {
+    inset: auto 0 0;
+    block-size: var(--portrait-wood-height);
+    background: var(--portrait-wallpaper) center bottom / auto calc(100% * 768 / 227) repeat-x;
+  }
+
+  .portrait-catalog .catalog-heading {
+    margin-block-end: .6rem;
+    font: 700 clamp(2.3rem, 5vw, 4.25rem)/1.05 Georgia, 'Times New Roman', serif;
+    letter-spacing: -.04em;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .portrait-catalog-intro {
+    max-inline-size: 48ch;
+    margin: 0 auto 1.25rem;
+    color: #fff5dc;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .portrait-catalog .category-filters {
+    justify-content: center;
+    padding-block-end: 0;
+    border: 0;
+  }
+
+  .portrait-catalog :global(.filter-chip) {
+    border-color: #d8bd8a90;
+    background: #263c2ae8;
+    color: #fff8e5;
+    font-size: .86rem;
+  }
+
+  .portrait-catalog :global(.filter-chip:hover) { background: #39553b; }
+  .portrait-catalog :global(.filter-chip[aria-pressed='true']) {
+    border-color: #e6d3aa;
+    background: linear-gradient(145deg, #f6e4bf, #d6b374);
+    color: #223521;
+  }
+
+  .portrait-catalog :global(.filter-chip:focus-visible) { outline-color: #ffe7a3; }
+  .portrait-catalog .catalog-status { justify-content: center; color: #fff6df; }
+  .portrait-catalog .catalog-status .quiet-button { color: #fff2c2; }
+  .portrait-catalog .photo-dialog { border-color: #bfa37b; border-radius: 1.05rem; }
 </style>

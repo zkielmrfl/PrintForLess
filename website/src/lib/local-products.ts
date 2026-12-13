@@ -28,14 +28,20 @@ const schoolPhotoCategories = new Map([
 ]);
 
 const portraitSampleFiles = [
-  'portrait-prints/family-portrait-prints.webp',
-  'portrait-prints/graduation-photo-prints.webp',
-  'portrait-prints/graduation-portrait-cards.webp',
-  'personalized_decor/844105488_1428342266129199_8424451817336830350_n.jpg',
-  'personalized_decor/536273275_1084725560490873_3672114365845407691_n.jpg',
-  'personalized_decor/547370330_1103530431943719_8876337599138755533_n.jpg',
-  'personalized_decor/595141887_1172578815038880_268429123838868266_n.jpg',
-];
+  ['portrait-prints/love-yourself-portrait.webp', 'personal'],
+  ['portrait-prints/graduation-portrait-cap.webp', 'graduation'],
+  ['portrait-prints/graduation-portrait-gown.webp', 'graduation'],
+  ['portrait-prints/baby-birthday-portrait.webp', 'milestones'],
+  ['portrait-prints/child-portrait.webp', 'milestones'],
+  ['portrait-prints/commemorative-portrait.webp', 'commemorative'],
+  ['portrait-prints/family-portrait-prints.webp', 'family'],
+  ['portrait-prints/graduation-photo-prints.webp', 'graduation'],
+  ['portrait-prints/graduation-portrait-cards.webp', 'graduation'],
+  ['personalized_decor/844105488_1428342266129199_8424451817336830350_n.jpg', 'family'],
+  ['personalized_decor/536273275_1084725560490873_3672114365845407691_n.jpg', 'personal'],
+  ['personalized_decor/547370330_1103530431943719_8876337599138755533_n.jpg', 'graduation'],
+  ['personalized_decor/595141887_1172578815038880_268429123838868266_n.jpg', 'personal'],
+] as const;
 
 const photoTitles: Record<string, string> = {
   '844190417_1430090659287693_6929275013869425619_n.jpg': 'Printed Christmas Angpao',
@@ -76,6 +82,12 @@ const photoTitles: Record<string, string> = {
   'family-portrait-prints.webp': 'Family Portrait Prints',
   'graduation-photo-prints.webp': 'Graduation Photo Prints',
   'graduation-portrait-cards.webp': 'Graduation Portrait Cards',
+  'love-yourself-portrait.webp': 'Love Yourself Portrait Print',
+  'graduation-portrait-cap.webp': 'Graduation Portrait in Cap and Gown',
+  'graduation-portrait-gown.webp': 'Graduation Portrait with Cap',
+  'baby-birthday-portrait.webp': 'Baby Milestone Portrait',
+  'child-portrait.webp': 'Child Portrait',
+  'commemorative-portrait.webp': 'In Loving Memory Portrait',
 };
 
 function optimizedPhoto(source: ImageMetadata, width: number) {
@@ -122,10 +134,10 @@ export function loadLocalSchoolSupplies() {
 }
 
 export function loadLocalPortraitSamples() {
-  const entries = portraitSampleFiles.flatMap(file => {
+  const entries = portraitSampleFiles.flatMap(([file, category]) => {
     const source = photos[`../../../assets/product-photos/${file}`];
     const filename = file.split('/').at(-1) ?? '';
-    return source ? [makeCatalogPhoto(source, photoTitles[filename] ?? 'Portrait Print', 'work')] : [];
+    return source ? [makeCatalogPhoto(source, photoTitles[filename] ?? 'Portrait Print', 'work', [category])] : [];
   });
   return Promise.all(entries);
 }

@@ -1,0 +1,187 @@
+---
+const occasions = [
+  'Family portrait', 'Graduation', 'Wedding or couple', 'Baby or milestone', 'Commemorative portrait', 'Other',
+];
+---
+
+<div class="portrait-clipboard">
+  <span class="portrait-clipboard-clip" aria-hidden="true"></span>
+  <p class="portrait-clipboard-paper" data-portrait-inquiry-fallback>
+    Include your photo, the occasion, your preferred size, and any framing ideas when you contact Marfs.
+  </p>
+  <form class="portrait-clipboard-paper" data-portrait-inquiry hidden>
+    <label>
+      <span>Portrait occasion</span>
+      <select name="occasion">
+        <option value="">Choose an occasion</option>
+        {occasions.map(occasion => <option>{occasion}</option>)}
+      </select>
+    </label>
+    <label>
+      <span>Print size</span>
+      <input name="size" type="text" placeholder="e.g. 8 × 10 in" maxlength="60" />
+    </label>
+    <label class="portrait-clipboard-wide">
+      <span>Framing ideas <small>(optional)</small></span>
+      <input name="framing" type="text" placeholder="Any frame or border preferences" maxlength="150" />
+    </label>
+    <div class="portrait-clipboard-actions portrait-clipboard-wide">
+      <button class="action action-primary" type="submit">Copy inquiry details</button>
+      <p>Attach your photo when you message Marfs.</p>
+    </div>
+    <p class="portrait-clipboard-status portrait-clipboard-wide" role="status" data-portrait-inquiry-status></p>
+    <label class="portrait-clipboard-wide" data-portrait-inquiry-manual hidden>
+      <span>Inquiry message</span>
+      <textarea rows="5" readonly></textarea>
+    </label>
+  </form>
+</div>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-portrait-inquiry]');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-portrait-inquiry-status]')!;
+    const manual = form.querySelector<HTMLElement>('[data-portrait-inquiry-manual]')!;
+    const message = manual.querySelector<HTMLTextAreaElement>('textarea')!;
+    let copyRequest = 0;
+
+    form.hidden = false;
+    const fallback = document.querySelector<HTMLElement>('[data-portrait-inquiry-fallback]');
+    if (fallback) fallback.hidden = true;
+
+    function clearFeedback() {
+      status.textContent = '';
+      manual.hidden = true;
+      copyRequest++;
+    }
+
+    form.addEventListener('input', clearFeedback);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      clearFeedback();
+      const request = copyRequest;
+      const details = new FormData(form);
+      const fields = [
+        ['occasion', 'Portrait occasion'],
+        ['size', 'Preferred print size'],
+        ['framing', 'Framing ideas'],
+      ];
+      const lines = ['Hi Marfs! I’d like to ask about a portrait print.'];
+
+      for (const [key, label] of fields) {
+        const value = String(details.get(key) ?? '').trim();
+        if (value) lines.push(`${label} — ${value}`);
+      }
+      const inquiry = lines.join('\n');
+
+      try {
+        await navigator.clipboard.writeText(inquiry);
+        if (request === copyRequest) status.textContent = 'Inquiry copied. Paste it into your message to Marfs.';
+      } catch {
+        if (request !== copyRequest) return;
+        status.textContent = 'Your inquiry is ready to select and copy.';
+        message.value = inquiry;
+        manual.hidden = false;
+        message.focus();
+        message.select();
+      }
+    });
+  }
+</script>
+
+<style>
+  .portrait-clipboard {
+    position: relative;
+    padding: clamp(.53rem, 1.45vw, .95rem);
+    border: 1px solid #a67f50;
+    border-radius: .9rem;
+    background:
+      repeating-linear-gradient(103deg, #89643a1b 0 1px, transparent 1px 4px),
+      linear-gradient(148deg, #dcb887, #aa8054);
+    box-shadow: inset 0 1px 2px #fbe1b2, 0 .75rem 1.25rem #3c3b233a;
+  }
+
+  .portrait-clipboard-clip {
+    position: absolute;
+    z-index: 1;
+    inset: -.75rem auto auto 50%;
+    inline-size: 6.35rem;
+    block-size: 1.65rem;
+    translate: -50%;
+    border: 1px solid #615e53;
+    border-radius: .58rem;
+    background: linear-gradient(180deg, #efecdb, #aaa699 47%, #756f60 66%, #c5bfa9);
+    box-shadow: inset 0 1px 2px #fff9e6, 0 .2rem .36rem #2e271d6e;
+    pointer-events: none;
+  }
+
+  .portrait-clipboard-clip::before {
+    position: absolute;
+    inset: -.55rem auto auto 50%;
+    inline-size: 1.45rem;
+    aspect-ratio: 1;
+    translate: -50%;
+    border: 1px solid #746d60;
+    border-radius: 50%;
+    background: radial-gradient(circle, #716343 0 21%, #ded7be 25%, #a7a08b 58%, #777061 84%);
+    content: '';
+  }
+
+  .portrait-clipboard-paper {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .92rem;
+    padding: clamp(1.3rem, 3vw, 2rem) clamp(.85rem, 2.1vw, 1.45rem) 1.15rem;
+    border: 1px solid #fdf6e5;
+    border-radius: .24rem;
+    background: linear-gradient(146deg, #fff9e9, #f7edda);
+    color: var(--hero-ink);
+  }
+
+  p.portrait-clipboard-paper { display: block; }
+  .portrait-clipboard-wide { grid-column: 1 / -1; }
+
+  .portrait-clipboard label {
+    display: grid;
+    gap: .32rem;
+    min-inline-size: 0;
+    align-content: start;
+    font-size: .89rem;
+    font-weight: 740;
+  }
+
+  .portrait-clipboard label small { color: #52614c; font-weight: 550; }
+
+  .portrait-clipboard :is(input, select, textarea) {
+    inline-size: 100%;
+    min-block-size: 2.65rem;
+    padding: .46rem .57rem;
+    border: 1px solid #a39a80;
+    border-radius: .42rem;
+    background: #fffefa;
+    color: #233624;
+    font: 500 .91rem/1.35 var(--body);
+  }
+  .portrait-clipboard textarea { resize: vertical; }
+
+  .portrait-clipboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: .9rem;
+    row-gap: .7rem;
+  }
+
+  .portrait-clipboard-actions button {
+    min-block-size: 2.75rem;
+    padding: .5rem .95rem;
+    font-size: .91rem;
+  }
+
+  .portrait-clipboard-actions p, .portrait-clipboard-status { color: #43533f; font-size: .86rem; }
+  .portrait-clipboard-status:empty { position: absolute; }
+
+  @media (max-width: 30rem) {
+    .portrait-clipboard-paper { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

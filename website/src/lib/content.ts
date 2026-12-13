@@ -35,6 +35,14 @@ export const schoolSupplies = [
   ['name-stickers', 'Name Stickers'], ['sticky-notes', 'Sticky Notes'],
 ] as const;
 
+export const portraitCategories = [
+  ['family', 'Family Portraits'],
+  ['graduation', 'Graduation Prints'],
+  ['personal', 'Personal Portraits'],
+  ['milestones', 'Baby & Milestones'],
+  ['commemorative', 'Commemorative Prints'],
+] as const;
+
 export const bulkSampleGroups = [
   {
     title: 'Printed Gift Pouches',
@@ -116,8 +124,8 @@ export const services = [
     example: '',
     examples: ['Graduation pictures', 'Family portraits', 'Other photos'],
     inquiry: {
-      heading: 'Tell us about your photo prints.',
-      prompt: 'Share your preferred print size and how many copies you’d like.',
+      heading: 'Tell us about your portrait.',
+      prompt: 'Share your photo, preferred print size, and any framing ideas.',
     },
   },
 ] as const;

@@ -6,10 +6,11 @@ import EventBoothDemo from '../components/EventBoothDemo.astro';
 import EventHero from '../components/EventHero.astro';
 import EventHighlights from '../components/EventHighlights.astro';
 import PortraitHero from '../components/PortraitHero.astro';
+import PortraitInquiry from '../components/PortraitInquiry.astro';
 import SchoolHero from '../components/SchoolHero.astro';
 import ServiceContact from '../components/ServiceContact.astro';
 import Site from '../layouts/Site.astro';
-import { schoolSupplies, services } from '../lib/content';
+import { portraitCategories, schoolSupplies, services } from '../lib/content';
 import { hasSanity } from '../lib/sanity';
 
 export function getStaticPaths() {
@@ -23,6 +24,7 @@ const { service } = Astro.props;
 const isEvent = service.slug === 'event-booking';
 const isBulk = service.slug === 'bulk-and-custom-orders';
 const isSchool = service.slug === 'school-supplies';
+const isPortrait = service.slug === 'portrait-prints';
 ---
 <Site title={service.name} description={service.intro}>
   {isEvent ? <EventHero /> : isBulk ? (
@@ -36,34 +38,21 @@ const isSchool = service.slug === 'school-supplies';
     />
   ) : isSchool ? <SchoolHero title={service.name} /> : <PortraitHero />}
 
-  {!isSchool && !isEvent && !isBulk && (
-    <section class="service-notes" aria-labelledby="service-examples">
-      <div class="wrap notes-layout">
-        <p class="service-detail">{service.detail}</p>
-        <div>
-          <h2 id="service-examples">{service.examplesTitle}</h2>
-          {service.example && <p>{service.example}</p>}
-          <ul class="example-list" role="list">
-            {service.examples.map((example) => <li>{example}</li>)}
-          </ul>
-        </div>
-      </div>
-    </section>
-  )}
-
   {isEvent && <><EventBoothDemo /><EventHighlights /></>}
 
   {isBulk ? <BulkSamples /> : (!isEvent || hasSanity) && (
     <Catalog
       scope={service.slug}
-      categories={isSchool ? schoolSupplies : []}
-      title={isSchool ? 'Browse school supplies' : 'Photos from Marfs'}
+      categories={isSchool ? schoolSupplies : isPortrait ? portraitCategories : []}
+      title={isSchool ? 'Browse school supplies' : isPortrait ? 'Browse portrait prints' : 'Photos from Marfs'}
     />
   )}
 
   <ServiceContact
     {...service.inquiry}
     anchor={isEvent ? 'event-inquiry' : undefined}
-    paperTone={isBulk ? 'sage' : 'ivory'}
-  />
+    paperTone={isPortrait ? 'portrait' : isBulk ? 'sage' : 'ivory'}
+  >
+    {isPortrait && <PortraitInquiry slot="details" />}
+  </ServiceContact>
 </Site>

@@ -2,6 +2,47 @@ import { fetchShowcase, hasSanity, photoUrl, type ShowcaseEntry } from './sanity
 
 export type CatalogEntry = Omit<ShowcaseEntry, 'image'> & { image: string; thumbnail: string };
 
+function mountPortraitWall(
+  wall: HTMLElement,
+  list: HTMLUListElement,
+  makeCard: (entry: CatalogEntry) => HTMLLIElement,
+) {
+  const arrows = [...wall.querySelectorAll<HTMLButtonElement>('[data-portrait-step]')];
+  const position = wall.querySelector<HTMLElement>('[data-portrait-position]')!;
+  let entries: CatalogEntry[] = [];
+  let index = 0;
+
+  function showPortrait() {
+    const entry = entries[index];
+    const restoreFocus = list.contains(document.activeElement);
+    list.replaceChildren(...(entry ? [makeCard(entry)] : []));
+    position.textContent = entry ? `${index + 1} of ${entries.length}` : '';
+    if (restoreFocus) list.querySelector('button')?.focus({ preventScroll: true });
+  }
+
+  function move(direction: number) {
+    if (entries.length < 2) return;
+    index = (index + direction + entries.length) % entries.length;
+    showPortrait();
+  }
+
+  for (const arrow of arrows) {
+    arrow.addEventListener('click', () => move(Number(arrow.dataset.portraitStep)));
+  }
+  wall.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    move(event.key === 'ArrowLeft' ? -1 : 1);
+  });
+
+  return (visible: CatalogEntry[]) => {
+    entries = visible;
+    index = 0;
+    for (const arrow of arrows) arrow.disabled = entries.length < 2;
+    showPortrait();
+  };
+}
+
 export function mountCatalog(root: HTMLElement) {
   const isHome = root.dataset.catalog === 'home';
   const search = root.querySelector<HTMLFormElement>('[data-product-search]');
@@ -12,6 +53,8 @@ export function mountCatalog(root: HTMLElement) {
   const message = root.querySelector<HTMLElement>('[data-catalog-message]')!;
   const results = root.querySelector<HTMLElement>('[data-catalog-results]')!;
   const list = root.querySelector<HTMLUListElement>('[data-catalog-list]')!;
+  const portraitWall = root.querySelector<HTMLElement>('[data-portrait-wall]');
+  const renderWall = portraitWall ? mountPortraitWall(portraitWall, list, makeCard) : undefined;
   const counter = root.querySelector<HTMLElement>('[data-product-counter]');
   const hasProductTray = counter !== null;
   const shownCount = counter?.querySelector<HTMLElement>('[data-product-count-shown]');
@@ -54,7 +97,7 @@ export function mountCatalog(root: HTMLElement) {
     const image = document.createElement('img');
     image.src = entry.thumbnail;
     image.alt = '';
-    image.loading = 'lazy';
+    image.loading = portraitWall ? 'eager' : 'lazy';
     image.decoding = 'async';
 
     const caption = document.createElement('span');
@@ -62,7 +105,7 @@ export function mountCatalog(root: HTMLElement) {
     const name = document.createElement('strong');
     name.textContent = entry.title;
     caption.append(name);
-    if (!hasProductTray) {
+    if (!hasProductTray && !portraitWall) {
       const label = document.createElement('small');
       label.textContent = kindLabel(entry);
       caption.append(label);
@@ -105,13 +148,14 @@ export function mountCatalog(root: HTMLElement) {
       });
     }
     const hasResults = visible.length > 0;
-    list.replaceChildren(...visible.map(makeCard));
+    if (renderWall) renderWall(visible);
+    else list.replaceChildren(...visible.map(makeCard));
     results.hidden = !hasResults;
     if (hasProductTray) list.scrollTop = 0;
     if (reset) reset.hidden = !active || hasResults || state === 'loading' || state === 'error';
     if (clearSearch) clearSearch.hidden = !searchInput?.value;
     retry.hidden = state !== 'error';
-    status.classList.toggle('sr-only', hasProductTray && hasResults);
+    status.classList.toggle('sr-only', (hasProductTray || Boolean(portraitWall)) && hasResults);
     if (counter && totalCount) {
       totalCount.textContent = String(visible.length);
       counter.hidden = !hasResults;
@@ -169,6 +213,7 @@ export function mountCatalog(root: HTMLElement) {
     if (restoreFocus && document.activeElement === message) {
       if (state === 'error') retry.focus();
       else if (hasProductTray && !results.hidden) list.focus({ preventScroll: true });
+      else if (portraitWall && !results.hidden) list.querySelector('button')?.focus({ preventScroll: true });
     }
   }
 
