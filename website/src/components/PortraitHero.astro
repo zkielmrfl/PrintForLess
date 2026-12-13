@@ -1,0 +1,410 @@
+---
+import { Image } from 'astro:assets';
+import portraitDisplay from '../../../assets/product-photos/personalized_decor/536273275_1084725560490873_3672114365845407691_n.jpg';
+import portraitSheets from '../../../assets/product-photos/personalized_decor/547370330_1103530431943719_8876337599138755533_n.jpg';
+import portraitKeepsakes from '../../../assets/product-photos/personalized_decor/595141887_1172578815038880_268429123838868266_n.jpg';
+import familyPrints from '../../../assets/product-photos/personalized_decor/844105488_1428342266129199_8424451817336830350_n.jpg';
+import portraitBackdrop from '../assets/portrait-paper-backdrop.webp';
+
+const categories = ['Family Portraits', 'Graduation Prints', 'Couples & Weddings', 'Baby & Milestones'];
+const printSamples = [
+  {
+    placement: 'sheets',
+    source: portraitSheets,
+    alt: 'Portrait photos printed in a grid on sheets of paper',
+    width: 440,
+  },
+  {
+    placement: 'family',
+    source: familyPrints,
+    alt: 'Illustrated family portraits on personalized photo prints',
+    width: 680,
+  },
+  {
+    placement: 'display',
+    source: portraitDisplay,
+    alt: 'A custom print featuring a portrait in blue',
+    width: 460,
+  },
+  {
+    placement: 'keepsakes',
+    source: portraitKeepsakes,
+    alt: 'A selection of round printed portrait keepsakes',
+    width: 360,
+  },
+];
+const sprigs = ['upper', 'lower'];
+---
+
+<section class="portrait-hero" aria-labelledby="service-heading">
+  <Image
+    class="portrait-hero-background"
+    src={portraitBackdrop}
+    alt=""
+    widths={[640, 960, portraitBackdrop.width]}
+    sizes="(max-width: 52rem) 83rem, 100vw"
+    format="webp"
+    quality={88}
+    loading="eager"
+    fetchpriority="high"
+  />
+
+  <div class="portrait-hero-inner wrap">
+    <div class="portrait-hero-copy">
+      <a href="/#services" class="back-link"><span aria-hidden="true">←</span> All printing services</a>
+      <h1 id="service-heading">Preserve your <em>favorites.</em></h1>
+      <p class="portrait-intro">
+        Custom portrait prints for family photos, graduations, weddings, and milestones worth keeping.
+      </p>
+
+      <div class="portrait-category-rail">
+        <span class="portrait-category-highlight" aria-hidden="true"></span>
+        <ul class="portrait-categories" role="list" aria-label="Portrait print categories">
+          {categories.map(category => <li>{category}</li>)}
+        </ul>
+      </div>
+
+      <a href="#contact" class="action action-primary portrait-cta">
+        Consult Marfs on your portraits <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <figure class="portrait-display">
+      {printSamples.map(({ placement, source, alt, width }) => (
+        <div class:list={['portrait-frame', `portrait-frame-${placement}`]}>
+          <div class="portrait-frame-mat">
+            <Image src={source} alt={alt} width={width} format="webp" quality={85} loading="eager" />
+          </div>
+        </div>
+      ))}
+      {sprigs.map(placement => (
+        <span class:list={['portrait-sprig', `portrait-sprig-${placement}`]} aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </span>
+      ))}
+      <figcaption class="sr-only">Examples of portrait prints by Marfs</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .portrait-hero {
+    --portrait-header-offset: calc(var(--header-height) + var(--header-gap));
+    position: relative;
+    isolation: isolate;
+    background: #193d2c;
+    color: #fff8e8;
+  }
+
+  .portrait-hero-background {
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--portrait-header-offset)) 0 0;
+    inline-size: 100%;
+    block-size: calc(100% + var(--portrait-header-offset));
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .portrait-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    min-block-size: clamp(32rem, 50vw - var(--portrait-header-offset), 46rem);
+    align-items: center;
+    gap: clamp(1.75rem, 4vw, 4.5rem);
+    padding-block: clamp(1.65rem, 3.4vw, 3rem) clamp(3rem, 5.2vw, 5rem);
+  }
+
+  .portrait-hero-copy {
+    container: portrait-copy / inline-size;
+    inline-size: min(100%, 33rem);
+    margin-inline-start: clamp(0rem, 2.35vw, 2.35rem);
+  }
+
+  .portrait-hero .back-link {
+    margin-block-end: clamp(1rem, 2.35vw, 2.05rem);
+    color: #eaf0dc;
+    font-size: .93rem;
+  }
+
+  .portrait-hero a:focus-visible { outline-color: #ffe5a1; }
+
+  .portrait-hero h1 {
+    font: 700 clamp(3.1rem, 5.45vw, 5.5rem)/.98 Georgia, 'Times New Roman', serif;
+    letter-spacing: -.055em;
+    text-wrap: balance;
+  }
+
+  .portrait-hero h1 em {
+    display: block;
+    color: #e2c27c;
+    font-weight: 400;
+  }
+
+  .portrait-intro {
+    max-inline-size: 45ch;
+    margin-block: 1.12rem 1.3rem;
+    color: #f4f3df;
+    font-size: clamp(1rem, 1.28vw, 1.16rem);
+  }
+
+  .portrait-category-rail {
+    --portrait-columns: 4;
+    --category-gap: .42rem;
+    --category-cycle: 8s;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-block-end: 1.5rem;
+    border-radius: .58rem;
+  }
+
+  .portrait-categories {
+    display: grid;
+    grid-template-columns: repeat(var(--portrait-columns), minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: var(--category-gap);
+  }
+
+  .portrait-categories li {
+    display: grid;
+    min-block-size: 2.15rem;
+    place-items: center;
+    padding: .32rem .35rem;
+    border: 1px solid #cedbc74d;
+    border-radius: .58rem;
+    background: #e2f1d619;
+    color: #fff8e4;
+    font-size: clamp(.75rem, 1.06vw, .9rem);
+    font-weight: 680;
+    line-height: 1.15;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .portrait-category-highlight {
+    --column-step: calc((100% + var(--category-gap)) / var(--portrait-columns));
+    --row-step: calc((100% + var(--category-gap)) / 2);
+    --category-second: translateX(var(--column-step));
+    --category-third: translateX(calc(var(--column-step) * 2));
+    --category-fourth: translateX(calc(var(--column-step) * 3));
+    --category-end: translateX(calc(100% + var(--category-gap)));
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    animation:
+      portrait-category-slide var(--category-cycle) ease-in-out infinite,
+      portrait-category-wrap var(--category-cycle) linear infinite;
+  }
+
+  .portrait-category-highlight::before, .portrait-category-highlight::after {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: calc(var(--column-step) - var(--category-gap));
+    border: 1px solid #e9ca80;
+    border-radius: .58rem;
+    background: linear-gradient(140deg, #786135, #55401e 77%);
+    box-shadow: inset 0 1px 3px #f8dfa8b3, inset 0 -1px 3px #e2bb674f;
+    content: '';
+  }
+
+  .portrait-category-highlight::after { inset-inline-start: calc(-100% - var(--category-gap)); }
+
+  @keyframes portrait-category-slide {
+    /* Hold for 1.5 seconds and take half a second to reach the next category. */
+    0%, 18.75% { transform: translateX(0); }
+    25%, 43.75% { transform: var(--category-second); }
+    50%, 68.75% { transform: var(--category-third); }
+    75%, 93.75% { transform: var(--category-fourth); }
+    to { transform: var(--category-end); }
+  }
+
+  @keyframes portrait-category-wrap {
+    0%, 43.75%, 50%, 93.75%, to { opacity: 1; }
+    46%, 47%, 96%, 97% { opacity: var(--category-wrap-opacity, 1); }
+  }
+
+  .portrait-cta {
+    max-inline-size: 100%;
+    gap: .72rem;
+    padding: .65rem 1.1rem;
+    border-color: #87b18a;
+    background: linear-gradient(155deg, #397c54, #23583e 76%);
+    color: #fffbe8;
+    box-shadow: inset 0 1px 1px #d3edb87d, 0 .3rem .85rem #142b2080;
+    font-size: .96rem;
+  }
+
+  .portrait-cta:is(:hover, :focus-visible) {
+    background: #326d4a;
+    box-shadow: inset 0 1px 1px #d3edb87d, 0 .45rem 1rem #142b208c;
+  }
+
+  .portrait-display {
+    position: relative;
+    isolation: isolate;
+    inline-size: min(100%, 40rem);
+    justify-self: center;
+    aspect-ratio: 1.24;
+    margin: 0;
+    translate: 0 clamp(-1.6rem, 6.5vw - 5.85rem, 0rem);
+  }
+
+  .portrait-frame {
+    --frame-edge: clamp(.3rem, .82vw, .7rem);
+    position: absolute;
+    display: grid;
+    padding: var(--frame-edge);
+    border: 1px solid #89673f;
+    border-radius: .17rem;
+    background:
+      repeating-linear-gradient(91deg, #7649171a 0 1px, transparent 1px 4px),
+      linear-gradient(135deg, #ebc998, #b28d61 66%, #835b38);
+    box-shadow: inset 0 0 0 1px #ffe1aa9e, 0 .45rem .75rem #21190e6b, .25rem 1rem 1.35rem #17261c50;
+  }
+
+  .portrait-frame-mat {
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: clamp(.25rem, .9vw, .74rem);
+    border: 1px solid #bfae90;
+    background: #f7eed9;
+    box-shadow: inset 0 0 0 1px #fff8e9;
+  }
+
+  .portrait-frame img {
+    inline-size: 100%;
+    block-size: 100%;
+    border: 1px solid #9b8d7b;
+    object-fit: cover;
+  }
+
+  .portrait-frame-family {
+    z-index: 2;
+    inset-inline-start: 29%;
+    inset-block-end: 14%;
+    inline-size: 45%;
+    aspect-ratio: 4 / 5;
+    rotate: -2deg;
+  }
+
+  .portrait-frame-display {
+    z-index: 3;
+    inset-inline-start: 6%;
+    inset-block-end: 9%;
+    inline-size: 29%;
+    aspect-ratio: 3 / 4;
+    rotate: -8deg;
+    background: linear-gradient(135deg, #f8edcf, #d0bf9a);
+  }
+
+  .portrait-frame-display img { object-position: 32% center; }
+
+  .portrait-frame-sheets {
+    z-index: 1;
+    inset-inline-end: 7%;
+    inset-block-end: 12%;
+    inline-size: 30%;
+    aspect-ratio: 4 / 5;
+    rotate: 8deg;
+  }
+
+  .portrait-frame-keepsakes {
+    z-index: 4;
+    inset-inline-end: 4%;
+    inset-block-end: 5%;
+    inline-size: 31%;
+    aspect-ratio: 1.34;
+    rotate: -6deg;
+    background: linear-gradient(142deg, #f9e9ce, #d1ae7e);
+  }
+
+  .portrait-sprig {
+    position: absolute;
+    z-index: 5;
+    inline-size: 28%;
+    block-size: 14%;
+    transform-origin: 14% 50%;
+    rotate: var(--sprig-angle);
+    filter: drop-shadow(0 .17rem .15rem #1f301c75);
+    pointer-events: none;
+    animation: portrait-leaf-sway 5.8s ease-in-out infinite alternate;
+  }
+
+  .portrait-sprig-upper { --sprig-angle: -14deg; inset: 15% auto auto 25%; }
+  .portrait-sprig-lower {
+    --sprig-angle: 160deg;
+    inset: auto 0 9% auto;
+    animation-delay: -2.8s;
+  }
+
+  .portrait-sprig::before {
+    position: absolute;
+    inset: 50% auto auto 8%;
+    inline-size: 83%;
+    block-size: 2px;
+    border-radius: 50%;
+    background: #739060;
+    content: '';
+  }
+
+  .portrait-sprig > span {
+    position: absolute;
+    inset: 50% auto auto var(--leaf-start);
+    inline-size: 30%;
+    block-size: 26%;
+    border-radius: 84% 3% 83% 5%;
+    background: linear-gradient(176deg, #b5c59b, #9cab87 47%, #5c7650 49%, #789768);
+    transform-origin: left center;
+    translate: 0 -50%;
+    rotate: var(--leaf-angle);
+  }
+
+  .portrait-sprig > span:nth-child(1) { --leaf-start: 14%; --leaf-angle: -49deg; }
+  .portrait-sprig > span:nth-child(2) { --leaf-start: 29%; --leaf-angle: 43deg; }
+  .portrait-sprig > span:nth-child(3) { --leaf-start: 43%; --leaf-angle: -36deg; }
+  .portrait-sprig > span:nth-child(4) { --leaf-start: 57%; --leaf-angle: 32deg; }
+  .portrait-sprig > span:nth-child(5) { --leaf-start: 72%; --leaf-angle: -13deg; }
+
+  @keyframes portrait-leaf-sway {
+    from { rotate: calc(var(--sprig-angle) - 6deg); }
+    to { rotate: calc(var(--sprig-angle) + 6deg); }
+  }
+
+  @container portrait-copy (max-width: 26rem) {
+    .portrait-category-rail { --portrait-columns: 2; }
+    .portrait-category-highlight {
+      --category-third: translateY(var(--row-step));
+      --category-fourth: translate(var(--column-step), var(--row-step));
+      --category-end: translateX(0);
+      --category-wrap-opacity: 0;
+    }
+    .portrait-category-highlight::before { inset-block-end: calc(var(--row-step)); }
+    .portrait-category-highlight::after { content: none; }
+  }
+
+  @media (max-width: 52rem) {
+    .portrait-hero-inner {
+      grid-template-columns: minmax(0, 1fr);
+      min-block-size: auto;
+      gap: .85rem;
+      padding-block: 1.65rem 2.4rem;
+    }
+    .portrait-hero-copy { margin-inline-start: 0; }
+    .portrait-hero-background { object-position: 31% top; }
+    .portrait-hero h1 { font-size: clamp(2.75rem, 10.25vw, 4.4rem); }
+    .portrait-display { inline-size: min(100%, 33rem); translate: none; }
+  }
+
+  @media (max-width: 23rem) {
+    .portrait-hero h1 { font-size: clamp(2.14rem, 12.25vw, 2.6rem); }
+    .portrait-cta { gap: .52rem; padding-inline: .8rem; font-size: .88rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portrait-category-highlight, .portrait-sprig { animation: none; }
+    .portrait-cta:is(:hover, :focus-visible) { translate: none; }
+  }
+</style>
