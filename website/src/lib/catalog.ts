@@ -1,6 +1,10 @@
 import { fetchShowcase, hasSanity, photoUrl, type ShowcaseEntry } from './sanity';
 
-export type CatalogEntry = Omit<ShowcaseEntry, 'image'> & { image: string; thumbnail: string };
+export type CatalogEntry = Omit<ShowcaseEntry, 'image'> & {
+  image: string;
+  thumbnail: string;
+  thumbnailSrcSet?: string;
+};
 
 function mountPortraitWall(
   wall: HTMLElement,
@@ -95,10 +99,14 @@ export function mountCatalog(root: HTMLElement) {
     button.addEventListener('click', () => openPhoto(entry, button));
 
     const image = document.createElement('img');
-    image.src = entry.thumbnail;
     image.alt = '';
     image.loading = portraitWall ? 'eager' : 'lazy';
     image.decoding = 'async';
+    if (hasProductTray && entry.thumbnailSrcSet) {
+      image.sizes = 'auto, (max-width: 47.5rem) 36vw, min(18vw, 14rem)';
+      image.srcset = entry.thumbnailSrcSet;
+    }
+    image.src = entry.thumbnail;
 
     const caption = document.createElement('span');
     caption.className = 'photo-card-caption';

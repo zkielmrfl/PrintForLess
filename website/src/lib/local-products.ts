@@ -100,8 +100,28 @@ async function makeCatalogPhoto(
   kind: CatalogEntry['kind'],
   categories: string[] = [],
 ): Promise<CatalogEntry> {
-  const [thumbnail, image] = await Promise.all([560, 1440].map(width => optimizedPhoto(source, width)));
-  return { title, kind, image: image.src, thumbnail: thumbnail.src, categories };
+  const squareSize = Math.min(560, source.width, source.height);
+  const [thumbnail, image, trayThumbnail] = await Promise.all([
+    optimizedPhoto(source, 560),
+    optimizedPhoto(source, 1440),
+    kind === 'product' ? getImage({
+      src: source,
+      width: squareSize,
+      height: squareSize,
+      widths: [240, 400, 560].map(width => Math.min(width, squareSize)),
+      format: 'webp',
+      fit: 'cover',
+      quality: 84,
+    }) : undefined,
+  ]);
+  return {
+    title,
+    kind,
+    image: image.src,
+    thumbnail: thumbnail.src,
+    thumbnailSrcSet: trayThumbnail?.srcSet.attribute,
+    categories,
+  };
 }
 
 async function loadCatalogPhotos(

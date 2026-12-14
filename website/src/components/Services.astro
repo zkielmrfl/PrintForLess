@@ -4,6 +4,32 @@ import { services } from '../lib/content';
 import { tornPaperEdge } from '../lib/paper';
 
 const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPaperEdge('bottom')};`;
+
+// Build the torn seam once. The uncut strip covers it until the scissors pass.
+const segments = 144;
+const seam = Array.from({ length: segments }, (_, index) => {
+  const fraction = index / segments;
+  const distance = 1 - fraction;
+  const taper = Math.min(distance * 48, 1);
+  const jagged = ((index * index * 17 + index * 13 + 7) % 23) / 22;
+  const fiber = ((index * 29 + 17) % 13) / 12;
+  const ripple = Math.sin(index * .5) * 1.3;
+  const gap = distance * 13;
+  return {
+    x: `${(fraction * 100).toFixed(3)}%`,
+    top: gap + (2.1 + 2.9 * jagged + ripple) * taper,
+    bottom: gap + (2.1 + 2.9 * (1 - jagged) - ripple) * taper,
+    topFiber: (1.6 + 3.1 * fiber) * taper,
+    bottomFiber: (1.9 + 2.8 * (1 - fiber)) * taper,
+  };
+});
+const upperSeam = [...seam].reverse();
+const cutEdges = [
+  `--cut-top-rim: 100% 100%, ${upperSeam.map(({ x, top }) => `${x} calc(100% - ${top.toFixed(2)}px)`).join(', ')}`,
+  `--cut-top-face: 100% 100%, ${upperSeam.map(({ x, top, topFiber }) => `${x} calc(100% - ${(top + topFiber).toFixed(2)}px)`).join(', ')}`,
+  `--cut-bottom-rim: ${seam.map(({ x, bottom }) => `${x} ${bottom.toFixed(2)}px`).join(', ')}, 100% 0`,
+  `--cut-bottom-face: ${seam.map(({ x, bottom, bottomFiber }) => `${x} ${(bottom + bottomFiber).toFixed(2)}px`).join(', ')}, 100% 0`,
+].join('; ');
 ---
 <section
   class="services-section"
@@ -42,7 +68,7 @@ const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPa
     </div>
   </div>
 
-  <div class="service-paper" data-service-paper aria-hidden="true" hidden>
+  <div class="service-paper" data-service-paper aria-hidden="true" style={cutEdges} hidden>
     <div class="paper-half paper-top">
       <div class="paper-face">
         <div class="paper-texture"></div>
@@ -55,7 +81,12 @@ const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPa
         <span class="registration-mark paper-registration"></span>
       </div>
     </div>
-    <div class="paper-cut-line"></div>
+    <div class="paper-uncut">
+      <div class="paper-uncut-art">
+        <div class="paper-face"></div>
+        <div class="paper-cut-line"></div>
+      </div>
+    </div>
     <div class="paper-scissors">
       <span class="scissor-arm scissor-arm-bottom"></span>
       <span class="scissor-arm scissor-arm-top"></span>
@@ -102,51 +133,8 @@ const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPa
   if (section && gallery && paper) {
     let frame = 0;
     let previousProgress = -1;
-    let previousCut = -1;
     let revealedForFocus = false;
     const clamp = (value: number) => Math.max(0, Math.min(1, value));
-    const segments = 144;
-    const seam = Array.from({ length: segments }, (_, index) => {
-      const fraction = index / segments;
-      const jagged = ((index * index * 17 + index * 13 + 7) % 23) / 22;
-      const fiber = ((index * 29 + 17) % 13) / 12;
-      const ripple = Math.sin(index * .5) * 1.3;
-      return {
-        fraction,
-        x: `${(fraction * 100).toFixed(3)}%`,
-        top: 2.1 + 2.9 * jagged + ripple,
-        bottom: 2.1 + 2.9 * (1 - jagged) - ripple,
-        topFiber: 1.6 + 3.1 * fiber,
-        bottomFiber: 1.9 + 2.8 * (1 - fiber),
-      };
-    });
-
-    const drawSeam = (cut: number) => {
-      const top: string[] = [];
-      const bottom: string[] = [];
-      const topFace: string[] = [];
-      const bottomFace: string[] = [];
-
-      for (const point of seam) {
-        const distance = cut - point.fraction;
-        if (distance <= 0) break;
-        const taper = Math.min(distance * 48, 1);
-        const gap = distance * 13;
-        const upper = gap + point.top * taper;
-        const lower = gap + point.bottom * taper;
-        top.push(`${point.x} calc(100% - ${upper.toFixed(2)}px)`);
-        bottom.push(`${point.x} ${lower.toFixed(2)}px`);
-        topFace.push(`${point.x} calc(100% - ${(upper + point.topFiber * taper).toFixed(2)}px)`);
-        bottomFace.push(`${point.x} ${(lower + point.bottomFiber * taper).toFixed(2)}px`);
-      }
-
-      const cutX = `${(cut * 100).toFixed(3)}%`;
-      paper.style.setProperty('--cut-top-rim', [`${cutX} 100%`, ...top.reverse()].join(', '));
-      paper.style.setProperty('--cut-bottom-rim', [...bottom, `${cutX} 0`].join(', '));
-      paper.style.setProperty('--cut-top-face', [`${cutX} 100%`, ...topFace.reverse()].join(', '));
-      paper.style.setProperty('--cut-bottom-face', [...bottomFace, `${cutX} 0`].join(', '));
-    };
-
     const draw = () => {
       frame = 0;
       const bounds = section.getBoundingClientRect();
@@ -163,10 +151,6 @@ const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPa
         paper.style.setProperty('--cut-position', cut.toFixed(4));
         paper.style.setProperty('--paper-separation', (separation ** 2).toFixed(4));
         paper.style.setProperty('--scissor-opening', `${opening.toFixed(2)}deg`);
-        if (cut !== previousCut) {
-          drawSeam(cut);
-          previousCut = cut;
-        }
       }
       paper.toggleAttribute('hidden', !showCover);
     };

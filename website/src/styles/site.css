@@ -1217,17 +1217,44 @@ ul.service-cards {
 .service-paper {
   --cut-position: 0;
   --paper-separation: 0;
-  --cut-top-rim: 0% 100%;
-  --cut-bottom-rim: 0% 0;
-  --cut-top-face: 0% 100%;
-  --cut-bottom-face: 0% 0;
   --scissor-opening: 4deg;
+  --paper-cut-tip: .9rem;
   --cover-logo-size: clamp(10.75rem, 24vw, 20rem);
   position: absolute;
   z-index: 1;
   inset: 0;
-  container-type: inline-size;
+  container-type: size;
   pointer-events: none;
+}
+
+.paper-uncut {
+  --paper-cut-offset: calc(var(--cut-position) * (100cqw + var(--paper-cut-tip)));
+  position: absolute;
+  inset: 50% 0 auto calc(-1 * var(--paper-cut-tip));
+  height: 50px;
+  overflow: hidden;
+  clip-path: polygon(var(--paper-cut-tip) 0, 100% 0, 100% 100%, var(--paper-cut-tip) 100%, 0 50%);
+  transform: translate3d(var(--paper-cut-offset), -50%, 0);
+  pointer-events: auto;
+}
+
+/* Move the clipping strip while keeping the paper artwork aligned underneath. */
+.paper-uncut-art {
+  position: absolute;
+  inset: 0 0 0 var(--paper-cut-tip);
+  transform: translate3d(calc(-1 * var(--paper-cut-offset)), 0, 0);
+}
+
+.paper-uncut .paper-face {
+  inset: 50% 0 auto;
+  height: 100cqh;
+  transform: translateY(-50%);
+  background: var(--printing-paper);
+}
+
+.paper-uncut .paper-face::after {
+  top: 50%;
+  translate: -50% -50%;
 }
 
 .paper-half {
@@ -1238,6 +1265,7 @@ ul.service-cards {
     radial-gradient(#74634b35 .34px, transparent .59px) 0 0 / 3px 3px,
     #f4eedf;
   opacity: clamp(0, calc((1 - var(--paper-separation)) * 4), 1);
+  will-change: transform;
   pointer-events: auto;
 }
 
@@ -1305,7 +1333,6 @@ ul.service-cards {
   inset: 50% 0 auto;
   height: 2px;
   border-top: 1px dashed #f3f5d8a6;
-  clip-path: inset(0 0 0 calc(var(--cut-position) * 100%));
 }
 
 .paper-scissors {
