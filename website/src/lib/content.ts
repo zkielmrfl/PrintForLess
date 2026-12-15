@@ -124,8 +124,18 @@ export const services = [
 
 // Add a display detail and the matching profile URL, mailto link, or tel link.
 export const contactChannels = [
-  { id: 'facebook', label: 'Facebook', detail: '', href: '' },
-  { id: 'instagram', label: 'Instagram', detail: '', href: '' },
+  {
+    id: 'facebook',
+    label: 'Facebook',
+    detail: '@brandsforlessfashion',
+    href: 'https://www.facebook.com/brandsforlessfashion',
+  },
+  {
+    id: 'instagram',
+    label: 'Instagram',
+    detail: '@printforlessbymarfs',
+    href: 'https://www.instagram.com/printforlessbymarfs/',
+  },
   { id: 'email', label: 'Email', detail: '', href: '' },
   { id: 'phone', label: 'Phone', detail: '', href: '' },
 ] as const;
