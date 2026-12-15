@@ -1,7 +1,14 @@
 ---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
 import PressArt from './PressArt.astro';
 import { services } from '../lib/content';
 import { tornPaperEdge } from '../lib/paper';
+
+const illustrations = import.meta.glob<ImageMetadata>('../assets/services/*.webp', {
+  eager: true,
+  import: 'default',
+});
 
 const paperEdges = `--torn-top: ${tornPaperEdge('top')}; --torn-bottom: ${tornPaperEdge('bottom')};`;
 
@@ -45,20 +52,36 @@ const cutEdges = [
     <div class="service-gallery" data-service-gallery>
       <div class="service-card-rail" id="service-cards">
         <ul class="service-cards" role="list">
-          {services.map((service) => (
-            <li>
-              <a class="service-card" href={`/${service.slug}/`}>
-                <PressArt ink={service.ink} />
-                <div class="service-card-copy">
-                  <div class="service-card-title">
-                    <h3>{service.name}</h3>
-                    <span aria-hidden="true">↗</span>
+          {services.map((service) => {
+            const illustration = illustrations[`../assets/services/${service.slug}.webp`];
+            return (
+              <li>
+                <a class="service-card" href={`/${service.slug}/`}>
+                  {illustration ? (
+                    <Image
+                      class="service-card-image"
+                      src={illustration}
+                      width={960}
+                      widths={[320, 640, 960]}
+                      sizes="auto, (max-width: 47.5rem) min(75vw, 19rem), (max-width: 65rem) 28vw, min(22vw, 20rem)"
+                      format="webp"
+                      quality={85}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : <PressArt ink={service.ink} />}
+                  <div class="service-card-copy">
+                    <div class="service-card-title">
+                      <h3>{service.name}</h3>
+                      <span aria-hidden="true">↗</span>
+                    </div>
+                    <p>{service.intro}</p>
                   </div>
-                  <p>{service.intro}</p>
-                </div>
-              </a>
-            </li>
-          ))}
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </div>
       <div class="service-controls" role="group" aria-label="Browse printing services" data-service-controls hidden>
@@ -132,27 +155,58 @@ const cutEdges = [
 
   if (section && gallery && paper) {
     let frame = 0;
-    let previousProgress = -1;
+    let progress = 0;
+    let lastFrameTime: number | undefined;
     let revealedForFocus = false;
-    const clamp = (value: number) => Math.max(0, Math.min(1, value));
-    const draw = () => {
-      frame = 0;
-      const bounds = section.getBoundingClientRect();
-      if (bounds.top >= innerHeight) revealedForFocus = false;
-      const center = bounds.top + bounds.height / 2;
-      const progress = clamp((innerHeight * .90 - center) / (innerHeight * .30));
-      const showCover = progress < 1 && !revealedForFocus && !reducedMotion.matches;
 
-      if (showCover && progress !== previousProgress) {
-        previousProgress = progress;
-        const cut = clamp(progress / .74);
-        const separation = clamp((progress - .74) / .26);
-        const opening = 4 + 13 * Math.sin(cut * Math.PI * 9) ** 2;
+    const cutEndsAt = .70;
+    const clamp = (value: number) => Math.max(0, Math.min(1, value));
+    const getAnchorTop = () => {
+      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+      return padding + margin + 2;
+    };
+    let anchorTop = getAnchorTop();
+
+    const draw = (time: number) => {
+      frame = 0;
+      const viewport = innerHeight;
+      const bounds = section.getBoundingClientRect();
+      if (bounds.top >= viewport) revealedForFocus = false;
+
+      // Finish the reveal by the time the section reaches its navigation anchor.
+      const revealEnd = Math.max(viewport * .60 - bounds.height / 2, anchorTop);
+      const scrollDistance = viewport * .44;
+      const target = clamp(1 + (revealEnd - bounds.top) / scrollDistance);
+      const showCover = !revealedForFocus && !reducedMotion.matches;
+      const inView = bounds.top < viewport && bounds.bottom > 0;
+      const distance = target - progress;
+      let nextProgress = target;
+
+      if (showCover && inView && Math.abs(distance) > .004) {
+        // Ease into each scroll position and cap the speed of larger jumps.
+        const elapsed = lastFrameTime === undefined ? 1000 / 60 : Math.min(time - lastFrameTime, 50);
+        const easedStep = Math.abs(distance) * (1 - Math.exp(-elapsed / 95));
+        nextProgress = progress + Math.sign(distance) * Math.min(easedStep, elapsed / 620);
+      }
+
+      if (nextProgress !== progress) {
+        progress = nextProgress;
+        const cut = clamp(progress / cutEndsAt);
+        const separation = clamp((progress - cutEndsAt) / (1 - cutEndsAt));
+        const easedSeparation = separation ** 2 * (3 - 2 * separation);
+        const opening = 4 + 13 * Math.sin(cut * Math.PI * 6) ** 2;
         paper.style.setProperty('--cut-position', cut.toFixed(4));
-        paper.style.setProperty('--paper-separation', (separation ** 2).toFixed(4));
+        paper.style.setProperty('--paper-separation', easedSeparation.toFixed(4));
         paper.style.setProperty('--scissor-opening', `${opening.toFixed(2)}deg`);
       }
-      paper.toggleAttribute('hidden', !showCover);
+      paper.toggleAttribute('hidden', !showCover || progress >= 1);
+
+      if (progress === target) lastFrameTime = undefined;
+      else {
+        lastFrameTime = time;
+        queueDraw();
+      }
     };
 
     const queueDraw = () => {
@@ -160,12 +214,15 @@ const cutEdges = [
     };
 
     window.addEventListener('scroll', queueDraw, { passive: true });
-    window.addEventListener('resize', queueDraw);
+    window.addEventListener('resize', () => {
+      anchorTop = getAnchorTop();
+      queueDraw();
+    });
     gallery.addEventListener('focusin', () => {
       revealedForFocus = true;
       paper.hidden = true;
     });
     reducedMotion.addEventListener('change', queueDraw);
-    draw();
+    queueDraw();
   }
 </script>

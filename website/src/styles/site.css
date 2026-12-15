@@ -1178,7 +1178,13 @@ ul.service-cards {
   rotate: 0deg;
 }
 
-.service-card .press-art { aspect-ratio: 1.78; border-radius: .85rem; }
+.service-card :is(.press-art, .service-card-image) { aspect-ratio: 1.78; border-radius: .85rem; }
+.service-card-image {
+  width: 100%;
+  height: auto;
+  background: #f1ecdf;
+  object-fit: cover;
+}
 .service-card-copy { padding: .82rem .72rem .88rem; }
 .service-card-title { display: flex; align-items: start; justify-content: space-between; gap: .45rem; }
 .service-card-title h3 {
