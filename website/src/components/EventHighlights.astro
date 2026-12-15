@@ -12,7 +12,7 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
 })).map(([path, src]) => ({ src, type: path.endsWith('.webm') ? 'video/webm' : 'video/mp4' }));
 ---
 
-<section class="event-highlights" id="birthday-booth-highlights" aria-labelledby="event-highlights-heading">
+<section class="event-highlights" id="birthday-booth-highlights" aria-labelledby="event-highlights-heading" tabindex="-1">
   <picture class="highlights-background" aria-hidden="true">
     <source media="(prefers-reduced-motion: no-preference)" srcset={glitterBackdrop} type="image/webp" />
     <Image src={satinBackdrop} alt="" widths={[640, 1024, 1672]} sizes="100vw" format="webp" quality={82} loading="lazy" decoding="async" />

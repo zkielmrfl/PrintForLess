@@ -19,8 +19,11 @@ const steps = ['Share your idea', 'Review the proof', 'Bulk production', 'Plan h
 ---
 
 <section
+  id="intro"
   class="bulk-hero"
   aria-labelledby="service-heading"
+  data-section-label="Overview"
+  tabindex="-1"
   data-bulk-hero
   style={`--bulk-road-ratio: ${road.width / road.height}`}
 >
@@ -65,7 +68,7 @@ const steps = ['Share your idea', 'Review the proof', 'Bulk production', 'Plan h
   </div>
 </section>
 
-<section class="wrap bulk-process" aria-labelledby="bulk-process-heading">
+<section id="order-process" class="wrap bulk-process" aria-labelledby="bulk-process-heading" tabindex="-1">
   <div class="bulk-process-art" aria-hidden="true">
     <Image
       src={handshake}
