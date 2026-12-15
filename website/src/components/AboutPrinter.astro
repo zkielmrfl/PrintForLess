@@ -1,11 +1,11 @@
-<div class="about-section">
+<section id="about" class="about-section" aria-labelledby="about-business-heading" tabindex="-1">
   <div class="about-layout">
     <div class="about-printer" aria-hidden="true">
       <div class="about-printer-face">
         <img src="/decor/wide-origami-printer.webp" alt="" width="1540" height="225" loading="lazy" decoding="async" />
       </div>
     </div>
-    <section id="about" class="about-press" aria-label="About Marfs" tabindex="-1">
+    <div class="about-press">
       <div class="about-paper-feed">
         <div class="about-paper-window">
           <div class="about-paper">
@@ -15,13 +15,18 @@
           </div>
         </div>
       </div>
-    </section>
+    </div>
+    <div class="about-business">
+      <h2 id="about-business-heading">Print for Less by Marfs</h2>
+      <p>We’re a custom print shop for personalized tote bags, pouches, school supplies, and portrait prints.</p>
+      <p>We take bulk orders for groups and bring live souvenir printing to celebrations. At our booth, guests pick a design, watch it print, and take home their keepsake.</p>
+    </div>
   </div>
-</div>
+</section>
 
 <script>
-  const layout = document.querySelector<HTMLElement>('.about-layout');
-  const about = layout?.querySelector<HTMLElement>('.about-press');
+  const about = document.getElementById('about');
+  const layout = about?.querySelector<HTMLElement>('.about-layout');
   const feed = about?.querySelector<HTMLElement>('.about-paper-feed');
   const printer = layout?.querySelector<HTMLImageElement>('.about-printer img');
 

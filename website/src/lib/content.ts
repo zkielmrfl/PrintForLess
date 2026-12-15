@@ -127,7 +127,7 @@ export const contactChannels = [
   {
     id: 'facebook',
     label: 'Facebook',
-    detail: '@brandsforlessfashion',
+    detail: '@PRINT for LESS',
     href: 'https://www.facebook.com/brandsforlessfashion',
   },
   {
