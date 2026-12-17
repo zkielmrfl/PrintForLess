@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#292929">
+  <title>Home | Marfs Owner Dashboard</title>
+  <link rel="icon" href="./marfs-logo.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="./sidebar.css">
+  <script src="./navigation.js" defer></script>
+</head>
+<body>
+  <div class="owner-layout">
+    <aside class="owner-sidebar" aria-label="Owner dashboard">
+      <a class="owner-brand" href="#home" aria-label="Marfs owner dashboard home">
+        <img src="./marfs-logo.jpg" alt="" width="52" height="52">
+        <span class="brand-wordmark">
+          <strong>Marfs</strong>
+          <span>Print for Less</span>
+        </span>
+      </a>
+
+      <div class="owner-account">
+        <span class="owner-avatar" aria-hidden="true">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" focusable="false">
+            <circle cx="12" cy="8" r="3.25" />
+            <path d="M4.75 20v-1.2a5.8 5.8 0 0 1 5.8-5.8h2.9a5.8 5.8 0 0 1 5.8 5.8V20z" />
+          </svg>
+        </span>
+        <span>Owner</span>
+      </div>
+
+      <nav class="owner-nav" aria-label="Dashboard pages">
+        <a href="#home" aria-current="page">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M3 10.2 12 3l9 7.2v9.3a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H4.5A1.5 1.5 0 0 1 3 19.5z" />
+          </svg>
+          <span>Home</span>
+        </a>
+        <a href="#products">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" />
+          </svg>
+          <span>Products</span>
+        </a>
+        <a href="#services">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M7 8V3h10v5M7 18H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2M17 11.5h.1" />
+            <rect x="7" y="14" width="10" height="7" rx="1" />
+          </svg>
+          <span>Services</span>
+        </a>
+        <a href="#history">
+          <svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="4" y="3" width="16" height="18" rx="2" />
+            <path d="M8 8h8M8 12h8M8 16h4" />
+          </svg>
+          <span>History</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="owner-logout" type="button" disabled>
+          <svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h6m-2-7h11m-4-4 4 4-4 4" />
+          </svg>
+          <span>Log out</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="owner-content">
+      <section class="owner-page" id="home" aria-labelledby="home-heading">
+        <h1 id="home-heading">Home</h1>
+      </section>
+      <section class="owner-page" id="products" aria-labelledby="products-heading" hidden>
+        <h1 id="products-heading">Products</h1>
+      </section>
+      <section class="owner-page" id="services" aria-labelledby="services-heading" hidden>
+        <h1 id="services-heading">Services</h1>
+      </section>
+      <section class="owner-page" id="history" aria-labelledby="history-heading" hidden>
+        <h1 id="history-heading">History</h1>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
