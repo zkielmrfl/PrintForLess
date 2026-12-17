@@ -1,7 +1,7 @@
 ---
 import { getImage, Image } from 'astro:assets';
 import boothPhoto from '../assets/event-booth.webp';
-import glitterBackdrop from '../assets/highlights-glitter.webp?url';
+import glitterBackdrop from '../assets/highlights-glitter-loop.mp4?url';
 import satinBackdrop from '../assets/highlights-satin.webp';
 import { loadLocalProducts } from '../lib/local-products';
 
@@ -13,10 +13,10 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
 ---
 
 <section class="event-highlights" id="birthday-booth-highlights" aria-labelledby="event-highlights-heading" tabindex="-1">
-  <picture class="highlights-background" aria-hidden="true">
-    <source media="(prefers-reduced-motion: no-preference)" srcset={glitterBackdrop} type="image/webp" />
+  <div class="highlights-background" aria-hidden="true">
     <Image src={satinBackdrop} alt="" widths={[640, 1024, 1672]} sizes="100vw" format="webp" quality={82} loading="lazy" decoding="async" />
-  </picture>
+    <video class="highlights-background-video" data-highlights-motion={glitterBackdrop} muted loop playsinline preload="none"></video>
+  </div>
   <div class="wrap">
     <h2 id="event-highlights-heading">Birthday booth highlights</h2>
     <div class="event-highlights-grid">
@@ -48,11 +48,40 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
 </section>
 
 <script>
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const backdrop = document.querySelector<HTMLVideoElement>('[data-highlights-motion]');
+  const backdropSource = backdrop?.dataset.highlightsMotion;
+
+  if (backdrop && backdropSource) {
+    let inView = false;
+    const visibilityThreshold = .1;
+
+    const updateBackdrop = () => {
+      if (!inView || document.hidden || reducedMotion.matches) {
+        backdrop.pause();
+        return;
+      }
+
+      if (!backdrop.hasAttribute('src')) backdrop.src = backdropSource;
+      void backdrop.play().catch(() => {
+        // Keep the still background visible when autoplay is unavailable.
+      });
+    };
+
+    backdrop.addEventListener('playing', () => { backdrop.dataset.ready = ''; }, { once: true });
+    backdrop.addEventListener('error', () => { delete backdrop.dataset.ready; });
+    document.addEventListener('visibilitychange', updateBackdrop);
+    reducedMotion.addEventListener('change', updateBackdrop);
+    new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= visibilityThreshold;
+      updateBackdrop();
+    }, { threshold: visibilityThreshold }).observe(backdrop);
+  }
+
   const strip = document.querySelector<HTMLElement>('[data-event-strip]');
   const photos = strip?.querySelector<HTMLElement>('[data-event-photo-list]');
 
   if (strip && photos && photos.children.length > 1) {
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const makeRepeat = () => {
       const repeat = photos.cloneNode(true) as HTMLElement;
       repeat.removeAttribute('data-event-photo-list');
@@ -176,11 +205,24 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
     inset: 0;
   }
 
-  .highlights-background img {
+  .highlights-background :is(img, video) {
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
     object-position: center 54%;
+  }
+
+  .highlights-background-video {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity .24s ease;
+  }
+
+  .highlights-background-video[data-ready] { opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .highlights-background-video { display: none; }
   }
 
   .event-highlights::before {
