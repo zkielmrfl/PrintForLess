@@ -7,7 +7,9 @@
   <title>Home | Marfs Owner Dashboard</title>
   <link rel="icon" href="./marfs-logo.jpg" type="image/jpeg">
   <link rel="stylesheet" href="./sidebar.css">
+  <link rel="stylesheet" href="./home.css">
   <script src="./navigation.js" defer></script>
+  <script src="./home-overview.js" defer></script>
 </head>
 <body>
   <div class="owner-layout">
@@ -71,7 +73,36 @@
 
     <main class="owner-content">
       <section class="owner-page" id="home" aria-labelledby="home-heading">
-        <h1 id="home-heading">Home</h1>
+        <header class="overview-heading">
+          <h1 id="home-heading">Home</h1>
+          <p class="overview-note">Sample data</p>
+        </header>
+
+        <dl class="overview-metrics" aria-label="Product and highlight totals" data-overview-metrics></dl>
+        <template id="metric-template">
+          <div class="overview-metric">
+            <dt></dt>
+            <dd></dd>
+          </div>
+        </template>
+
+        <div class="overview-charts">
+          <section class="overview-chart overview-chart--categories" aria-labelledby="browse-chart-heading" data-overview-chart="browse">
+            <h2 id="browse-chart-heading">Browse Products by category</h2>
+            <div class="overview-chart-body">
+              <div class="overview-pie" aria-hidden="true"></div>
+              <ul class="overview-legend" role="list"></ul>
+            </div>
+          </section>
+
+          <section class="overview-chart" aria-labelledby="services-chart-heading" data-overview-chart="services">
+            <h2 id="services-chart-heading">Highlights by service</h2>
+            <div class="overview-chart-body">
+              <div class="overview-pie" aria-hidden="true"></div>
+              <ul class="overview-legend" role="list"></ul>
+            </div>
+          </section>
+        </div>
       </section>
       <section class="owner-page" id="products" aria-labelledby="products-heading" hidden>
         <h1 id="products-heading">Products</h1>

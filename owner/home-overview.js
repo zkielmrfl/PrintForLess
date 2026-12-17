@@ -1,0 +1,74 @@
+const totalProducts = 35;
+const browseCategories = [
+  { label: 'Event', count: 6, color: '#25704e' },
+  { label: 'Christmas', count: 5, color: '#6ba96c' },
+  { label: 'Angpao', count: 2, color: '#c9df89' },
+  { label: 'Fridge Magnet', count: 3, color: '#8e9f53' },
+  { label: 'Pouch', count: 3, color: '#4f976c' },
+  { label: 'Tote Bag', count: 3, color: '#e6e5c4' },
+  { label: 'Pen', count: 2, color: '#b4d7ae' },
+  { label: 'Lanyard', count: 2, color: '#57ab86' },
+  { label: 'Notes', count: 2, color: '#758749' },
+  { label: 'Calendar', count: 2, color: '#34634f' },
+  { label: 'Personalized Decor', count: 3, color: '#a7c664' },
+  { label: 'School', count: 2, color: '#dae7cf' },
+];
+const serviceHighlights = [
+  { label: 'Event Booking', count: 8, color: '#287353' },
+  { label: 'Bulk & Custom Orders', count: 6, color: '#8dc38c' },
+  { label: 'School Supplies', count: 10, color: '#c6e27e' },
+  { label: 'Portrait Prints', count: 7, color: '#e8e5c6' },
+];
+
+const metrics = [
+  { label: 'Total products', count: totalProducts },
+  { label: 'Browse categories', count: browseCategories.length },
+  ...serviceHighlights.map(({ label, count }) => ({ label: label + ' highlights', count })),
+];
+
+const metricList = document.querySelector('[data-overview-metrics]');
+const metricTemplate = document.getElementById('metric-template');
+
+for (const { label, count } of metrics) {
+  const metric = metricTemplate.content.cloneNode(true);
+  metric.querySelector('dt').textContent = label;
+  metric.querySelector('dd').textContent = count;
+  metricList.append(metric);
+}
+
+function renderChart(chart, entries) {
+  const pie = chart.querySelector('.overview-pie');
+  const legend = chart.querySelector('.overview-legend');
+  const total = entries.reduce((sum, entry) => sum + entry.count, 0);
+  const stops = [];
+  let cumulative = 0;
+
+  for (const { label, count, color } of entries) {
+    const item = document.createElement('li');
+    const swatch = document.createElement('span');
+    const name = document.createElement('span');
+    const value = document.createElement('strong');
+
+    swatch.className = 'legend-swatch';
+    swatch.setAttribute('aria-hidden', 'true');
+    swatch.style.setProperty('--swatch', color);
+    name.textContent = label;
+    value.textContent = count;
+    item.append(swatch, name, value);
+    legend.append(item);
+
+    if (count > 0) {
+      const start = (cumulative / total) * 100;
+      cumulative += count;
+      const end = (cumulative / total) * 100;
+      stops.push(color + ' ' + start + '% ' + end + '%');
+    }
+  }
+
+  if (stops.length) {
+    pie.style.setProperty('--pie', 'conic-gradient(' + stops.join(', ') + ')');
+  }
+}
+
+renderChart(document.querySelector('[data-overview-chart="browse"]'), browseCategories);
+renderChart(document.querySelector('[data-overview-chart="services"]'), serviceHighlights);

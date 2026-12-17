@@ -19,8 +19,22 @@
 [hidden] { display: none; }
 
 body {
+  isolation: isolate;
   margin: 0;
-  background: radial-gradient(ellipse at 18% 4%, #373737, transparent 65%), var(--workspace);
+  background: radial-gradient(ellipse at 18% 4%, #363636, transparent 65%), var(--workspace);
+}
+
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: url("./folded-paper.webp") center / cover no-repeat;
+  filter: grayscale(1);
+  mask-image: radial-gradient(ellipse at 50% 46%, transparent 30%, #000 100%);
+  opacity: .19;
+  transform: scaleX(-1);
+  pointer-events: none;
+  content: "";
 }
 
 a { color: inherit; text-decoration: none; }
