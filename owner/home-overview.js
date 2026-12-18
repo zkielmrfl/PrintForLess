@@ -24,28 +24,25 @@ const browseMetrics = [
   { label: 'Total browse products', count: totalProducts },
   { label: 'Browse categories', count: browseCategories.length },
 ];
-const serviceMetrics = serviceHighlights.map(({ label, count }) => ({
+const serviceMetrics = serviceHighlights.map(({ label, count, color }) => ({
   label: label + ' highlights',
   count,
+  color,
 }));
 const metricTemplate = document.getElementById('metric-template');
 
 function renderMetrics(list, metrics) {
-  for (const { label, count } of metrics) {
+  for (const { label, count, color } of metrics) {
     const metric = metricTemplate.content.cloneNode(true);
+    const value = metric.querySelector('dd');
     metric.querySelector('dt').textContent = label;
-    metric.querySelector('dd').textContent = count;
+    value.textContent = count;
+    if (color) value.style.setProperty('--metric-color', color);
     list.append(metric);
   }
 }
 
-function renderChart(chart, entries) {
-  const pie = chart.querySelector('.overview-pie');
-  const legend = chart.querySelector('.overview-legend');
-  const total = entries.reduce((sum, entry) => sum + entry.count, 0);
-  const stops = [];
-  let cumulative = 0;
-
+function renderLegend(legend, entries) {
   for (const { label, count, color } of entries) {
     const item = document.createElement('li');
     const swatch = document.createElement('span');
@@ -59,7 +56,16 @@ function renderChart(chart, entries) {
     value.textContent = count;
     item.append(swatch, name, value);
     legend.append(item);
+  }
+}
 
+function renderPie(chart, entries) {
+  const pie = chart.querySelector('.overview-pie');
+  const total = entries.reduce((sum, entry) => sum + entry.count, 0);
+  const stops = [];
+  let cumulative = 0;
+
+  for (const { count, color } of entries) {
     if (count > 0) {
       const start = (cumulative / total) * 100;
       cumulative += count;
@@ -75,5 +81,6 @@ function renderChart(chart, entries) {
 
 renderMetrics(document.querySelector('[data-overview-metrics="browse"]'), browseMetrics);
 renderMetrics(document.querySelector('[data-overview-metrics="services"]'), serviceMetrics);
-renderChart(document.querySelector('[data-overview-chart="browse"]'), browseCategories);
-renderChart(document.querySelector('[data-overview-chart="services"]'), serviceHighlights);
+renderLegend(document.querySelector('[data-overview-legend="browse"]'), browseCategories);
+renderPie(document.querySelector('[data-overview-chart="browse"]'), browseCategories);
+renderPie(document.querySelector('[data-overview-chart="services"]'), serviceHighlights);

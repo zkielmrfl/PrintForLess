@@ -81,13 +81,13 @@
         <div class="overview-panels">
           <section class="overview-panel" aria-labelledby="browse-overview-heading">
             <h2 id="browse-overview-heading">Browse Products</h2>
-            <dl class="overview-metrics" aria-label="Browse product totals" data-overview-metrics="browse"></dl>
-            <section class="overview-chart overview-chart--categories" aria-labelledby="browse-chart-heading" data-overview-chart="browse">
+            <div class="overview-browse-summary">
+              <dl class="overview-metrics" aria-label="Browse product totals" data-overview-metrics="browse"></dl>
+              <ul class="overview-legend" role="list" aria-label="Browse Products chart legend" data-overview-legend="browse"></ul>
+            </div>
+            <section class="overview-chart" aria-labelledby="browse-chart-heading" data-overview-chart="browse">
               <h3 id="browse-chart-heading">Browse Products by category</h3>
-              <div class="overview-chart-body">
-                <div class="overview-pie" aria-hidden="true"></div>
-                <ul class="overview-legend" role="list"></ul>
-              </div>
+              <div class="overview-pie" aria-hidden="true"></div>
             </section>
           </section>
 
@@ -96,10 +96,7 @@
             <dl class="overview-metrics" aria-label="Service highlight totals" data-overview-metrics="services"></dl>
             <section class="overview-chart" aria-labelledby="services-chart-heading" data-overview-chart="services">
               <h3 id="services-chart-heading">Highlights by service</h3>
-              <div class="overview-chart-body">
-                <div class="overview-pie" aria-hidden="true"></div>
-                <ul class="overview-legend" role="list"></ul>
-              </div>
+              <div class="overview-pie" aria-hidden="true"></div>
             </section>
           </section>
         </div>
