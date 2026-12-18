@@ -31,13 +31,21 @@ const serviceMetrics = serviceHighlights.map(({ label, count, color }) => ({
 }));
 const metricTemplate = document.getElementById('metric-template');
 
+function createSwatch(color) {
+  const swatch = document.createElement('span');
+  swatch.className = 'legend-swatch';
+  swatch.setAttribute('aria-hidden', 'true');
+  swatch.style.setProperty('--swatch', color);
+  return swatch;
+}
+
 function renderMetrics(list, metrics) {
   for (const { label, count, color } of metrics) {
     const metric = metricTemplate.content.cloneNode(true);
     const value = metric.querySelector('dd');
     metric.querySelector('dt').textContent = label;
     value.textContent = count;
-    if (color) value.style.setProperty('--metric-color', color);
+    if (color) value.prepend(createSwatch(color));
     list.append(metric);
   }
 }
@@ -45,16 +53,12 @@ function renderMetrics(list, metrics) {
 function renderLegend(legend, entries) {
   for (const { label, count, color } of entries) {
     const item = document.createElement('li');
-    const swatch = document.createElement('span');
     const name = document.createElement('span');
     const value = document.createElement('strong');
 
-    swatch.className = 'legend-swatch';
-    swatch.setAttribute('aria-hidden', 'true');
-    swatch.style.setProperty('--swatch', color);
     name.textContent = label;
     value.textContent = count;
-    item.append(swatch, name, value);
+    item.append(createSwatch(color), name, value);
     legend.append(item);
   }
 }

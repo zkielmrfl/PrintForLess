@@ -86,10 +86,11 @@
 }
 
 .overview-metric dd {
-  display: grid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
   margin: 0;
-  place-items: center;
-  background-color: color-mix(in srgb, var(--metric-color, transparent) 22%, transparent);
   font: 780 clamp(1.85rem, 29cqw, 3.25rem)/1 "Bricolage Grotesque", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.045em;
@@ -150,6 +151,12 @@
   border: 1px solid rgb(255 255 255 / 30%);
   border-radius: 50%;
   background: var(--swatch);
+}
+
+.overview-metric .legend-swatch {
+  inline-size: .5em;
+  block-size: .5em;
+  flex: none;
 }
 
 @media (max-width: 62rem) {
