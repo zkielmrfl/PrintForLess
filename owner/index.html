@@ -78,31 +78,38 @@
           <p class="overview-note">Sample data</p>
         </header>
 
-        <dl class="overview-metrics" aria-label="Product and highlight totals" data-overview-metrics></dl>
+        <div class="overview-panels">
+          <section class="overview-panel" aria-labelledby="browse-overview-heading">
+            <h2 id="browse-overview-heading">Browse Products</h2>
+            <dl class="overview-metrics" aria-label="Browse product totals" data-overview-metrics="browse"></dl>
+            <section class="overview-chart overview-chart--categories" aria-labelledby="browse-chart-heading" data-overview-chart="browse">
+              <h3 id="browse-chart-heading">Browse Products by category</h3>
+              <div class="overview-chart-body">
+                <div class="overview-pie" aria-hidden="true"></div>
+                <ul class="overview-legend" role="list"></ul>
+              </div>
+            </section>
+          </section>
+
+          <section class="overview-panel" aria-labelledby="service-overview-heading">
+            <h2 id="service-overview-heading">Highlights</h2>
+            <dl class="overview-metrics" aria-label="Service highlight totals" data-overview-metrics="services"></dl>
+            <section class="overview-chart" aria-labelledby="services-chart-heading" data-overview-chart="services">
+              <h3 id="services-chart-heading">Highlights by service</h3>
+              <div class="overview-chart-body">
+                <div class="overview-pie" aria-hidden="true"></div>
+                <ul class="overview-legend" role="list"></ul>
+              </div>
+            </section>
+          </section>
+        </div>
+
         <template id="metric-template">
           <div class="overview-metric">
             <dt></dt>
             <dd></dd>
           </div>
         </template>
-
-        <div class="overview-charts">
-          <section class="overview-chart overview-chart--categories" aria-labelledby="browse-chart-heading" data-overview-chart="browse">
-            <h2 id="browse-chart-heading">Browse Products by category</h2>
-            <div class="overview-chart-body">
-              <div class="overview-pie" aria-hidden="true"></div>
-              <ul class="overview-legend" role="list"></ul>
-            </div>
-          </section>
-
-          <section class="overview-chart" aria-labelledby="services-chart-heading" data-overview-chart="services">
-            <h2 id="services-chart-heading">Highlights by service</h2>
-            <div class="overview-chart-body">
-              <div class="overview-pie" aria-hidden="true"></div>
-              <ul class="overview-legend" role="list"></ul>
-            </div>
-          </section>
-        </div>
       </section>
       <section class="owner-page" id="products" aria-labelledby="products-heading" hidden>
         <h1 id="products-heading">Products</h1>

@@ -13,15 +13,35 @@
   font-size: .83rem;
 }
 
-.overview-metrics {
+.overview-panels {
   display: grid;
-  inline-size: min(100%, clamp(34rem, 72dvh, 51rem));
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(.75rem, 1.45vw, 1.35rem);
-  margin: 0 auto clamp(1.1rem, 2.6dvh, 1.85rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.85rem, 1.55vw, 1.35rem);
 }
 
-.overview-metric, .overview-chart {
+.overview-panel {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  padding: clamp(.9rem, 1.55vw, 1.4rem);
+}
+
+.overview-panel h2 {
+  margin: 0;
+  font: 750 clamp(1.25rem, 2vw, 1.65rem)/1.15 "Bricolage Grotesque", system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+
+.overview-metrics {
+  display: grid;
+  inline-size: min(100%, 21rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-self: center;
+  gap: clamp(.65rem, 1.2vw, 1rem);
+  margin: 0 auto;
+}
+
+.overview-metric, .overview-panel {
   min-inline-size: 0;
   border: 1px solid var(--glass-rim);
   border-radius: 1.35rem;
@@ -34,18 +54,18 @@
   display: grid;
   container-type: inline-size;
   aspect-ratio: 1;
-  grid-template-rows: 40% 1fr;
+  grid-template-rows: 46% 1fr;
   overflow: hidden;
 }
 
 .overview-metric dt {
   display: grid;
   place-items: center;
-  padding: .4rem .6rem;
+  padding: .32rem .5rem;
   border-block-end: 1px solid rgb(230 255 240 / 17%);
   background: linear-gradient(160deg, #1d513b, #0f3325);
   box-shadow: inset 0 1px 2px rgb(255 255 255 / 24%);
-  font-size: clamp(.82rem, 8.8cqw, 1.15rem);
+  font-size: clamp(.77rem, 9.2cqw, 1.02rem);
   font-weight: 690;
   line-height: 1.2;
   text-align: center;
@@ -56,25 +76,20 @@
   display: grid;
   margin: 0;
   place-items: center;
-  font: 780 clamp(2.15rem, 5.5vw, 4.05rem)/1 "Bricolage Grotesque", system-ui, sans-serif;
+  font: 780 clamp(1.85rem, 29cqw, 3.25rem)/1 "Bricolage Grotesque", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.045em;
-}
-
-.overview-charts {
-  display: grid;
-  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
-  gap: clamp(.8rem, 1.55vw, 1.35rem);
 }
 
 .overview-chart {
   display: grid;
   align-content: start;
-  gap: 1rem;
-  padding: clamp(.85rem, 1.6vw, 1.4rem);
+  gap: .85rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid rgb(255 255 255 / 16%);
 }
 
-.overview-chart h2 {
+.overview-chart h3 {
   margin: 0;
   font: 750 clamp(1.12rem, 1.8vw, 1.5rem)/1.18 "Bricolage Grotesque", system-ui, sans-serif;
   letter-spacing: -.025em;
@@ -138,17 +153,14 @@
   background: var(--swatch);
 }
 
-@media (max-width: 69rem) {
-  .overview-charts { grid-template-columns: minmax(0, 1fr); }
-}
+@media (max-width: 62rem) {
+  .overview-panels { grid-template-columns: minmax(0, 1fr); }
 
-@media (max-width: 57.5rem) {
-  .overview-metrics {
-    inline-size: min(100%, 29rem);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .overview-panel {
+    grid-row: auto;
+    grid-template-rows: auto;
+    gap: 1rem;
   }
-
-  .overview-metric { grid-template-rows: 45% 1fr; }
 }
 
 @media (max-width: 32rem) {

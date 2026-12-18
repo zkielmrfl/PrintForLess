@@ -20,20 +20,23 @@ const serviceHighlights = [
   { label: 'Portrait Prints', count: 7, color: '#e8e5c6' },
 ];
 
-const metrics = [
-  { label: 'Total products', count: totalProducts },
+const browseMetrics = [
+  { label: 'Total browse products', count: totalProducts },
   { label: 'Browse categories', count: browseCategories.length },
-  ...serviceHighlights.map(({ label, count }) => ({ label: label + ' highlights', count })),
 ];
-
-const metricList = document.querySelector('[data-overview-metrics]');
+const serviceMetrics = serviceHighlights.map(({ label, count }) => ({
+  label: label + ' highlights',
+  count,
+}));
 const metricTemplate = document.getElementById('metric-template');
 
-for (const { label, count } of metrics) {
-  const metric = metricTemplate.content.cloneNode(true);
-  metric.querySelector('dt').textContent = label;
-  metric.querySelector('dd').textContent = count;
-  metricList.append(metric);
+function renderMetrics(list, metrics) {
+  for (const { label, count } of metrics) {
+    const metric = metricTemplate.content.cloneNode(true);
+    metric.querySelector('dt').textContent = label;
+    metric.querySelector('dd').textContent = count;
+    list.append(metric);
+  }
 }
 
 function renderChart(chart, entries) {
@@ -70,5 +73,7 @@ function renderChart(chart, entries) {
   }
 }
 
+renderMetrics(document.querySelector('[data-overview-metrics="browse"]'), browseMetrics);
+renderMetrics(document.querySelector('[data-overview-metrics="services"]'), serviceMetrics);
 renderChart(document.querySelector('[data-overview-chart="browse"]'), browseCategories);
 renderChart(document.querySelector('[data-overview-chart="services"]'), serviceHighlights);
