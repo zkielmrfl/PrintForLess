@@ -87,7 +87,7 @@
             </div>
             <section class="overview-chart" aria-labelledby="browse-chart-heading" data-overview-chart="browse">
               <h3 id="browse-chart-heading">Browse Products by category</h3>
-              <div class="overview-pie" aria-hidden="true"></div>
+              <div class="overview-pie" role="group" aria-label="Pie chart of Browse Products categories"></div>
             </section>
           </section>
 
@@ -96,7 +96,7 @@
             <dl class="overview-metrics" aria-label="Service highlight totals" data-overview-metrics="services"></dl>
             <section class="overview-chart" aria-labelledby="services-chart-heading" data-overview-chart="services">
               <h3 id="services-chart-heading">Highlights by service</h3>
-              <div class="overview-pie" aria-hidden="true"></div>
+              <div class="overview-pie" role="group" aria-label="Pie chart of service highlights"></div>
             </section>
           </section>
         </div>
@@ -105,6 +105,13 @@
           <div class="overview-metric">
             <dt></dt>
             <dd></dd>
+          </div>
+        </template>
+        <template id="pie-interaction-template">
+          <span class="overview-pie-raised" aria-hidden="true" hidden></span>
+          <div class="overview-pie-tooltip" aria-hidden="true" hidden>
+            <strong></strong>
+            <span></span>
           </div>
         </template>
       </section>
