@@ -1,0 +1,73 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/dm-sans';
+import '../styles/site.css';
+import Catalog from '../components/Catalog.astro';
+import { products } from '../lib/content';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Browse products | Marfs</title>
+  </head>
+  <body>
+    <Catalog scope="home" categories={products} title="Browse products" ownerPreview />
+  </body>
+</html>
+
+<script>
+  import { mountCatalog, type CatalogEntry } from '../lib/catalog';
+
+  const catalog = document.querySelector<HTMLElement>('[data-owner-preview]')!;
+  const parentOrigin = document.referrer ? new URL(document.referrer).origin : '';
+  const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif']);
+  let published: CatalogEntry[] = [];
+  let categories = new Set<string>();
+  let photoUrls: string[] = [];
+
+  function send(message: object) {
+    if (window.parent !== window && parentOrigin) window.parent.postMessage(message, parentOrigin);
+  }
+
+  const productId = (entry: CatalogEntry) => entry.id ?? entry.image;
+  const replaceProducts = mountCatalog(catalog, (entries, labels) => {
+    published = entries;
+    categories = new Set(labels.map(([id]) => id));
+    send({
+      type: 'marfs-catalog-data',
+      categories: labels,
+      products: entries.map(entry => ({ id: productId(entry), title: entry.title, categories: entry.categories })),
+    });
+  });
+
+  window.addEventListener('message', (event) => {
+    if (event.source !== window.parent || event.origin !== parentOrigin) return;
+    const { type, removed, added } = event.data ?? {};
+    if (type !== 'marfs-catalog-drafts' || !Array.isArray(removed) || !Array.isArray(added)) return;
+    const active = published.filter(entry => !removed.includes(productId(entry)));
+    const currentUrls: string[] = [];
+    for (const draft of added) {
+      if (!draft || typeof draft.id !== 'string' || typeof draft.title !== 'string' ||
+          !Array.isArray(draft.categories) || !draft.categories.length ||
+          !draft.categories.every((id: unknown) => typeof id === 'string' && categories.has(id)) ||
+          !(draft.photo instanceof Blob) || !imageTypes.has(draft.photo.type)) continue;
+      const image = URL.createObjectURL(draft.photo);
+      currentUrls.push(image);
+      active.push({
+        id: draft.id, title: draft.title, categories: draft.categories, kind: 'product',
+        description: typeof draft.description === 'string' ? draft.description : undefined,
+        image, thumbnail: image,
+      });
+    }
+    replaceProducts(active);
+    photoUrls.forEach(url => URL.revokeObjectURL(url));
+    photoUrls = currentUrls;
+  });
+
+  new ResizeObserver(() => {
+    send({ type: 'marfs-catalog-size', height: Math.ceil(catalog.getBoundingClientRect().height) });
+  }).observe(catalog);
+</script>

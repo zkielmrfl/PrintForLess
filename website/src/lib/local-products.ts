@@ -133,12 +133,13 @@ async function loadCatalogPhotos(
     const category = categoryFor(folder.toLowerCase().replaceAll('_', '-'), filename);
     if (!category) return [];
     const label = names.get(category);
-    return label ? [{ source, title: photoTitles[filename] ?? label, category }] : [];
+    return label ? [{ id: folder + '/' + filename, source, title: photoTitles[filename] ?? label, category }] : [];
   });
 
-  return Promise.all(listed.map(({ source, title, category }) => (
-    makeCatalogPhoto(source, title, 'product', [category])
-  )));
+  return Promise.all(listed.map(async ({ id, source, title, category }) => ({
+    ...await makeCatalogPhoto(source, title, 'product', [category]),
+    id,
+  })));
 }
 
 export function loadLocalProducts(categoryFilter?: string) {

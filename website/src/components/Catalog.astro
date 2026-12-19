@@ -8,10 +8,11 @@ import PortraitWall from './PortraitWall.astro';
 interface Props {
   scope: string;
   title: string;
+  ownerPreview?: boolean;
   categories: readonly (readonly [string, string])[];
 }
 
-const { scope, categories, title } = Astro.props;
+const { scope, categories, title, ownerPreview } = Astro.props;
 const isHome = scope === 'home';
 const isSchool = scope === 'school-supplies';
 const isPortrait = scope === 'portrait-prints';
@@ -31,6 +32,7 @@ const localProducts = !hasSanity && loadLocal ? await loadLocal() : [];
   id={sectionId}
   aria-labelledby={`${sectionId}-heading`}
   data-catalog={scope}
+  data-owner-preview={ownerPreview ? '' : undefined}
   data-local-products={localProducts.length ? JSON.stringify(localProducts) : undefined}
   style={isPortrait ? `--portrait-wallpaper: url("${wallpaper.src}")` : undefined}
   tabindex="-1"
@@ -93,7 +95,7 @@ const localProducts = !hasSanity && loadLocal ? await loadLocal() : [];
 <script>
   import { mountCatalog } from '../lib/catalog';
 
-  document.querySelectorAll<HTMLElement>('[data-catalog]').forEach(mountCatalog);
+  document.querySelectorAll<HTMLElement>('[data-catalog]:not([data-owner-preview])').forEach(root => mountCatalog(root));
 </script>
 
 <style>

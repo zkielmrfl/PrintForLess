@@ -47,7 +47,10 @@ function mountPortraitWall(
   };
 }
 
-export function mountCatalog(root: HTMLElement) {
+export function mountCatalog(
+  root: HTMLElement,
+  onReady?: (items: CatalogEntry[], categories: [string, string][]) => void,
+) {
   const isHome = root.dataset.catalog === 'home';
   const search = root.querySelector<HTMLFormElement>('[data-product-search]');
   const searchInput = search?.querySelector<HTMLInputElement>('input[type="search"]');
@@ -78,6 +81,13 @@ export function mountCatalog(root: HTMLElement) {
   let opener: HTMLButtonElement | undefined;
 
   const buttons = () => [...(filters?.querySelectorAll<HTMLButtonElement>('[data-category]') ?? [])];
+  function publishCatalogData() {
+    onReady?.(items, buttons().flatMap(button => {
+      const id = button.dataset.category;
+      return id ? [[id, button.textContent.trim()]] : [];
+    }));
+  }
+
   const kindLabel = (entry: CatalogEntry) => entry.kind === 'product' ? 'Current product' : 'Past work';
 
   function openPhoto(entry: CatalogEntry, trigger: HTMLButtonElement) {
@@ -219,6 +229,7 @@ export function mountCatalog(root: HTMLElement) {
     }
 
     render();
+    if (state === 'ready') publishCatalogData();
     if (restoreFocus && document.activeElement === message) {
       if (state === 'error') retry.focus();
       else if (hasProductTray && !results.hidden) list.focus({ preventScroll: true });
@@ -269,5 +280,14 @@ export function mountCatalog(root: HTMLElement) {
   }
 
   if (hasSanity) void load();
-  else render();
+  else {
+    render();
+    publishCatalogData();
+  }
+
+  return (next: CatalogEntry[]) => {
+    if (dialog.open) dialog.close();
+    items = next;
+    render();
+  };
 }

@@ -4,6 +4,7 @@ interface ShowcasePhoto {
 }
 
 export interface ShowcaseEntry extends ShowcasePhoto {
+  id?: string;
   title: string;
   kind: 'product' | 'work';
   description?: string;
@@ -29,7 +30,7 @@ const query = `{
   "items": *[_type == "showcaseItem" && defined(title) && defined(image.asset) &&
     (($scope == "home" && kind == "product") || ($scope != "home" && $scope in services))]
     | order(coalesce(featured, false) desc, title asc) {
-      title, kind, description, "alt": image.alt, "image": image.asset->url,
+      "id": _id, title, kind, description, "alt": image.alt, "image": image.asset->url,
       "gallery": coalesce(gallery[]{"image": asset->url, alt}, []),
       "categories": coalesce(categories[]->slug.current, [])
     }
@@ -65,6 +66,7 @@ function readEntry(value: unknown): ShowcaseEntry | undefined {
 
   return {
     ...cover,
+    id: typeof entry.id === 'string' ? entry.id : undefined,
     title: entry.title,
     kind: entry.kind === 'product' ? 'product' : 'work',
     description: typeof entry.description === 'string' ? entry.description : undefined,
