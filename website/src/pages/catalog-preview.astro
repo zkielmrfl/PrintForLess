@@ -65,18 +65,36 @@ import { products } from '../lib/content';
     color: #f0ffe5;
   }
 
-  [data-owner-preview].catalog-glass .category-filters { gap: .28rem; }
-  [data-owner-preview] .filter-chip { min-block-size: 1.9rem; padding: .2rem .46rem; font-size: .76rem; }
+  [data-owner-preview].catalog-glass .category-filters {
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    gap: .28rem;
+    padding: .2rem .25rem .35rem;
+    overflow-x: auto;
+    scrollbar-color: #9ea299 #ffffff16;
+    scrollbar-width: thin;
+  }
+
+  [data-owner-preview] .filter-chip {
+    flex: none;
+    min-block-size: 1.9rem;
+    padding: .2rem .46rem;
+    font-size: .76rem;
+    white-space: nowrap;
+  }
   [data-owner-preview] .quiet-button { color: #c3edaa; }
 
   [data-owner-preview].catalog-glass .catalog-body {
     --product-columns: 4;
-    --product-row-ratio: .9;
+    --product-row: clamp(7rem, 20cqw, 9rem);
+    --product-grid-height: var(--product-row);
     --product-tray-padding: 0px;
     --product-tray-border: 0px;
     --product-gap: .52rem;
     margin-block-start: .75rem;
   }
+
+  [data-owner-preview].catalog-glass .catalog-body:has(.product-tray[hidden]) { min-block-size: 0; }
 
   [data-owner-preview].catalog-glass .product-tray {
     border-radius: 0;
