@@ -82,9 +82,9 @@ export function mountCatalog(
 
   const buttons = () => [...(filters?.querySelectorAll<HTMLButtonElement>('[data-category]') ?? [])];
   function publishCatalogData() {
-    onReady?.(items, buttons().flatMap(button => {
+    onReady?.(items, buttons().flatMap<[string, string]>(button => {
       const id = button.dataset.category;
-      return id ? [[id, button.textContent.trim()]] : [];
+      return id ? [[id, button.textContent?.trim() || id]] : [];
     }));
   }
 
