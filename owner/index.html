@@ -8,8 +8,10 @@
   <link rel="icon" href="./favicon-dark.png" type="image/png" sizes="64x64">
   <link rel="stylesheet" href="./sidebar.css">
   <link rel="stylesheet" href="./home.css">
+  <link rel="stylesheet" href="./products.css">
   <script src="./navigation.js" defer></script>
   <script src="./home-overview.js" defer></script>
+  <script src="./products.js" type="module"></script>
 </head>
 <body>
   <div class="owner-layout">
@@ -115,8 +117,80 @@
           </div>
         </template>
       </section>
-      <section class="owner-page" id="products" aria-labelledby="products-heading" hidden>
-        <h1 id="products-heading">Products</h1>
+      <section class="owner-page" id="products" aria-labelledby="products-heading" data-owner-products hidden>
+        <header class="products-heading">
+          <h1 id="products-heading">Products</h1>
+          <button class="products-button" type="button" aria-expanded="false" aria-controls="browse-preview" data-preview-toggle>View Browse Products</button>
+        </header>
+
+        <div class="products-preview" id="browse-preview" hidden>
+          <p data-preview-status role="status">Loading Browse Products...</p>
+          <iframe title="Browse Products preview" data-product-preview hidden></iframe>
+        </div>
+
+        <div class="products-panel">
+          <div class="products-toolbar">
+            <label class="products-field">
+              <span id="product-category-label">Category</span>
+              <select aria-labelledby="product-category-label" data-product-category disabled><option value="">All</option></select>
+            </label>
+            <label class="products-field">
+              <span>Sort by</span>
+              <select data-product-sort>
+                <option value="name-asc" aria-label="Name A to Z">A-Z</option>
+                <option value="name-desc" aria-label="Name Z to A">Z-A</option>
+                <option value="category">Category</option>
+              </select>
+            </label>
+            <button class="products-button products-button--add" type="button" data-add-product disabled>
+              <span aria-hidden="true">+</span> Add
+            </button>
+            <label class="products-select-all">
+              <input type="checkbox" data-select-all disabled>
+              <span>Select all</span>
+            </label>
+          </div>
+
+          <div class="products-list-summary">
+            <strong data-product-count>Loading products...</strong>
+            <button class="products-delete" type="button" data-delete-selected hidden></button>
+          </div>
+          <p class="products-note">Draft changes are saved in this browser.</p>
+          <p class="products-status" data-product-status role="status" hidden></p>
+          <button class="products-button" type="button" data-retry-products hidden>Retry</button>
+          <ul class="products-list" aria-label="Products" data-products-list></ul>
+        </div>
+
+        <template id="owner-product-row">
+          <li class="products-row">
+            <input type="checkbox" data-row-select>
+            <div class="products-row-details">
+              <strong data-row-name></strong>
+              <span data-row-category></span>
+            </div>
+            <button class="products-delete" type="button" data-row-delete>
+              <span>Delete</span>
+              <svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M3 6h18m-2 0-1 14H6L5 6m4 0V3h6v3M10 10v6m4-6v6" />
+              </svg>
+            </button>
+          </li>
+        </template>
+
+        <dialog class="products-dialog" aria-labelledby="add-product-heading" data-product-dialog>
+          <form data-add-product-form>
+            <h2 id="add-product-heading">Add product</h2>
+            <label class="products-field"><span>Product name</span><input name="title" type="text" required maxlength="120" autofocus></label>
+            <label class="products-field"><span id="add-product-category-label">Category</span><select aria-labelledby="add-product-category-label" name="category" required></select></label>
+            <label class="products-field"><span>Description</span><textarea name="description" rows="3" maxlength="500"></textarea></label>
+            <label class="products-field"><span>Cover photo</span><input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" required></label>
+            <p class="products-status" data-form-status role="status" hidden></p>
+            <div class="products-dialog-actions">
+              <button class="products-button" type="button" data-cancel-product>Cancel</button>
+              <button class="products-button products-button--add" type="submit">Add product</button>
+            </div>
+          </form>
+        </dialog>
       </section>
       <section class="owner-page" id="services" aria-labelledby="services-heading" hidden>
         <h1 id="services-heading">Services</h1>
