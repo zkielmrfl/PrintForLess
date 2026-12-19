@@ -19,6 +19,8 @@ import { products } from '../lib/content';
 </html>
 
 <style is:global>
+  html.owner-catalog-preview { overflow: hidden; }
+
   html.owner-catalog-preview,
   .owner-catalog-preview body {
     background: transparent;
@@ -66,13 +68,9 @@ import { products } from '../lib/content';
   }
 
   [data-owner-preview].catalog-glass .category-filters {
-    flex-wrap: nowrap;
-    justify-content: safe center;
+    inline-size: min(100%, 38rem);
+    margin-inline: auto;
     gap: .28rem;
-    padding: .2rem .25rem .35rem;
-    overflow-x: auto;
-    scrollbar-color: #9ea299 #ffffff16;
-    scrollbar-width: thin;
   }
 
   [data-owner-preview] .filter-chip {
@@ -86,8 +84,7 @@ import { products } from '../lib/content';
 
   [data-owner-preview].catalog-glass .catalog-body {
     --product-columns: 4;
-    --product-row: clamp(7rem, 20cqw, 9rem);
-    --product-grid-height: var(--product-row);
+    --product-row: clamp(6.5rem, 17cqw, 7.5rem);
     --product-tray-padding: 0px;
     --product-tray-border: 0px;
     --product-gap: .52rem;
@@ -118,10 +115,6 @@ import { products } from '../lib/content';
     margin: .45rem auto 0;
     padding: .15rem .45rem;
     font-size: .78rem;
-  }
-
-  @media (max-width: 38rem) {
-    [data-owner-preview].catalog-glass .catalog-body { --product-columns: 3; }
   }
 
   @media (max-width: 28rem) {
