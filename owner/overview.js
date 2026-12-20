@@ -44,8 +44,14 @@ const pieEvents = new WeakMap();
 
 export function renderPie(chart, entries, unit = 'item') {
   const pie = chart.querySelector('.overview-pie');
+  const plot = chart.querySelector('[data-pie-plot]');
+  const labels = plot?.querySelector('[data-pie-callouts]');
+  const leaders = plot?.querySelector('[data-pie-leaders]');
   pieEvents.get(pie)?.abort();
   pie.replaceChildren();
+  labels?.replaceChildren();
+  leaders?.replaceChildren();
+  plot?.style.removeProperty('--callout-stack-height');
   pie.style.removeProperty('--pie');
   const visibleEntries = entries.filter(({ count }) => count > 0);
   const total = visibleEntries.reduce((sum, entry) => sum + entry.count, 0);
@@ -84,13 +90,16 @@ export function renderPie(chart, entries, unit = 'item') {
     button.type = 'button';
     button.className = 'overview-pie-label';
     button.toggleAttribute('data-small-slice', share < .05);
+    button.toggleAttribute('data-narrow-slice', share < .065);
+    button.toggleAttribute('data-compact-slice', share < .095);
     button.textContent = percentage;
-    button.setAttribute('aria-label', [label, percentage, countLabel].join(', '));
+    const description = [label, percentage, countLabel].join(', ');
+    button.setAttribute('aria-label', description);
     button.style.setProperty('--label-x', 50 + x * 36 + '%');
     button.style.setProperty('--label-y', 50 + y * 36 + '%');
 
     const slice = {
-      button, label, end,
+      button, label, end, x, y,
       details: percentage + ' \u00b7 ' + countLabel,
       fill: 'conic-gradient(transparent 0% ' + from + ', ' + stop + ', transparent ' + to + ' 100%)',
       liftX: x * 7 + 'px',
@@ -100,22 +109,54 @@ export function renderPie(chart, entries, unit = 'item') {
     button.style.setProperty('--lift-y', slice.liftY);
     button.addEventListener('focus', () => showSlice(slice));
     button.addEventListener('click', () => showSlice(slice));
+
+    if (labels && leaders) {
+      const callout = document.createElement('button');
+      const leader = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      callout.type = 'button';
+      callout.className = 'products-pie-callout';
+      callout.dataset.side = x < 0 ? 'left' : 'right';
+      callout.textContent = label;
+      callout.setAttribute('aria-label', description);
+      callout.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') showSlice(slice);
+      });
+      callout.addEventListener('focus', () => showSlice(slice));
+      callout.addEventListener('click', () => showSlice(slice));
+      labels.append(callout);
+      leaders.append(leader);
+      slice.callout = callout;
+      slice.leader = leader;
+      button.tabIndex = -1;
+    }
+
     controls.append(button);
     return slice;
   });
 
   pie.style.setProperty('--pie', 'conic-gradient(' + stops.join(', ') + ')');
   pie.append(controls);
+  if (plot && labels && leaders) {
+    const resize = new ResizeObserver(() => positionCallouts(plot, pie, slices));
+    resize.observe(plot);
+    for (const slice of slices) resize.observe(slice.callout);
+    events.signal.addEventListener('abort', () => resize.disconnect(), { once: true });
+    positionCallouts(plot, pie, slices);
+  }
 
   function showSlice(slice) {
     if (active === slice) return;
     active?.button.removeAttribute('data-active');
+    active?.callout?.removeAttribute('data-active');
+    active?.leader?.removeAttribute('data-active');
     active = slice;
     raised.hidden = !slice;
     tooltip.hidden = !slice;
     if (!slice) return;
 
     slice.button.setAttribute('data-active', '');
+    slice.callout?.setAttribute('data-active', '');
+    slice.leader?.setAttribute('data-active', '');
     raised.style.setProperty('--slice-fill', slice.fill);
     raised.style.setProperty('--lift-x', slice.liftX);
     raised.style.setProperty('--lift-y', slice.liftY);
@@ -168,18 +209,82 @@ export function renderPie(chart, entries, unit = 'item') {
     if (event.pointerType === 'mouse') showSlice(sliceAt(event));
   }, options);
   pie.addEventListener('pointerleave', event => {
-    if (event.pointerType === 'mouse' && !pie.querySelector(':focus-visible')) showSlice(null);
+    if (event.pointerType === 'mouse' && !chart.querySelector(':focus-visible')) showSlice(null);
   }, options);
   pie.addEventListener('pointerup', event => {
     if (event.pointerType !== 'mouse') showSlice(sliceAt(event));
   }, options);
-  pie.addEventListener('focusout', event => {
-    if (!pie.contains(event.relatedTarget)) showSlice(null);
+  plot?.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && !chart.querySelector(':focus-visible')) showSlice(null);
   }, options);
-  pie.addEventListener('keydown', event => {
+  chart.addEventListener('focusout', event => {
+    if (!chart.contains(event.relatedTarget)) showSlice(null);
+  }, options);
+  chart.addEventListener('keydown', event => {
     if (event.key === 'Escape') showSlice(null);
   }, options);
   document.addEventListener('pointerdown', event => {
-    if (!pie.contains(event.target)) showSlice(null);
+    if (!chart.contains(event.target)) showSlice(null);
   }, options);
+}
+
+function positionCallouts(plot, pie, slices) {
+  if (!plot.clientWidth) return;
+  const gap = 5;
+  const padding = 5;
+  const sides = ['left', 'right'].map(side => slices
+    .filter(({ callout }) => callout.dataset.side === side)
+    .sort((a, b) => a.y - b.y)
+    .map(slice => ({
+      ...slice,
+      width: slice.callout.offsetWidth,
+      height: slice.callout.offsetHeight,
+    })));
+
+  // Reserve room for the longer stack, including names that wrap on a narrow screen.
+  const requiredHeight = Math.max(...sides.map(stack =>
+    stack.reduce((height, label) => height + label.height + gap, padding * 2)));
+  const stackHeight = Math.ceil(requiredHeight) + 'px';
+  if (plot.style.getPropertyValue('--callout-stack-height') !== stackHeight) {
+    plot.style.setProperty('--callout-stack-height', stackHeight);
+  }
+
+  const bounds = plot.getBoundingClientRect();
+  const circle = pie.getBoundingClientRect();
+  const radius = circle.width / 2;
+  const centerX = circle.left - bounds.left + radius;
+  const centerY = circle.top - bounds.top + radius;
+
+  for (const stack of sides) {
+    let nextTop = padding;
+    for (const label of stack) {
+      const preferredTop = centerY + label.y * (radius + 6) - label.height / 2;
+      label.top = Math.max(nextTop, preferredTop);
+      nextTop = label.top + label.height + gap;
+    }
+    let nextBottom = bounds.height - padding;
+    for (let index = stack.length - 1; index >= 0; index--) {
+      const label = stack[index];
+      label.top = Math.min(label.top, nextBottom - label.height);
+      nextBottom = label.top - gap;
+    }
+
+    for (const { callout, leader, x, y, top, width, height } of stack) {
+      callout.style.top = top + 'px';
+      const left = callout.dataset.side === 'left';
+      const labelX = left ? width : bounds.width - width;
+      const labelY = top + height / 2;
+      const anchorX = centerX + x * radius;
+      const anchorY = centerY + y * radius;
+      const elbowX = labelX + (left ? 4 : -4);
+      const extendedX = anchorX + x * 6;
+      const guideX = left ? Math.max(elbowX, extendedX) : Math.min(elbowX, extendedX);
+      leader.setAttribute('points', [
+        [anchorX, anchorY],
+        [guideX, anchorY + y * 6],
+        [elbowX, labelY],
+        [labelX, labelY],
+      ].map(point => point.join(',')).join(' '));
+    }
+  }
 }

@@ -8,6 +8,7 @@ const preview = page.querySelector('#browse-preview');
 const previewStatus = page.querySelector('[data-preview-status]');
 const list = page.querySelector('[data-products-list]');
 const categoryMetrics = page.querySelector('[data-category-metrics]');
+const categorySort = page.querySelector('[data-category-sort]');
 const categoryChart = page.querySelector('[data-category-chart]');
 const categoryTotal = page.querySelector('[data-category-total]');
 const categoriesStatus = page.querySelector('[data-categories-status]');
@@ -83,6 +84,23 @@ function renderCategoryOverview() {
   const entries = [...metrics.values()];
   if (uncategorized) entries.push({ label: 'Uncategorized', count: uncategorized, color: '#a4adb0' });
 
+  const compareNames = (a, b) => collator.compare(a.label, b.label);
+  switch (categorySort.value) {
+    case 'count-desc':
+      entries.sort((a, b) => b.count - a.count || compareNames(a, b));
+      break;
+    case 'count-asc':
+      entries.sort((a, b) => a.count - b.count || compareNames(a, b));
+      break;
+    case 'name-asc':
+      entries.sort(compareNames);
+      break;
+    case 'name-desc':
+      entries.sort((a, b) => compareNames(b, a));
+      break;
+  }
+
+  categorySort.disabled = entries.length < 2;
   categoryTotal.textContent = products.length + (products.length === 1 ? ' product' : ' products');
   categoryMetrics.hidden = !entries.length;
   categoryChart.hidden = !products.length;
@@ -188,7 +206,7 @@ async function loadCatalog() {
   retry.hidden = true;
   ready = false;
   count.textContent = 'Loading products...';
-  showStatus(categoriesStatus, 'Loading category totals?');
+  showStatus(categoriesStatus, 'Loading category totals...');
   showStatus(status, '');
   previewStatus.textContent = 'Loading Browse Products...';
   updatePreview();
@@ -238,6 +256,7 @@ toggle.addEventListener('click', () => {
   updatePreview();
 });
 
+categorySort.addEventListener('change', renderCategoryOverview);
 category.addEventListener('change', () => {
   selected.clear();
   render();
