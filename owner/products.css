@@ -157,7 +157,7 @@
   cursor: pointer;
 }
 
-.products-delete[hidden], .products-button[hidden] { display: none; }
+.products-delete[hidden], .products-button[hidden], .products-field[hidden] { display: none; }
 .products-delete:hover { background: #eb81951a; }
 .products-delete .sidebar-icon { inline-size: 1.1rem; block-size: 1.1rem; }
 

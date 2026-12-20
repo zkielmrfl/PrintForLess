@@ -21,6 +21,7 @@ const productCategory = form.elements.category;
 const newCategoryField = form.querySelector('[data-new-category-field]');
 const newCategoryInput = form.elements.newCategory;
 const deleteDialog = page.querySelector('[data-delete-product-dialog]');
+const deleteForm = deleteDialog.querySelector('form');
 const deleteHeading = deleteDialog.querySelector('[data-delete-heading]');
 const deleteMessage = deleteDialog.querySelector('[data-delete-message]');
 const newCategoryOption = '__add_category__';
@@ -35,7 +36,6 @@ let publishedCategories = [];
 let draftCategories = [];
 let published = [];
 let drafts = [];
-let pendingDeletion = [];
 let shown = [];
 let ready = false;
 let storageReady = false;
@@ -213,21 +213,19 @@ async function saveChanges(changes, newCategory) {
 }
 
 function requestDeletion(products) {
-  if (busy || !storageReady || !products.length || pendingDeletion.length) return;
-  pendingDeletion = products;
+  if (busy || !storageReady || !products.length || deleteDialog.open) return;
   const multiple = products.length > 1;
   const description = multiple ? products.length + ' selected products' : '?' + products[0].title + '?';
   deleteHeading.textContent = multiple ? 'Delete selected products?' : 'Delete product?';
   deleteMessage.textContent = 'Delete ' + description + ' from this browser?s draft catalog?';
-  deleteDialog.returnValue = '';
+  deleteForm.onsubmit = event => {
+    if (event.submitter?.value !== 'delete') return;
+    event.preventDefault();
+    deleteDialog.close();
+    void deleteProducts(products);
+  };
   deleteDialog.showModal();
 }
-
-deleteDialog.addEventListener('close', () => {
-  const products = pendingDeletion;
-  pendingDeletion = [];
-  if (deleteDialog.returnValue === 'delete') void deleteProducts(products);
-});
 
 async function deleteProducts(products) {
   const draftIds = new Set(drafts.filter(draft => !draft.removed).map(draft => draft.id));
