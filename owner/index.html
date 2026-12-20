@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./home.css">
   <link rel="stylesheet" href="./products.css">
   <script src="./navigation.js" defer></script>
-  <script src="./home-overview.js" defer></script>
+  <script src="./home-overview.js" type="module"></script>
   <script src="./products.js" type="module"></script>
 </head>
 <body>
@@ -127,6 +127,19 @@
           <p data-preview-status role="status">Loading Browse Products...</p>
           <iframe title="Browse Products preview" data-product-preview hidden></iframe>
         </div>
+
+        <section class="overview-panel products-overview" aria-labelledby="products-overview-heading">
+          <header class="products-overview-heading">
+            <h2 id="products-overview-heading">Products by category</h2>
+            <p class="overview-note" data-category-total></p>
+          </header>
+          <p class="overview-note" role="status" data-categories-status>Loading category totals?</p>
+          <dl class="overview-metrics products-category-metrics" aria-label="Product count by category" data-category-metrics hidden></dl>
+          <div class="overview-chart products-category-chart" data-category-chart hidden>
+            <div class="overview-pie" role="group" aria-label="Pie chart of product categories"></div>
+            <p class="overview-note" data-category-count-note hidden>Products in multiple categories count once in each.</p>
+          </div>
+        </section>
 
         <div class="products-panel">
           <div class="products-toolbar">

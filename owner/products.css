@@ -6,7 +6,80 @@
   gap: 1rem;
 }
 
-.products-preview, .products-panel { margin-block-start: clamp(1rem, 2vw, 1.55rem); }
+.products-preview, .products-overview, .products-panel { margin-block-start: clamp(1rem, 2vw, 1.55rem); }
+
+.products-overview {
+  container-type: inline-size;
+  grid-row: auto;
+  grid-template-rows: auto;
+  gap: clamp(.85rem, 1.6vw, 1.35rem);
+}
+
+.products-overview-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .3rem 1rem;
+}
+
+.products-category-metrics {
+  inline-size: min(100%, 42rem);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: .55rem;
+}
+
+.products-category-metrics .overview-metric {
+  min-block-size: 5rem;
+  grid-template-rows: minmax(2.3rem, auto) 1fr;
+  border-radius: .85rem;
+}
+
+.products-category-metrics dt {
+  padding-inline: .3rem;
+  border-block-end-color: var(--category-color);
+  background: linear-gradient(160deg,
+    color-mix(in srgb, var(--category-color) 45%, #141414),
+    color-mix(in srgb, var(--category-color) 31%, #141414));
+  font-size: clamp(.7rem, 11cqw, .81rem);
+  overflow-wrap: anywhere;
+}
+
+@supports (color: contrast-color(#fff)) {
+  .products-category-metrics dt {
+    background: var(--category-color);
+    color: contrast-color(var(--category-color));
+  }
+}
+
+.products-category-metrics dd {
+  font-size: clamp(1.5rem, 28cqw, 2.15rem);
+}
+
+.products-category-chart {
+  justify-items: center;
+  text-align: center;
+}
+
+.products-category-chart .overview-pie {
+  inline-size: min(100%, clamp(19rem, 43dvh, 25rem));
+}
+
+.products-category-chart .overview-pie-label[data-small-slice]:not(:is([data-active], :focus-visible)) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.products-category-metrics[hidden], .products-category-chart[hidden] { display: none; }
+
+@container (max-width: 36rem) {
+  .products-category-metrics { grid-template-columns: repeat(4, minmax(0, 6.7rem)); justify-content: center; }
+}
+
+@container (max-width: 25rem) {
+  .products-category-metrics { grid-template-columns: repeat(3, minmax(0, 6.7rem)); }
+  .products-category-chart .overview-pie-label { font-size: .66rem; }
+}
 
 .products-preview, .products-panel, .products-dialog {
   border: 1px solid var(--glass-rim);

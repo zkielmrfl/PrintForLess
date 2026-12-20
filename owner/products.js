@@ -1,4 +1,5 @@
 import { readDrafts, updateDrafts } from './product-drafts.js';
+import { browseCategoryColors, renderMetrics, renderPie } from './overview.js';
 
 const page = document.querySelector('[data-owner-products]');
 const frame = page.querySelector('[data-product-preview]');
@@ -6,6 +7,11 @@ const toggle = page.querySelector('[data-preview-toggle]');
 const preview = page.querySelector('#browse-preview');
 const previewStatus = page.querySelector('[data-preview-status]');
 const list = page.querySelector('[data-products-list]');
+const categoryMetrics = page.querySelector('[data-category-metrics]');
+const categoryChart = page.querySelector('[data-category-chart]');
+const categoryTotal = page.querySelector('[data-category-total]');
+const categoriesStatus = page.querySelector('[data-categories-status]');
+const categoryCountNote = page.querySelector('[data-category-count-note]');
 const category = page.querySelector('[data-product-category]');
 const sort = page.querySelector('[data-product-sort]');
 const count = page.querySelector('[data-product-count]');
@@ -51,6 +57,39 @@ function showStatus(element, message) {
 function draftProducts() {
   const removed = new Set(drafts.filter(draft => draft.removed).map(draft => draft.id));
   return [...published.filter(product => !removed.has(product.id)), ...drafts.filter(draft => !draft.removed)];
+}
+
+function customCategoryColor(id) {
+  let hue = 0;
+  for (const character of id) hue = (hue * 31 + character.codePointAt(0)) % 360;
+  return 'hsl(' + hue + ' 45% 66%)';
+}
+
+function renderCategoryOverview() {
+  const products = draftProducts();
+  const metrics = new Map([...categories].map(([id, label]) => [id, {
+    label,
+    count: 0,
+    color: browseCategoryColors.get(id) ?? customCategoryColor(id),
+  }]));
+  let uncategorized = 0;
+  let hasMultipleCategories = false;
+  for (const product of products) {
+    const assigned = new Set(product.categories.filter(id => metrics.has(id)));
+    if (!assigned.size) uncategorized++;
+    if (assigned.size > 1) hasMultipleCategories = true;
+    for (const id of assigned) metrics.get(id).count++;
+  }
+  const entries = [...metrics.values()];
+  if (uncategorized) entries.push({ label: 'Uncategorized', count: uncategorized, color: '#a4adb0' });
+
+  categoryTotal.textContent = products.length + (products.length === 1 ? ' product' : ' products');
+  categoryMetrics.hidden = !entries.length;
+  categoryChart.hidden = !products.length;
+  categoryCountNote.hidden = !hasMultipleCategories;
+  showStatus(categoriesStatus, products.length ? '' : 'No products to chart.');
+  renderMetrics(categoryMetrics, entries, { colorHeaders: true });
+  renderPie(categoryChart, entries, 'product');
 }
 
 function updateSelection() {
@@ -140,6 +179,7 @@ async function refreshDrafts() {
   drafts = stored.products;
   draftCategories = stored.categories;
   updateCategoryOptions();
+  renderCategoryOverview();
   sendDrafts();
 }
 
@@ -148,6 +188,7 @@ async function loadCatalog() {
   retry.hidden = true;
   ready = false;
   count.textContent = 'Loading products...';
+  showStatus(categoriesStatus, 'Loading category totals?');
   showStatus(status, '');
   previewStatus.textContent = 'Loading Browse Products...';
   updatePreview();
@@ -155,6 +196,7 @@ async function loadCatalog() {
   timeout = setTimeout(() => {
     if (ready) return;
     count.textContent = 'Products unavailable';
+    showStatus(categoriesStatus, 'Category totals are unavailable.');
     showStatus(status, 'Could not load the public catalog. Check that the public site is running and try again.');
     previewStatus.textContent = 'Browse Products is unavailable.';
     retry.hidden = false;
@@ -182,6 +224,7 @@ window.addEventListener('message', async event => {
   } catch {
     storageReady = false;
     updateCategoryOptions();
+    renderCategoryOverview();
     render();
     showStatus(status, 'Draft storage is unavailable. Close any other Owner dashboard tabs and reload.');
   }
