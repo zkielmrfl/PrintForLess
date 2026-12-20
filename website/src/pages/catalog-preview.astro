@@ -77,8 +77,8 @@ import { products } from '../lib/content';
     flex: none;
     min-block-size: 1.9rem;
     padding: .2rem .46rem;
+    max-inline-size: 100%;
     font-size: .76rem;
-    white-space: nowrap;
   }
   [data-owner-preview] .quiet-button { color: #c3edaa; }
 
@@ -129,7 +129,7 @@ import { products } from '../lib/content';
   const parentOrigin = document.referrer ? new URL(document.referrer).origin : '';
   const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif']);
   let published: CatalogEntry[] = [];
-  let categories = new Set<string>();
+  let publishedCategories: [string, string][] = [];
   let photoUrls: string[] = [];
 
   function send(message: object) {
@@ -139,7 +139,7 @@ import { products } from '../lib/content';
   const productId = (entry: CatalogEntry) => entry.id ?? entry.image;
   const replaceProducts = mountCatalog(catalog, (entries, labels) => {
     published = entries;
-    categories = new Set(labels.map(([id]) => id));
+    publishedCategories = labels;
     send({
       type: 'marfs-catalog-data',
       categories: labels,
@@ -149,8 +149,17 @@ import { products } from '../lib/content';
 
   window.addEventListener('message', (event) => {
     if (event.source !== window.parent || event.origin !== parentOrigin) return;
-    const { type, removed, added } = event.data ?? {};
+    const { type, removed, added, categories: draftCategories } = event.data ?? {};
     if (type !== 'marfs-catalog-drafts' || !Array.isArray(removed) || !Array.isArray(added)) return;
+    const categories = new Map(publishedCategories);
+    if (Array.isArray(draftCategories)) {
+      for (const category of draftCategories) {
+        if (typeof category?.id !== 'string' || !category.id.startsWith('draft-category-') ||
+            typeof category.label !== 'string' || !category.label.trim() || category.label.length > 50 ||
+            categories.has(category.id)) continue;
+        categories.set(category.id, category.label);
+      }
+    }
     const active = published.filter(entry => !removed.includes(productId(entry)));
     const currentUrls: string[] = [];
     for (const draft of added) {
@@ -166,7 +175,7 @@ import { products } from '../lib/content';
         image, thumbnail: image,
       });
     }
-    replaceProducts(active);
+    replaceProducts(active, [...categories]);
     photoUrls.forEach(url => URL.revokeObjectURL(url));
     photoUrls = currentUrls;
   });

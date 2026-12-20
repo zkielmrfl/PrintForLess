@@ -181,13 +181,31 @@
           <form data-add-product-form>
             <h2 id="add-product-heading">Add product</h2>
             <label class="products-field"><span>Product name</span><input name="title" type="text" required maxlength="120" autofocus></label>
-            <label class="products-field"><span id="add-product-category-label">Category</span><select aria-labelledby="add-product-category-label" name="category" required></select></label>
+            <label class="products-field">
+              <span>Category</span>
+              <select name="category" required></select>
+            </label>
+            <label class="products-field" data-new-category-field hidden>
+              <span>New category name</span>
+              <input name="newCategory" type="text" maxlength="50" disabled>
+            </label>
             <label class="products-field"><span>Description</span><textarea name="description" rows="3" maxlength="500"></textarea></label>
             <label class="products-field"><span>Cover photo</span><input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" required></label>
             <p class="products-status" data-form-status role="status" hidden></p>
             <div class="products-dialog-actions">
               <button class="products-button" type="button" data-cancel-product>Cancel</button>
               <button class="products-button products-button--add" type="submit">Add product</button>
+            </div>
+          </form>
+        </dialog>
+
+        <dialog class="products-dialog" role="alertdialog" aria-labelledby="delete-product-heading" aria-describedby="delete-product-message" data-delete-product-dialog>
+          <form method="dialog">
+            <h2 id="delete-product-heading" data-delete-heading>Delete product?</h2>
+            <p class="products-delete-message" id="delete-product-message" data-delete-message></p>
+            <div class="products-dialog-actions">
+              <button class="products-button" type="submit" value="cancel" autofocus>Cancel</button>
+              <button class="products-button products-button--danger" type="submit" value="delete">Delete</button>
             </div>
           </form>
         </dialog>

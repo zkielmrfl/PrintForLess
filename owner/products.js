@@ -17,6 +17,13 @@ const add = page.querySelector('[data-add-product]');
 const dialog = page.querySelector('[data-product-dialog]');
 const form = page.querySelector('[data-add-product-form]');
 const formStatus = page.querySelector('[data-form-status]');
+const productCategory = form.elements.category;
+const newCategoryField = form.querySelector('[data-new-category-field]');
+const newCategoryInput = form.elements.newCategory;
+const deleteDialog = page.querySelector('[data-delete-product-dialog]');
+const deleteHeading = deleteDialog.querySelector('[data-delete-heading]');
+const deleteMessage = deleteDialog.querySelector('[data-delete-message]');
+const newCategoryOption = '__add_category__';
 const rowTemplate = document.getElementById('owner-product-row');
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -24,8 +31,11 @@ const catalogUrl = new URL('/catalog-preview/', page.dataset.catalogOrigin || (l
 const selected = new Set();
 
 let categories = new Map();
+let publishedCategories = [];
+let draftCategories = [];
 let published = [];
 let drafts = [];
+let pendingDeletion = [];
 let shown = [];
 let ready = false;
 let storageReady = false;
@@ -78,7 +88,7 @@ function render() {
     const remove = row.querySelector('[data-row-delete]');
     remove.disabled = busy || !storageReady;
     remove.setAttribute('aria-label', 'Delete ' + product.title);
-    remove.addEventListener('click', () => deleteProducts([product]));
+    remove.addEventListener('click', () => requestDeletion([product]));
     return row;
   });
   list.replaceChildren(...rows);
@@ -87,7 +97,7 @@ function render() {
   if (!shown.length) showStatus(status, category.value ? 'No products in this category.' : 'Add a product to get started.');
   else showStatus(status, '');
   category.disabled = !ready || busy;
-  add.disabled = !storageReady || !categories.size || busy;
+  add.disabled = !ready || !storageReady || busy;
   updateSelection();
 }
 
@@ -103,9 +113,34 @@ function sendDrafts() {
   if (!ready) return;
   frame.contentWindow.postMessage({
     type: 'marfs-catalog-drafts',
+    categories: draftCategories,
     removed: drafts.filter(draft => draft.removed).map(draft => draft.id),
     added: drafts.filter(draft => !draft.removed),
   }, catalogUrl.origin);
+}
+
+function updateCategoryOptions() {
+  const filterValue = category.value;
+  const formValue = productCategory.value;
+  categories = new Map([...publishedCategories, ...draftCategories.map(({ id, label }) => [id, label])]);
+  category.replaceChildren(new Option('All', ''));
+  productCategory.replaceChildren(new Option('Choose a category', ''));
+  for (const [id, label] of categories) {
+    category.add(new Option(label, id));
+    productCategory.add(new Option(label, id));
+  }
+  productCategory.add(new Option('+ Add new category', newCategoryOption));
+  category.value = categories.has(filterValue) ? filterValue : '';
+  productCategory.value = categories.has(formValue) || formValue === newCategoryOption ? formValue : '';
+  updateNewCategoryField();
+}
+
+async function refreshDrafts() {
+  const stored = await readDrafts();
+  drafts = stored.products;
+  draftCategories = stored.categories;
+  updateCategoryOptions();
+  sendDrafts();
 }
 
 async function loadCatalog() {
@@ -139,21 +174,16 @@ window.addEventListener('message', async event => {
   clearTimeout(timeout);
   ready = true;
   published = message.products;
-  categories = new Map(message.categories);
-  category.replaceChildren(new Option('All', ''));
-  form.elements.category.replaceChildren(new Option('Choose a category', ''));
-  for (const [id, label] of categories) {
-    category.add(new Option(label, id));
-    form.elements.category.add(new Option(label, id));
-  }
+  publishedCategories = message.categories;
   try {
-    drafts = await readDrafts();
+    await refreshDrafts();
     storageReady = true;
-    sendDrafts();
     render();
   } catch {
+    storageReady = false;
+    updateCategoryOptions();
     render();
-    showStatus(status, 'Draft storage is unavailable in this browser.');
+    showStatus(status, 'Draft storage is unavailable. Close any other Owner dashboard tabs and reload.');
   }
   updatePreview();
 });
@@ -177,16 +207,29 @@ selectAll.addEventListener('change', () => {
   updateSelection();
 });
 
-async function saveChanges(changes) {
-  await updateDrafts(changes);
-  drafts = await readDrafts();
-  sendDrafts();
+async function saveChanges(changes, newCategory) {
+  await updateDrafts(changes, newCategory);
+  await refreshDrafts();
 }
 
+function requestDeletion(products) {
+  if (busy || !storageReady || !products.length || pendingDeletion.length) return;
+  pendingDeletion = products;
+  const multiple = products.length > 1;
+  const description = multiple ? products.length + ' selected products' : '?' + products[0].title + '?';
+  deleteHeading.textContent = multiple ? 'Delete selected products?' : 'Delete product?';
+  deleteMessage.textContent = 'Delete ' + description + ' from this browser?s draft catalog?';
+  deleteDialog.returnValue = '';
+  deleteDialog.showModal();
+}
+
+deleteDialog.addEventListener('close', () => {
+  const products = pendingDeletion;
+  pendingDeletion = [];
+  if (deleteDialog.returnValue === 'delete') void deleteProducts(products);
+});
+
 async function deleteProducts(products) {
-  if (busy || !products.length) return;
-  const description = products.length === 1 ? '"' + products[0].title + '"' : products.length + ' selected products';
-  if (!window.confirm('Delete ' + description + ' from this draft?')) return;
   const draftIds = new Set(drafts.filter(draft => !draft.removed).map(draft => draft.id));
   busy = true;
   render();
@@ -201,11 +244,25 @@ async function deleteProducts(products) {
     showStatus(status, 'Could not save the deletion. Try again.');
   }
 }
-deleteSelected.addEventListener('click', () => deleteProducts(shown.filter(product => selected.has(product.id))));
+deleteSelected.addEventListener('click', () => requestDeletion(shown.filter(product => selected.has(product.id))));
+
+function updateNewCategoryField() {
+  const creating = productCategory.value === newCategoryOption;
+  newCategoryField.hidden = !creating;
+  newCategoryInput.disabled = !creating;
+  newCategoryInput.required = creating;
+}
+
+productCategory.addEventListener('change', () => {
+  updateNewCategoryField();
+  showStatus(formStatus, '');
+  if (!newCategoryInput.disabled) newCategoryInput.focus();
+});
 
 add.addEventListener('click', () => {
   form.reset();
-  form.elements.category.value = category.value;
+  productCategory.value = category.value;
+  updateNewCategoryField();
   showStatus(formStatus, '');
   dialog.showModal();
 });
@@ -216,9 +273,27 @@ form.addEventListener('submit', async event => {
   if (busy) return;
   const data = new FormData(form);
   const title = data.get('title').trim();
-  const selectedCategory = data.get('category');
+  let selectedCategory = data.get('category');
+  let newCategory;
+  if (selectedCategory === newCategoryOption) {
+    const label = newCategoryInput.value.trim().replace(/\s+/g, ' ');
+    if (!label || label.length > newCategoryInput.maxLength) {
+      showStatus(formStatus, 'Enter a category name up to 50 characters.');
+      newCategoryInput.focus();
+      return;
+    }
+    const normalize = name => name.normalize('NFKC').toLowerCase();
+    const key = normalize(label);
+    if (key === 'all' || [...categories.values()].some(name => normalize(name) === key)) {
+      showStatus(formStatus, 'That category name is already in use. Choose a different name.');
+      newCategoryInput.focus();
+      return;
+    }
+    selectedCategory = 'draft-category-' + key;
+    newCategory = { id: selectedCategory, label };
+  }
   const photo = data.get('photo');
-  if (!title || !categories.has(selectedCategory) || !photo?.size) {
+  if (!title || (!newCategory && !categories.has(selectedCategory)) || !photo?.size) {
     showStatus(formStatus, 'Enter a product name, choose a category, and add a photo.');
     return;
   }
@@ -236,7 +311,7 @@ form.addEventListener('submit', async event => {
     await saveChanges([{
       id: 'draft-' + crypto.randomUUID(), title, categories: [selectedCategory],
       description: data.get('description').trim(), photo,
-    }]);
+    }], newCategory);
     if (category.value && category.value !== selectedCategory) category.value = '';
     dialog.close();
   } catch {

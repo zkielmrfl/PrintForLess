@@ -1,0 +1,14 @@
+{
+  "command": "dev",
+  "root": "C:/Users/Ezekiel/OneDrive/Documents/CODING PROJECTS/Print_For_Less/owner",
+  "configFile": null,
+  "mode": "development",
+  "pid": 5392,
+  "startTime": "win32:639333459444487317",
+  "urls": {
+    "local": [
+      "http://127.0.0.1:4322/"
+    ],
+    "network": []
+  }
+}

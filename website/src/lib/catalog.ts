@@ -189,6 +189,28 @@ export function mountCatalog(
     else message.textContent = 'Photos of Marfs’ work will appear here as they’re added.';
   }
 
+  function replaceCategories(labels: [string, string][]) {
+    if (!filters) return;
+    const previous = buttons();
+    const focusedCategory = previous.find(button => button === document.activeElement)?.dataset.category;
+    const all = previous[0];
+    const unique = new Map(labels);
+    const available = [...unique].map(([id, label]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'filter-chip';
+      button.dataset.category = id;
+      button.textContent = label;
+      return button;
+    });
+    filters.replaceChildren(all, ...available);
+    filters.hidden = !available.length;
+    if (!unique.has(active)) active = '';
+    if (focusedCategory !== undefined) {
+      (buttons().find(button => button.dataset.category === focusedCategory) ?? all).focus();
+    }
+  }
+
   async function load() {
     if (state === 'loading') return;
     const restoreFocus = document.activeElement === retry;
@@ -203,25 +225,8 @@ export function mountCatalog(
         image: photoUrl(entry.image, 1440),
         thumbnail: photoUrl(entry.image, 640),
       }));
-      if (filters && result.categories.length > 0) {
-        const previous = buttons();
-        const focusedCategory = previous.find((button) => button === document.activeElement)?.dataset.category;
-        const all = previous[0];
-        const unique = new Map(result.categories.map((category) => [category.id, category.label]));
-        const available = [...unique].map(([id, label]) => {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'filter-chip';
-          button.dataset.category = id;
-          button.textContent = label;
-          return button;
-        });
-        filters.replaceChildren(all, ...available);
-        filters.hidden = false;
-        if (!unique.has(active)) active = '';
-        if (focusedCategory !== undefined) {
-          (buttons().find((button) => button.dataset.category === focusedCategory) ?? all).focus();
-        }
+      if (result.categories.length) {
+        replaceCategories(result.categories.map(({ id, label }) => [id, label]));
       }
       state = 'ready';
     } catch {
@@ -285,8 +290,9 @@ export function mountCatalog(
     publishCatalogData();
   }
 
-  return (next: CatalogEntry[]) => {
+  return (next: CatalogEntry[], labels?: [string, string][]) => {
     if (dialog.open) dialog.close();
+    if (labels) replaceCategories(labels);
     items = next;
     render();
   };
