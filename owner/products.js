@@ -39,7 +39,7 @@ const deleteHeading = deleteDialog.querySelector('[data-delete-heading]');
 const deleteMessage = deleteDialog.querySelector('[data-delete-message]');
 const deleteConfirm = deleteDialog.querySelector('[data-delete-confirm]');
 const newCategoryOption = '__add_category__';
-const uncategorizedId = '__uncategorized__';
+const othersCategory = { id: '__others__', label: 'Others' };
 const rowTemplate = document.getElementById('owner-product-row');
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -49,7 +49,7 @@ const selected = new Set();
 let categories = new Map();
 let publishedCategories = [];
 let draftCategories = [];
-let removedCategoryIds = new Set();
+let hiddenCategoryIds = new Set();
 let published = [];
 let drafts = [];
 let shown = [];
@@ -68,14 +68,14 @@ function showStatus(element, message) {
 function draftProducts() {
   const removed = new Set(drafts.filter(draft => draft.removed).map(draft => draft.id));
   const active = [...published.filter(product => !removed.has(product.id)), ...drafts.filter(draft => !draft.removed)];
-  return active.map(product => ({
-    ...product,
-    categories: product.categories.filter(id => !removedCategoryIds.has(id)),
-  }));
+  return active.map(product => {
+    const assigned = product.categories.filter(id => id !== othersCategory.id && categories.has(id));
+    return { ...product, categories: assigned.length ? assigned : [othersCategory.id] };
+  });
 }
 
-function isUncategorized(product) {
-  return !product.categories.some(id => categories.has(id));
+function categoryNameKey(name) {
+  return name.normalize('NFKC').trim().toLowerCase();
 }
 
 function customCategoryColor(id) {
@@ -90,18 +90,15 @@ function renderCategoryOverview() {
     id,
     label,
     count: 0,
-    color: browseCategoryColors.get(id) ?? customCategoryColor(id),
+    color: id === othersCategory.id ? '#a4adb0' : browseCategoryColors.get(id) ?? customCategoryColor(id),
   }]));
-  let uncategorized = 0;
   let hasMultipleCategories = false;
   for (const product of products) {
-    const assigned = new Set(product.categories.filter(id => metrics.has(id)));
-    if (!assigned.size) uncategorized++;
+    const assigned = new Set(product.categories);
     if (assigned.size > 1) hasMultipleCategories = true;
     for (const id of assigned) metrics.get(id).count++;
   }
   const entries = [...metrics.values()];
-  if (uncategorized) entries.push({ id: uncategorizedId, label: 'Uncategorized', count: uncategorized, color: '#a4adb0' });
 
   const compareNames = (a, b) => collator.compare(a.label, b.label);
   switch (categorySort.value) {
@@ -138,7 +135,7 @@ function renderCategoryOverview() {
 }
 
 function addRemoveCategoryButton(value, { id, label }) {
-  if (!categories.has(id)) return;
+  if (id === othersCategory.id) return;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'products-category-remove';
@@ -160,13 +157,10 @@ function updateSelection() {
 
 function render() {
   const products = draftProducts();
-  const labels = product => isUncategorized(product)
-    ? 'Uncategorized'
-    : product.categories.map(id => categories.get(id) ?? id).join(', ');
+  const labels = product => product.categories.map(id => categories.get(id)).join(', ');
   const compareNames = (a, b) => collator.compare(a.title, b.title);
   const filter = category.value;
-  shown = !filter ? products : products.filter(product =>
-    filter === uncategorizedId ? isUncategorized(product) : product.categories.includes(filter));
+  shown = filter ? products.filter(product => product.categories.includes(filter)) : products;
   shown.sort((a, b) => {
     if (sort.value === 'category') return collator.compare(labels(a), labels(b)) || compareNames(a, b);
     return sort.value === 'name-desc' ? compareNames(b, a) : compareNames(a, b);
@@ -176,7 +170,7 @@ function render() {
   const rows = shown.map(product => {
     const row = rowTemplate.content.cloneNode(true);
     row.querySelector('[data-row-name]').textContent = product.title;
-    row.querySelector('[data-row-category]').textContent = labels(product) || 'Uncategorized';
+    row.querySelector('[data-row-category]').textContent = labels(product);
     const checkbox = row.querySelector('[data-row-select]');
     checkbox.checked = selected.has(product.id);
     checkbox.setAttribute('aria-label', 'Select ' + product.title);
@@ -214,8 +208,9 @@ function sendDrafts() {
   if (!ready) return;
   frame.contentWindow.postMessage({
     type: 'marfs-catalog-drafts',
-    categories: draftCategories.filter(entry => !entry.removed),
-    removedCategories: [...removedCategoryIds],
+    categories: draftCategories.filter(entry => !entry.removed && categories.has(entry.id)),
+    removedCategories: [...hiddenCategoryIds],
+    fallbackCategory: othersCategory,
     removed: drafts.filter(draft => draft.removed).map(draft => draft.id),
     added: drafts.filter(draft => !draft.removed),
   }, catalogUrl.origin);
@@ -224,18 +219,25 @@ function sendDrafts() {
 function updateCategoryOptions() {
   const filterValue = category.value;
   const formValue = productCategory.value;
-  removedCategoryIds = new Set(draftCategories.filter(entry => entry.removed).map(entry => entry.id));
-  categories = new Map(publishedCategories.filter(([id]) => !removedCategoryIds.has(id)));
+  hiddenCategoryIds = new Set(draftCategories.filter(entry => entry.removed).map(entry => entry.id));
+  categories = new Map(publishedCategories.filter(([id]) => !hiddenCategoryIds.has(id)));
   for (const { id, label, removed } of draftCategories) {
     if (!removed) categories.set(id, label);
   }
+  // Fold any pre-existing category named Others into the built-in fallback.
+  for (const [id, label] of categories) {
+    if (id !== othersCategory.id && categoryNameKey(label) === categoryNameKey(othersCategory.label)) {
+      hiddenCategoryIds.add(id);
+      categories.delete(id);
+    }
+  }
+  categories.set(othersCategory.id, othersCategory.label);
   category.replaceChildren(new Option('All', ''));
   productCategory.replaceChildren(new Option('Choose a category', ''));
   for (const [id, label] of categories) {
     category.add(new Option(label, id));
     productCategory.add(new Option(label, id));
   }
-  if (draftProducts().some(isUncategorized)) category.add(new Option('Uncategorized', uncategorizedId));
   productCategory.add(new Option('+ Add new category', newCategoryOption));
   category.value = filterValue;
   if (category.selectedIndex === -1) category.value = '';
@@ -360,7 +362,7 @@ function requestDeletion(products) {
 function requestCategoryRemoval(id, label) {
   confirmRemoval(
     'Remove category?',
-    'Remove "' + label + '" from the draft catalog? Its products will stay in the catalog. Products with no remaining category will become Uncategorized.',
+    'Remove "' + label + '" from the draft catalog? Its products will stay in the catalog. Products with no remaining category will move to Others.',
     'Remove category',
     async () => {
       busy = true;
@@ -405,9 +407,8 @@ function readNewCategory(input, feedback) {
     input.focus();
     return;
   }
-  const normalize = name => name.normalize('NFKC').toLowerCase();
-  const key = normalize(label);
-  if (['all', 'uncategorized'].includes(key) || [...categories.values()].some(name => normalize(name) === key)) {
+  const key = categoryNameKey(label);
+  if (key === 'all' || [...categories.values()].some(name => categoryNameKey(name) === key)) {
     showStatus(feedback, 'That category name is already in use. Choose a different name.');
     input.focus();
     return;

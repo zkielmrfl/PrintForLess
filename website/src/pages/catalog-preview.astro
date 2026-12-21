@@ -149,7 +149,7 @@ import { products } from '../lib/content';
 
   window.addEventListener('message', (event) => {
     if (event.source !== window.parent || event.origin !== parentOrigin) return;
-    const { type, removed, added, categories: draftCategories, removedCategories } = event.data ?? {};
+    const { type, removed, added, categories: draftCategories, removedCategories, fallbackCategory } = event.data ?? {};
     if (type !== 'marfs-catalog-drafts' || !Array.isArray(removed) || !Array.isArray(added)) return;
     const deletedCategories = new Set(Array.isArray(removedCategories) ? removedCategories : []);
     const categories = new Map(publishedCategories.filter(([id]) => !deletedCategories.has(id)));
@@ -161,9 +161,17 @@ import { products } from '../lib/content';
         categories.set(category.id, category.label);
       }
     }
+    const fallbackId = typeof fallbackCategory?.id === 'string' && fallbackCategory.id &&
+      typeof fallbackCategory.label === 'string' && fallbackCategory.label.trim() ? fallbackCategory.id : '';
+    if (fallbackId) categories.set(fallbackId, fallbackCategory.label);
+
+    const productCategories = (ids: string[]) => {
+      const assigned = ids.filter(id => id !== fallbackId && categories.has(id));
+      return !assigned.length && fallbackId ? [fallbackId] : assigned;
+    };
     const active = published.filter(entry => !removed.includes(productId(entry))).map(entry => ({
       ...entry,
-      categories: entry.categories.filter(id => !deletedCategories.has(id)),
+      categories: productCategories(entry.categories),
     }));
     const currentUrls: string[] = [];
     for (const draft of added) {
@@ -175,7 +183,7 @@ import { products } from '../lib/content';
       currentUrls.push(image);
       active.push({
         id: draft.id, title: draft.title, kind: 'product',
-        categories: draft.categories.filter((id: string) => categories.has(id)),
+        categories: productCategories(draft.categories),
         description: typeof draft.description === 'string' ? draft.description : undefined,
         image, thumbnail: image,
       });
