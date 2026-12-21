@@ -146,7 +146,13 @@
             <p class="overview-note" data-category-total></p>
           </header>
           <p class="overview-note" role="status" data-categories-status>Loading category totals...</p>
-          <dl class="overview-metrics products-category-metrics" aria-label="Product count by category" data-category-metrics hidden></dl>
+          <div class="overview-metrics products-category-metrics" data-category-grid hidden>
+            <dl class="products-category-counts" aria-label="Product count by category" data-category-metrics></dl>
+            <button class="products-button products-add-category" type="button" data-add-category disabled>
+              <span aria-hidden="true">+</span>
+              Add category
+            </button>
+          </div>
           <div class="overview-chart products-category-chart" data-category-chart hidden>
             <div class="products-pie-plot" data-pie-plot>
               <div class="overview-pie" role="group" aria-label="Pie chart of product categories"></div>
@@ -228,13 +234,28 @@
           </form>
         </dialog>
 
+        <dialog class="products-dialog" aria-labelledby="add-category-heading" data-category-dialog>
+          <form data-add-category-form>
+            <h2 id="add-category-heading">Add category</h2>
+            <label class="products-field">
+              <span>Category name</span>
+              <input name="label" type="text" required maxlength="50" autofocus>
+            </label>
+            <p class="products-status" role="status" data-category-form-status hidden></p>
+            <div class="products-dialog-actions">
+              <button class="products-button" type="button" data-cancel-category>Cancel</button>
+              <button class="products-button products-button--add" type="submit">Add category</button>
+            </div>
+          </form>
+        </dialog>
+
         <dialog class="products-dialog" role="alertdialog" aria-labelledby="delete-product-heading" aria-describedby="delete-product-message" data-delete-product-dialog>
           <form method="dialog">
             <h2 id="delete-product-heading" data-delete-heading>Delete product?</h2>
             <p class="products-delete-message" id="delete-product-message" data-delete-message></p>
             <div class="products-dialog-actions">
               <button class="products-button" type="submit" value="cancel" autofocus>Cancel</button>
-              <button class="products-button products-button--danger" type="submit" value="delete">Delete</button>
+              <button class="products-button products-button--danger" type="submit" value="delete" data-delete-confirm>Delete</button>
             </div>
           </form>
         </dialog>

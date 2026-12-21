@@ -7,7 +7,13 @@ const toggle = page.querySelector('[data-preview-toggle]');
 const preview = page.querySelector('#browse-preview');
 const previewStatus = page.querySelector('[data-preview-status]');
 const list = page.querySelector('[data-products-list]');
+const categoryGrid = page.querySelector('[data-category-grid]');
 const categoryMetrics = page.querySelector('[data-category-metrics]');
+const addCategory = page.querySelector('[data-add-category]');
+const categoryDialog = page.querySelector('[data-category-dialog]');
+const categoryForm = page.querySelector('[data-add-category-form]');
+const categoryFormStatus = page.querySelector('[data-category-form-status]');
+const categorySubmit = categoryForm.querySelector('[type="submit"]');
 const categorySort = page.querySelector('[data-category-sort]');
 const categoryChart = page.querySelector('[data-category-chart]');
 const categoryTotal = page.querySelector('[data-category-total]');
@@ -31,6 +37,7 @@ const deleteDialog = page.querySelector('[data-delete-product-dialog]');
 const deleteForm = deleteDialog.querySelector('form');
 const deleteHeading = deleteDialog.querySelector('[data-delete-heading]');
 const deleteMessage = deleteDialog.querySelector('[data-delete-message]');
+const deleteConfirm = deleteDialog.querySelector('[data-delete-confirm]');
 const newCategoryOption = '__add_category__';
 const rowTemplate = document.getElementById('owner-product-row');
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
@@ -41,6 +48,7 @@ const selected = new Set();
 let categories = new Map();
 let publishedCategories = [];
 let draftCategories = [];
+let removedCategoryIds = new Set();
 let published = [];
 let drafts = [];
 let shown = [];
@@ -57,7 +65,11 @@ function showStatus(element, message) {
 
 function draftProducts() {
   const removed = new Set(drafts.filter(draft => draft.removed).map(draft => draft.id));
-  return [...published.filter(product => !removed.has(product.id)), ...drafts.filter(draft => !draft.removed)];
+  const active = [...published.filter(product => !removed.has(product.id)), ...drafts.filter(draft => !draft.removed)];
+  return active.map(product => ({
+    ...product,
+    categories: product.categories.filter(id => !removedCategoryIds.has(id)),
+  }));
 }
 
 function customCategoryColor(id) {
@@ -69,6 +81,7 @@ function customCategoryColor(id) {
 function renderCategoryOverview() {
   const products = draftProducts();
   const metrics = new Map([...categories].map(([id, label]) => [id, {
+    id,
     label,
     count: 0,
     color: browseCategoryColors.get(id) ?? customCategoryColor(id),
@@ -102,12 +115,26 @@ function renderCategoryOverview() {
 
   categorySort.disabled = entries.length < 2;
   categoryTotal.textContent = products.length + (products.length === 1 ? ' product' : ' products');
-  categoryMetrics.hidden = !entries.length;
+  categoryGrid.hidden = !ready;
+  addCategory.disabled = !storageReady || busy;
   categoryChart.hidden = !products.length;
   categoryCountNote.hidden = !hasMultipleCategories;
   showStatus(categoriesStatus, products.length ? '' : 'No products to chart.');
-  renderMetrics(categoryMetrics, entries, { colorHeaders: true });
+  renderMetrics(categoryMetrics, entries, { colorHeaders: true, decorate: addRemoveCategoryButton });
   renderPie(categoryChart, entries, 'product');
+}
+
+function addRemoveCategoryButton(value, { id, label }) {
+  if (!id) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'products-category-remove';
+  button.dataset.removeCategory = id;
+  button.textContent = '\u00d7';
+  button.setAttribute('aria-label', 'Remove category ' + label);
+  button.disabled = !storageReady || busy;
+  button.addEventListener('click', () => requestCategoryRemoval(id, label));
+  value.append(button);
 }
 
 function updateSelection() {
@@ -170,7 +197,8 @@ function sendDrafts() {
   if (!ready) return;
   frame.contentWindow.postMessage({
     type: 'marfs-catalog-drafts',
-    categories: draftCategories,
+    categories: draftCategories.filter(entry => !entry.removed),
+    removedCategories: [...removedCategoryIds],
     removed: drafts.filter(draft => draft.removed).map(draft => draft.id),
     added: drafts.filter(draft => !draft.removed),
   }, catalogUrl.origin);
@@ -179,7 +207,11 @@ function sendDrafts() {
 function updateCategoryOptions() {
   const filterValue = category.value;
   const formValue = productCategory.value;
-  categories = new Map([...publishedCategories, ...draftCategories.map(({ id, label }) => [id, label])]);
+  removedCategoryIds = new Set(draftCategories.filter(entry => entry.removed).map(entry => entry.id));
+  categories = new Map(publishedCategories.filter(([id]) => !removedCategoryIds.has(id)));
+  for (const { id, label, removed } of draftCategories) {
+    if (!removed) categories.set(id, label);
+  }
   category.replaceChildren(new Option('All', ''));
   productCategory.replaceChildren(new Option('Choose a category', ''));
   for (const [id, label] of categories) {
@@ -197,7 +229,6 @@ async function refreshDrafts() {
   drafts = stored.products;
   draftCategories = stored.categories;
   updateCategoryOptions();
-  renderCategoryOverview();
   sendDrafts();
 }
 
@@ -242,10 +273,10 @@ window.addEventListener('message', async event => {
   } catch {
     storageReady = false;
     updateCategoryOptions();
-    renderCategoryOverview();
     render();
     showStatus(status, 'Draft storage is unavailable. Close any other Owner dashboard tabs and reload.');
   }
+  renderCategoryOverview();
   updatePreview();
 });
 
@@ -269,24 +300,63 @@ selectAll.addEventListener('change', () => {
   updateSelection();
 });
 
-async function saveChanges(changes, newCategory) {
-  await updateDrafts(changes, newCategory);
+async function saveChanges(changes, categoryChange) {
+  try {
+    await updateDrafts(changes, categoryChange);
+  } catch (error) {
+    if (error?.name === 'ConstraintError') await refreshDrafts();
+    throw error;
+  }
   await refreshDrafts();
 }
 
-function requestDeletion(products) {
-  if (busy || !storageReady || !products.length || deleteDialog.open) return;
-  const multiple = products.length > 1;
-  const description = multiple ? products.length + ' selected products' : '?' + products[0].title + '?';
-  deleteHeading.textContent = multiple ? 'Delete selected products?' : 'Delete product?';
-  deleteMessage.textContent = 'Delete ' + description + ' from this browser?s draft catalog?';
+function confirmRemoval(heading, message, actionLabel, apply) {
+  if (busy || !storageReady || deleteDialog.open) return;
+  deleteHeading.textContent = heading;
+  deleteMessage.textContent = message;
+  deleteConfirm.textContent = actionLabel;
   deleteForm.onsubmit = event => {
-    if (event.submitter?.value !== 'delete') return;
+    if (event.submitter !== deleteConfirm) return;
     event.preventDefault();
     deleteDialog.close();
-    void deleteProducts(products);
+    void apply();
   };
   deleteDialog.showModal();
+}
+
+function requestDeletion(products) {
+  if (!products.length) return;
+  const multiple = products.length > 1;
+  const description = multiple ? products.length + ' selected products' : '"' + products[0].title + '"';
+  confirmRemoval(
+    multiple ? 'Delete selected products?' : 'Delete product?',
+    'Delete ' + description + " from this browser's draft catalog?",
+    'Delete',
+    () => deleteProducts(products),
+  );
+}
+
+function requestCategoryRemoval(id, label) {
+  confirmRemoval(
+    'Remove category?',
+    'Remove "' + label + '" from the draft catalog? Its products will stay in the catalog. Products with no remaining category will become Uncategorized.',
+    'Remove category',
+    async () => {
+      busy = true;
+      let error = '';
+      try {
+        await saveChanges([], { id, removed: true });
+      } catch {
+        error = 'Could not remove the category. Try again.';
+      } finally {
+        busy = false;
+        renderCategoryOverview();
+        render();
+        if (error) showStatus(categoriesStatus, error);
+        addCategory.focus({ preventScroll: true });
+      }
+    },
+  );
 }
 
 async function deleteProducts(products) {
@@ -297,6 +367,7 @@ async function deleteProducts(products) {
     await saveChanges(products.map(({ id }) => draftIds.has(id) ? id : { id, removed: true }));
     products.forEach(({ id }) => selected.delete(id));
     busy = false;
+    renderCategoryOverview();
     render();
   } catch {
     busy = false;
@@ -305,6 +376,59 @@ async function deleteProducts(products) {
   }
 }
 deleteSelected.addEventListener('click', () => requestDeletion(shown.filter(product => selected.has(product.id))));
+
+function readNewCategory(input, feedback) {
+  const label = input.value.trim().replace(/\s+/g, ' ');
+  if (!label || label.length > input.maxLength) {
+    showStatus(feedback, 'Enter a category name up to 50 characters.');
+    input.focus();
+    return;
+  }
+  const normalize = name => name.normalize('NFKC').toLowerCase();
+  const key = normalize(label);
+  if (['all', 'uncategorized'].includes(key) || [...categories.values()].some(name => normalize(name) === key)) {
+    showStatus(feedback, 'That category name is already in use. Choose a different name.');
+    input.focus();
+    return;
+  }
+
+  // A fresh ID keeps old assignments detached when a removed name is reused.
+  const usedIds = new Set([...publishedCategories.map(([id]) => id), ...draftCategories.map(({ id }) => id)]);
+  const baseId = 'draft-category-' + key;
+  let id = baseId;
+  for (let suffix = 2; usedIds.has(id); suffix++) id = baseId + '-' + suffix;
+  return { id, label };
+}
+
+addCategory.addEventListener('click', () => {
+  if (busy) return;
+  categoryForm.reset();
+  showStatus(categoryFormStatus, '');
+  categoryDialog.showModal();
+});
+page.querySelector('[data-cancel-category]').addEventListener('click', () => categoryDialog.close());
+
+categoryForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy) return;
+  const newCategory = readNewCategory(categoryForm.elements.label, categoryFormStatus);
+  if (!newCategory) return;
+
+  busy = true;
+  categorySubmit.disabled = true;
+  showStatus(categoryFormStatus, '');
+  try {
+    await saveChanges([], newCategory);
+    categoryDialog.close();
+  } catch {
+    showStatus(categoryFormStatus, 'Could not save the new category. Check the name and try again.');
+  } finally {
+    busy = false;
+    categorySubmit.disabled = false;
+    renderCategoryOverview();
+    render();
+  }
+});
 
 function updateNewCategoryField() {
   const creating = productCategory.value === newCategoryOption;
@@ -336,21 +460,9 @@ form.addEventListener('submit', async event => {
   let selectedCategory = data.get('category');
   let newCategory;
   if (selectedCategory === newCategoryOption) {
-    const label = newCategoryInput.value.trim().replace(/\s+/g, ' ');
-    if (!label || label.length > newCategoryInput.maxLength) {
-      showStatus(formStatus, 'Enter a category name up to 50 characters.');
-      newCategoryInput.focus();
-      return;
-    }
-    const normalize = name => name.normalize('NFKC').toLowerCase();
-    const key = normalize(label);
-    if (key === 'all' || [...categories.values()].some(name => normalize(name) === key)) {
-      showStatus(formStatus, 'That category name is already in use. Choose a different name.');
-      newCategoryInput.focus();
-      return;
-    }
-    selectedCategory = 'draft-category-' + key;
-    newCategory = { id: selectedCategory, label };
+    newCategory = readNewCategory(newCategoryInput, formStatus);
+    if (!newCategory) return;
+    selectedCategory = newCategory.id;
   }
   const photo = data.get('photo');
   if (!title || (!newCategory && !categories.has(selectedCategory)) || !photo?.size) {
@@ -379,6 +491,7 @@ form.addEventListener('submit', async event => {
   } finally {
     busy = false;
     form.querySelector('[type="submit"]').disabled = false;
+    renderCategoryOverview();
     render();
   }
 });

@@ -149,9 +149,10 @@ import { products } from '../lib/content';
 
   window.addEventListener('message', (event) => {
     if (event.source !== window.parent || event.origin !== parentOrigin) return;
-    const { type, removed, added, categories: draftCategories } = event.data ?? {};
+    const { type, removed, added, categories: draftCategories, removedCategories } = event.data ?? {};
     if (type !== 'marfs-catalog-drafts' || !Array.isArray(removed) || !Array.isArray(added)) return;
-    const categories = new Map(publishedCategories);
+    const deletedCategories = new Set(Array.isArray(removedCategories) ? removedCategories : []);
+    const categories = new Map(publishedCategories.filter(([id]) => !deletedCategories.has(id)));
     if (Array.isArray(draftCategories)) {
       for (const category of draftCategories) {
         if (typeof category?.id !== 'string' || !category.id.startsWith('draft-category-') ||
@@ -160,17 +161,21 @@ import { products } from '../lib/content';
         categories.set(category.id, category.label);
       }
     }
-    const active = published.filter(entry => !removed.includes(productId(entry)));
+    const active = published.filter(entry => !removed.includes(productId(entry))).map(entry => ({
+      ...entry,
+      categories: entry.categories.filter(id => !deletedCategories.has(id)),
+    }));
     const currentUrls: string[] = [];
     for (const draft of added) {
       if (!draft || typeof draft.id !== 'string' || typeof draft.title !== 'string' ||
-          !Array.isArray(draft.categories) || !draft.categories.length ||
-          !draft.categories.every((id: unknown) => typeof id === 'string' && categories.has(id)) ||
+          !Array.isArray(draft.categories) ||
+          !draft.categories.every((id: unknown) => typeof id === 'string') ||
           !(draft.photo instanceof Blob) || !imageTypes.has(draft.photo.type)) continue;
       const image = URL.createObjectURL(draft.photo);
       currentUrls.push(image);
       active.push({
-        id: draft.id, title: draft.title, categories: draft.categories, kind: 'product',
+        id: draft.id, title: draft.title, kind: 'product',
+        categories: draft.categories.filter((id: string) => categories.has(id)),
         description: typeof draft.description === 'string' ? draft.description : undefined,
         image, thumbnail: image,
       });

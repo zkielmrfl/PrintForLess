@@ -57,6 +57,8 @@
   gap: .55rem;
 }
 
+.products-category-counts { display: contents; }
+
 .products-category-metrics .overview-metric {
   aspect-ratio: auto;
   min-block-size: 5rem;
@@ -82,8 +84,50 @@
 }
 
 .products-category-metrics dd {
+  position: relative;
+  min-block-size: 2.45rem;
   font-size: clamp(1.5rem, 28cqw, 2.15rem);
 }
+
+.products-category-metrics dd:has(.products-category-remove) {
+  padding-inline: .2rem 1.6rem;
+}
+
+.products-category-remove {
+  position: absolute;
+  inset-inline-end: .18rem;
+  inset-block-end: .18rem;
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 1px solid #f3a6a744;
+  border-radius: 50%;
+  background: #41292c;
+  color: var(--logout);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.products-category-remove:not(:disabled):hover { background: #64353c; }
+.products-category-remove:focus-visible { outline-offset: 0; }
+.products-category-remove:disabled { opacity: .55; cursor: default; }
+
+.products-category-metrics .products-add-category {
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 5rem;
+  gap: .27rem;
+  padding: .4rem .2rem;
+  border-color: #c3edaa59;
+  color: var(--selected);
+  font-size: .75rem;
+  text-align: center;
+}
+
+.products-add-category span { font-size: 1.7rem; line-height: 1; }
 
 .products-category-chart {
   container-type: inline-size;

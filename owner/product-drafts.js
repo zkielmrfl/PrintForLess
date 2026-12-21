@@ -38,14 +38,18 @@ export async function readDrafts() {
   });
 }
 
-export async function updateDrafts(changes, newCategory) {
+export async function updateDrafts(changes, categoryChange) {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(['drafts', 'categories'], 'readwrite');
     const store = transaction.objectStore('drafts');
     transaction.oncomplete = resolve;
     transaction.onabort = () => reject(transaction.error);
-    if (newCategory) transaction.objectStore('categories').put(newCategory);
+    if (categoryChange) {
+      const categories = transaction.objectStore('categories');
+      if (categoryChange.removed) categories.put(categoryChange);
+      else categories.add(categoryChange);
+    }
     for (const change of changes) {
       if (typeof change === 'string') store.delete(change);
       else store.put(change);

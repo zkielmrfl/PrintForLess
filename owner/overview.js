@@ -23,8 +23,9 @@ export function createSwatch(color) {
   return swatch;
 }
 
-export function renderMetrics(list, metrics, { colorHeaders = false } = {}) {
-  const cards = metrics.map(({ label, count, color }) => {
+export function renderMetrics(list, metrics, { colorHeaders = false, decorate } = {}) {
+  const cards = metrics.map(entry => {
+    const { label, count, color } = entry;
     const metric = metricTemplate.content.cloneNode(true);
     const heading = metric.querySelector('dt');
     const value = metric.querySelector('dd');
@@ -32,6 +33,7 @@ export function renderMetrics(list, metrics, { colorHeaders = false } = {}) {
     value.textContent = count;
     if (colorHeaders) heading.style.setProperty('--category-color', color);
     else if (color) value.prepend(createSwatch(color));
+    decorate?.(value, entry);
     return metric;
   });
   list.replaceChildren(...cards);
