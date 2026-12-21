@@ -39,6 +39,7 @@ const deleteHeading = deleteDialog.querySelector('[data-delete-heading]');
 const deleteMessage = deleteDialog.querySelector('[data-delete-message]');
 const deleteConfirm = deleteDialog.querySelector('[data-delete-confirm]');
 const newCategoryOption = '__add_category__';
+const uncategorizedId = '__uncategorized__';
 const rowTemplate = document.getElementById('owner-product-row');
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -57,6 +58,7 @@ let storageReady = false;
 let busy = false;
 let timeout;
 let previewHeight;
+let setPieCategory;
 
 function showStatus(element, message) {
   element.textContent = message;
@@ -70,6 +72,10 @@ function draftProducts() {
     ...product,
     categories: product.categories.filter(id => !removedCategoryIds.has(id)),
   }));
+}
+
+function isUncategorized(product) {
+  return !product.categories.some(id => categories.has(id));
 }
 
 function customCategoryColor(id) {
@@ -95,7 +101,7 @@ function renderCategoryOverview() {
     for (const id of assigned) metrics.get(id).count++;
   }
   const entries = [...metrics.values()];
-  if (uncategorized) entries.push({ label: 'Uncategorized', count: uncategorized, color: '#a4adb0' });
+  if (uncategorized) entries.push({ id: uncategorizedId, label: 'Uncategorized', count: uncategorized, color: '#a4adb0' });
 
   const compareNames = (a, b) => collator.compare(a.label, b.label);
   switch (categorySort.value) {
@@ -121,16 +127,22 @@ function renderCategoryOverview() {
   categoryCountNote.hidden = !hasMultipleCategories;
   showStatus(categoriesStatus, products.length ? '' : 'No products to chart.');
   renderMetrics(categoryMetrics, entries, { colorHeaders: true, decorate: addRemoveCategoryButton });
-  renderPie(categoryChart, entries, 'product');
+  setPieCategory = renderPie(categoryChart, entries, 'product', {
+    selectedId: category.value,
+    onSelect: id => {
+      if (category.disabled || category.value === id) return;
+      category.value = id;
+      applyCategoryFilter();
+    },
+  });
 }
 
 function addRemoveCategoryButton(value, { id, label }) {
-  if (!id) return;
+  if (!categories.has(id)) return;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'products-category-remove';
   button.dataset.removeCategory = id;
-  button.textContent = '\u00d7';
   button.setAttribute('aria-label', 'Remove category ' + label);
   button.disabled = !storageReady || busy;
   button.addEventListener('click', () => requestCategoryRemoval(id, label));
@@ -148,9 +160,13 @@ function updateSelection() {
 
 function render() {
   const products = draftProducts();
-  const labels = product => product.categories.map(id => categories.get(id) ?? id).join(', ');
+  const labels = product => isUncategorized(product)
+    ? 'Uncategorized'
+    : product.categories.map(id => categories.get(id) ?? id).join(', ');
   const compareNames = (a, b) => collator.compare(a.title, b.title);
-  shown = products.filter(product => !category.value || product.categories.includes(category.value));
+  const filter = category.value;
+  shown = !filter ? products : products.filter(product =>
+    filter === uncategorizedId ? isUncategorized(product) : product.categories.includes(filter));
   shown.sort((a, b) => {
     if (sort.value === 'category') return collator.compare(labels(a), labels(b)) || compareNames(a, b);
     return sort.value === 'name-desc' ? compareNames(b, a) : compareNames(a, b);
@@ -183,6 +199,7 @@ function render() {
   category.disabled = !ready || busy;
   add.disabled = !ready || !storageReady || busy;
   updateSelection();
+  setPieCategory?.(category.value);
 }
 
 function updatePreview() {
@@ -218,8 +235,10 @@ function updateCategoryOptions() {
     category.add(new Option(label, id));
     productCategory.add(new Option(label, id));
   }
+  if (draftProducts().some(isUncategorized)) category.add(new Option('Uncategorized', uncategorizedId));
   productCategory.add(new Option('+ Add new category', newCategoryOption));
-  category.value = categories.has(filterValue) ? filterValue : '';
+  category.value = filterValue;
+  if (category.selectedIndex === -1) category.value = '';
   productCategory.value = categories.has(formValue) || formValue === newCategoryOption ? formValue : '';
   updateNewCategoryField();
 }
@@ -287,11 +306,13 @@ toggle.addEventListener('click', () => {
   updatePreview();
 });
 
-categorySort.addEventListener('change', renderCategoryOverview);
-category.addEventListener('change', () => {
+function applyCategoryFilter() {
   selected.clear();
   render();
-});
+}
+
+categorySort.addEventListener('change', renderCategoryOverview);
+category.addEventListener('change', applyCategoryFilter);
 sort.addEventListener('change', render);
 selectAll.addEventListener('change', () => {
   selected.clear();
@@ -445,7 +466,7 @@ productCategory.addEventListener('change', () => {
 
 add.addEventListener('click', () => {
   form.reset();
-  productCategory.value = category.value;
+  productCategory.value = categories.has(category.value) ? category.value : '';
   updateNewCategoryField();
   showStatus(formStatus, '');
   dialog.showModal();

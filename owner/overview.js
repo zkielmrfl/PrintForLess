@@ -44,7 +44,7 @@ const percentFormat = new Intl.NumberFormat('en', { style: 'percent', maximumFra
 
 const pieEvents = new WeakMap();
 
-export function renderPie(chart, entries, unit = 'item') {
+export function renderPie(chart, entries, unit = 'item', { selectedId, onSelect } = {}) {
   const pie = chart.querySelector('.overview-pie');
   const plot = chart.querySelector('[data-pie-plot]');
   const labels = plot?.querySelector('[data-pie-callouts]');
@@ -55,6 +55,7 @@ export function renderPie(chart, entries, unit = 'item') {
   leaders?.replaceChildren();
   plot?.style.removeProperty('--callout-stack-height');
   pie.style.removeProperty('--pie');
+  pie.classList.toggle('products-pie-selectable', Boolean(onSelect));
   const visibleEntries = entries.filter(({ count }) => count > 0);
   const total = visibleEntries.reduce((sum, entry) => sum + entry.count, 0);
   if (!total) return;
@@ -65,14 +66,20 @@ export function renderPie(chart, entries, unit = 'item') {
 
   const controls = pieInteractionTemplate.content.cloneNode(true);
   const raised = controls.querySelector('.overview-pie-raised');
+  const selection = onSelect ? raised.cloneNode() : null;
+  if (selection) {
+    selection.classList.add('products-pie-selection');
+    controls.prepend(selection);
+  }
   const tooltip = controls.querySelector('.overview-pie-tooltip');
   const tooltipName = tooltip.querySelector('strong');
   const tooltipDetails = tooltip.querySelector('span');
   const stops = [];
   let cumulative = 0;
   let active = null;
+  let selectedSlice = null;
 
-  const slices = visibleEntries.map(({ label, count, color }) => {
+  const slices = visibleEntries.map(({ id, label, count, color }) => {
     const start = cumulative / total;
     cumulative += count;
     const end = cumulative / total;
@@ -97,11 +104,12 @@ export function renderPie(chart, entries, unit = 'item') {
     button.textContent = percentage;
     const description = [label, percentage, countLabel].join(', ');
     button.setAttribute('aria-label', description);
+    if (onSelect) button.setAttribute('aria-pressed', 'false');
     button.style.setProperty('--label-x', 50 + x * 36 + '%');
     button.style.setProperty('--label-y', 50 + y * 36 + '%');
 
     const slice = {
-      button, label, end, x, y,
+      id, button, label, end, x, y,
       details: percentage + ' \u00b7 ' + countLabel,
       fill: 'conic-gradient(transparent 0% ' + from + ', ' + stop + ', transparent ' + to + ' 100%)',
       liftX: x * 7 + 'px',
@@ -110,7 +118,7 @@ export function renderPie(chart, entries, unit = 'item') {
     button.style.setProperty('--lift-x', slice.liftX);
     button.style.setProperty('--lift-y', slice.liftY);
     button.addEventListener('focus', () => showSlice(slice));
-    button.addEventListener('click', () => showSlice(slice));
+    button.addEventListener('click', () => activateSlice(slice));
 
     if (labels && leaders) {
       const callout = document.createElement('button');
@@ -120,11 +128,12 @@ export function renderPie(chart, entries, unit = 'item') {
       callout.dataset.side = x < 0 ? 'left' : 'right';
       callout.textContent = label;
       callout.setAttribute('aria-label', description);
+      if (onSelect) callout.setAttribute('aria-pressed', 'false');
       callout.addEventListener('pointerenter', event => {
         if (event.pointerType === 'mouse') showSlice(slice);
       });
       callout.addEventListener('focus', () => showSlice(slice));
-      callout.addEventListener('click', () => showSlice(slice));
+      callout.addEventListener('click', () => activateSlice(slice));
       labels.append(callout);
       leaders.append(leader);
       slice.callout = callout;
@@ -146,22 +155,51 @@ export function renderPie(chart, entries, unit = 'item') {
     positionCallouts(plot, pie, slices);
   }
 
+  function activateSlice(slice) {
+    showSlice(slice);
+    onSelect?.(slice.id);
+  }
+
+  function paintSlice(layer, slice) {
+    layer.hidden = !slice;
+    if (!slice) return;
+    layer.style.setProperty('--slice-fill', slice.fill);
+    layer.style.setProperty('--lift-x', slice.liftX);
+    layer.style.setProperty('--lift-y', slice.liftY);
+  }
+
+  function markSelected(slice, pressed) {
+    if (!slice) return;
+    for (const button of [slice.button, slice.callout]) {
+      button?.setAttribute('aria-pressed', String(pressed));
+      button?.toggleAttribute('data-selected', pressed);
+    }
+    slice.leader?.toggleAttribute('data-selected', pressed);
+  }
+
+  function setSelected(id) {
+    const next = id ? slices.find(slice => slice.id === id) ?? null : null;
+    if (!selection || next === selectedSlice) return;
+    markSelected(selectedSlice, false);
+    selectedSlice = next;
+    markSelected(selectedSlice, true);
+    paintSlice(selection, selectedSlice);
+    paintSlice(raised, active === selectedSlice ? null : active);
+  }
+
   function showSlice(slice) {
     if (active === slice) return;
     active?.button.removeAttribute('data-active');
     active?.callout?.removeAttribute('data-active');
     active?.leader?.removeAttribute('data-active');
     active = slice;
-    raised.hidden = !slice;
+    paintSlice(raised, slice === selectedSlice ? null : slice);
     tooltip.hidden = !slice;
     if (!slice) return;
 
     slice.button.setAttribute('data-active', '');
     slice.callout?.setAttribute('data-active', '');
     slice.leader?.setAttribute('data-active', '');
-    raised.style.setProperty('--slice-fill', slice.fill);
-    raised.style.setProperty('--lift-x', slice.liftX);
-    raised.style.setProperty('--lift-y', slice.liftY);
     tooltipName.textContent = slice.label;
     tooltipDetails.textContent = slice.details;
     positionTooltip(slice.button);
@@ -207,6 +245,14 @@ export function renderPie(chart, entries, unit = 'item') {
     return slices.find(({ end }) => turn < end) ?? null;
   }
 
+  if (onSelect) {
+    setSelected(selectedId);
+    pie.addEventListener('click', event => {
+      if (event.target !== pie) return;
+      const slice = sliceAt(event);
+      if (slice) activateSlice(slice);
+    }, options);
+  }
   pie.addEventListener('pointermove', event => {
     if (event.pointerType === 'mouse') showSlice(sliceAt(event));
   }, options);
@@ -228,6 +274,8 @@ export function renderPie(chart, entries, unit = 'item') {
   document.addEventListener('pointerdown', event => {
     if (!chart.contains(event.target)) showSlice(null);
   }, options);
+
+  return setSelected;
 }
 
 function positionCallouts(plot, pie, slices) {
