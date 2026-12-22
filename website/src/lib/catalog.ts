@@ -49,7 +49,13 @@ function mountPortraitWall(
 
 export function mountCatalog(
   root: HTMLElement,
-  onReady?: (items: CatalogEntry[], categories: [string, string][]) => void,
+  {
+    onReady,
+    onCategoryChange,
+  }: {
+    onReady?: (items: CatalogEntry[], categories: [string, string][]) => void;
+    onCategoryChange?: (id: string) => void;
+  } = {},
 ) {
   const isHome = root.dataset.catalog === 'home';
   const search = root.querySelector<HTMLFormElement>('[data-product-search]');
@@ -189,6 +195,13 @@ export function mountCatalog(
     else message.textContent = 'Photos of Marfs’ work will appear here as they’re added.';
   }
 
+  function setCategory(id: string) {
+    if (id === active || (id && !buttons().some(button => button.dataset.category === id))) return false;
+    active = id;
+    render();
+    return true;
+  }
+
   function replaceCategories(labels: [string, string][]) {
     if (!filters) return;
     const previous = buttons();
@@ -259,14 +272,13 @@ export function mountCatalog(
   }
   filters?.addEventListener('click', (event) => {
     const button = event.target instanceof Element ? event.target.closest('button[data-category]') : null;
-    if (!(button instanceof HTMLButtonElement) || button.dataset.category === active) return;
-    active = button.dataset.category ?? '';
-    render();
+    if (!(button instanceof HTMLButtonElement)) return;
+    const id = button.dataset.category ?? '';
+    if (setCategory(id)) onCategoryChange?.(id);
   });
 
   reset?.addEventListener('click', () => {
-    active = '';
-    render();
+    if (setCategory('')) onCategoryChange?.('');
     buttons()[0]?.focus();
   });
   retry.addEventListener('click', load);
@@ -290,10 +302,13 @@ export function mountCatalog(
     publishCatalogData();
   }
 
-  return (next: CatalogEntry[], labels?: [string, string][]) => {
-    if (dialog.open) dialog.close();
-    if (labels) replaceCategories(labels);
-    items = next;
-    render();
+  return {
+    setCategory,
+    replaceProducts(next: CatalogEntry[], labels?: [string, string][]) {
+      if (dialog.open) dialog.close();
+      if (labels) replaceCategories(labels);
+      items = next;
+      render();
+    },
   };
 }

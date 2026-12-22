@@ -137,19 +137,29 @@ import { products } from '../lib/content';
   }
 
   const productId = (entry: CatalogEntry) => entry.id ?? entry.image;
-  const replaceProducts = mountCatalog(catalog, (entries, labels) => {
-    published = entries;
-    publishedCategories = labels;
-    send({
-      type: 'marfs-catalog-data',
-      categories: labels,
-      products: entries.map(entry => ({ id: productId(entry), title: entry.title, categories: entry.categories })),
-    });
+  const { setCategory, replaceProducts } = mountCatalog(catalog, {
+    onReady(entries, labels) {
+      published = entries;
+      publishedCategories = labels;
+      send({
+        type: 'marfs-catalog-data',
+        categories: labels,
+        products: entries.map(entry => ({ id: productId(entry), title: entry.title, categories: entry.categories })),
+      });
+    },
+    onCategoryChange(id) {
+      send({ type: 'marfs-catalog-category-change', id });
+    },
   });
 
   window.addEventListener('message', (event) => {
     if (event.source !== window.parent || event.origin !== parentOrigin) return;
-    const { type, removed, added, categories: draftCategories, removedCategories, fallbackCategory } = event.data ?? {};
+    const message = event.data ?? {};
+    if (message.type === 'marfs-catalog-category' && typeof message.id === 'string') {
+      setCategory(message.id);
+      return;
+    }
+    const { type, removed, added, categories: draftCategories, removedCategories, fallbackCategory } = message;
     if (type !== 'marfs-catalog-drafts' || !Array.isArray(removed) || !Array.isArray(added)) return;
     const deletedCategories = new Set(Array.isArray(removedCategories) ? removedCategories : []);
     const categories = new Map(publishedCategories.filter(([id]) => !deletedCategories.has(id)));

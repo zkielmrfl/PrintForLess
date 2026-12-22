@@ -204,6 +204,7 @@ function render() {
     button.disabled = category.disabled;
   }
   setPieCategory?.(filter);
+  sendPreviewCategory();
 }
 
 function updatePreview() {
@@ -212,6 +213,14 @@ function updatePreview() {
   frame.hidden = !opened || !ready;
   previewStatus.hidden = ready;
   if (previewHeight) frame.style.height = previewHeight + 'px';
+}
+
+function sendPreviewCategory() {
+  if (!ready) return;
+  frame.contentWindow.postMessage({
+    type: 'marfs-catalog-category',
+    id: category.value,
+  }, catalogUrl.origin);
 }
 
 function sendDrafts() {
@@ -291,6 +300,10 @@ window.addEventListener('message', async event => {
     updatePreview();
     return;
   }
+  if (message?.type === 'marfs-catalog-category-change' && typeof message.id === 'string') {
+    if (!selectCategory(message.id)) sendPreviewCategory();
+    return;
+  }
   if (message?.type !== 'marfs-catalog-data' || !Array.isArray(message.products) || !Array.isArray(message.categories)) return;
 
   clearTimeout(timeout);
@@ -304,6 +317,7 @@ window.addEventListener('message', async event => {
   } catch {
     storageReady = false;
     updateCategoryOptions();
+    sendDrafts();
     render();
     showStatus(status, 'Draft storage is unavailable. Close any other Owner dashboard tabs and reload.');
   }
@@ -319,9 +333,10 @@ toggle.addEventListener('click', () => {
 });
 
 function selectCategory(id) {
-  if (!ready || busy || category.value === id) return;
+  if (!ready || busy || category.value === id || (id && !categories.has(id))) return false;
   category.value = id;
   applyCategoryFilter();
+  return true;
 }
 
 function applyCategoryFilter() {
