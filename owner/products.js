@@ -123,18 +123,24 @@ function renderCategoryOverview() {
   categoryChart.hidden = !products.length;
   categoryCountNote.hidden = !hasMultipleCategories;
   showStatus(categoriesStatus, products.length ? '' : 'No products to chart.');
-  renderMetrics(categoryMetrics, entries, { colorHeaders: true, decorate: addRemoveCategoryButton });
+  renderMetrics(categoryMetrics, entries, { colorHeaders: true, decorate: addCategoryCardControls });
   setPieCategory = renderPie(categoryChart, entries, 'product', {
     selectedId: category.value,
-    onSelect: id => {
-      if (category.disabled || category.value === id) return;
-      category.value = id;
-      applyCategoryFilter();
-    },
+    onSelect: selectCategory,
   });
 }
 
-function addRemoveCategoryButton(value, { id, label }) {
+function addCategoryCardControls(value, { id, label }) {
+  const selectButton = document.createElement('button');
+  selectButton.type = 'button';
+  selectButton.className = 'products-category-select';
+  selectButton.dataset.selectCategory = id;
+  selectButton.setAttribute('aria-label', 'Show products in ' + label);
+  selectButton.setAttribute('aria-pressed', String(category.value === id));
+  selectButton.disabled = !ready || busy;
+  selectButton.addEventListener('click', () => selectCategory(id));
+  value.append(selectButton);
+
   if (id === othersCategory.id) return;
   const button = document.createElement('button');
   button.type = 'button';
@@ -193,7 +199,11 @@ function render() {
   category.disabled = !ready || busy;
   add.disabled = !ready || !storageReady || busy;
   updateSelection();
-  setPieCategory?.(category.value);
+  for (const button of categoryMetrics.querySelectorAll('[data-select-category]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.selectCategory === filter));
+    button.disabled = category.disabled;
+  }
+  setPieCategory?.(filter);
 }
 
 function updatePreview() {
@@ -307,6 +317,12 @@ toggle.addEventListener('click', () => {
   toggle.textContent = (opened ? 'Hide' : 'View') + ' Browse Products';
   updatePreview();
 });
+
+function selectCategory(id) {
+  if (!ready || busy || category.value === id) return;
+  category.value = id;
+  applyCategoryFilter();
+}
 
 function applyCategoryFilter() {
   selected.clear();
