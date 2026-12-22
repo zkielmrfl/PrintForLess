@@ -1,24 +1,92 @@
+import { readHighlightDrafts, updateHighlightDrafts } from './product-drafts.js';
 import { renderMetrics, renderPie, sampleServiceHighlights, sortMetrics } from './overview.js';
 
-const panel = document.querySelector('[data-services-overview]');
+const page = document.getElementById('services');
+const panel = page.querySelector('[data-services-overview]');
 const sort = panel.querySelector('[data-service-sort]');
 const metrics = panel.querySelector('[data-service-metrics]');
 const chart = panel.querySelector('[data-service-chart]');
-const total = sampleServiceHighlights.reduce((sum, service) => sum + service.count, 0);
+const total = panel.querySelector('[data-service-total]');
+const filter = page.querySelector('[data-photo-service]');
+const photoSort = page.querySelector('[data-photo-sort]');
+const photoList = page.querySelector('[data-photo-list]');
+const photoCount = page.querySelector('[data-photo-count]');
+const selectAll = page.querySelector('[data-select-photos]');
+const deleteSelected = page.querySelector('[data-delete-photos]');
+const sourceStatus = page.querySelector('[data-photo-source-status]');
+const retry = page.querySelector('[data-retry-photos]');
+const status = page.querySelector('[data-photo-status]');
+const add = page.querySelector('[data-add-photo]');
+const dialog = page.querySelector('[data-photo-dialog]');
+const form = page.querySelector('[data-add-photo-form]');
+const formStatus = page.querySelector('[data-photo-form-status]');
+const submit = form.querySelector('[type="submit"]');
+const deleteDialog = page.querySelector('[data-delete-photo-dialog]');
+const deleteHeading = page.querySelector('[data-delete-photo-heading]');
+const deleteMessage = page.querySelector('#delete-photo-message');
+const cardTemplate = document.getElementById('owner-service-photo');
 
-let selectedId = '';
+const services = new Map(sampleServiceHighlights.map(service => [service.id, service]));
+const names = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif']);
+const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+const catalogOrigin = document.querySelector('[data-owner-products]').dataset.catalogOrigin;
+const sourceUrl = new URL('/service-highlights.json', catalogOrigin || (local ? 'http://127.0.0.1:4321' : location.origin));
+
+for (const { id, label } of services.values()) {
+  filter.add(new Option(label, id));
+  form.elements.service.add(new Option(label, id));
+}
+
+let published = [];
+let drafts = [];
+let photos = [];
+let shown = [];
+let loading = false;
+let started = false;
+let sourceReady = false;
+let storageReady = false;
+let busy = false;
+let pendingRemoval = [];
 let setPieService;
+const selected = new Set();
+const photoUrls = new Map();
+
+function showStatus(element, message) {
+  element.textContent = message;
+  element.hidden = !message;
+}
+
+function highlightCount(count) {
+  return count + (count === 1 ? ' highlight' : ' highlights');
+}
+
+function updateOverviewSelection() {
+  for (const button of metrics.querySelectorAll('[data-select-service]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.selectService === filter.value));
+  }
+  setPieService?.(filter.value);
+}
 
 function selectService(id) {
-  selectedId = selectedId === id ? '' : id;
-  for (const button of metrics.querySelectorAll('[data-select-service]')) {
-    button.setAttribute('aria-pressed', String(button.dataset.selectService === selectedId));
-  }
-  setPieService(selectedId);
+  setServiceFilter(filter.value === id ? '' : id);
+}
+
+function setServiceFilter(id) {
+  if (id !== filter.value) filter.value = id;
+  selected.clear();
+  updateOverviewSelection();
+  renderPhotos();
 }
 
 function renderOverview() {
-  const entries = sortMetrics(sampleServiceHighlights, sort.value);
+  const counts = new Map([...services.keys()].map(id => [id, 0]));
+  for (const { serviceId } of photos) counts.set(serviceId, counts.get(serviceId) + 1);
+  const entries = sortMetrics([...services.values()].map(service => ({
+    ...service, count: counts.get(service.id),
+  })), sort.value);
+  total.textContent = highlightCount(photos.length) + (sourceReady ? '' : ' \u00b7 Drafts only');
+  chart.hidden = !photos.length;
   renderMetrics(metrics, entries, {
     colorHeaders: true,
     decorate(value, { id, label }) {
@@ -26,15 +94,212 @@ function renderOverview() {
       button.type = 'button';
       button.className = 'products-category-select';
       button.dataset.selectService = id;
-      button.setAttribute('aria-label', 'Highlight ' + label + ' on the chart');
-      button.setAttribute('aria-pressed', String(id === selectedId));
+      button.setAttribute('aria-label', 'Filter highlights for ' + label);
       button.addEventListener('click', () => selectService(id));
       value.append(button);
     },
   });
-  setPieService = renderPie(chart, entries, 'highlight', { selectedId, onSelect: selectService });
+  setPieService = renderPie(chart, entries, 'highlight', { selectedId: filter.value, onSelect: selectService });
+  updateOverviewSelection();
 }
 
-panel.querySelector('[data-service-total]').textContent = total + ' highlights \u00b7 Sample data';
+function updateSelection() {
+  const canEdit = storageReady && !loading && !busy;
+  selectAll.checked = shown.length > 0 && selected.size === shown.length;
+  selectAll.indeterminate = selected.size > 0 && selected.size < shown.length;
+  selectAll.disabled = !canEdit || !shown.length;
+  deleteSelected.hidden = selected.size === 0;
+  deleteSelected.disabled = !canEdit;
+  deleteSelected.textContent = 'Delete selected (' + selected.size + ')';
+  add.disabled = !canEdit;
+  retry.disabled = loading || busy;
+  for (const control of photoList.querySelectorAll('[data-photo-check], [data-delete-photo]')) {
+    control.disabled = !canEdit;
+  }
+}
+
+function makePhotoCard(entry) {
+  const { id, serviceId, title, thumbnail } = entry;
+  const service = services.get(serviceId);
+  const photo = cardTemplate.content.cloneNode(true);
+  photo.querySelector('li').dataset.highlightId = id;
+  photo.querySelector('img').src = thumbnail;
+  photo.querySelector('[data-photo-name]').textContent = title;
+  const badge = photo.querySelector('[data-photo-badge]');
+  badge.textContent = service.label;
+  badge.style.setProperty('--service-color', service.color);
+  badge.style.setProperty('--service-ink', serviceId === 'event-booking' ? '#fff' : '#172314');
+
+  const checkbox = photo.querySelector('[data-photo-check]');
+  checkbox.checked = selected.has(id);
+  checkbox.setAttribute('aria-label', 'Select ' + title);
+  checkbox.addEventListener('change', () => {
+    if (checkbox.checked) selected.add(id);
+    else selected.delete(id);
+    updateSelection();
+  });
+
+  const remove = photo.querySelector('[data-delete-photo]');
+  remove.setAttribute('aria-label', 'Delete ' + title);
+  remove.addEventListener('click', () => requestRemoval([entry]));
+  return photo;
+}
+
+function renderPhotos() {
+  const serviceId = filter.value;
+  shown = photos.filter(photo => !serviceId || serviceId === photo.serviceId);
+  shown.sort((a, b) => {
+    const byName = names.compare(a.title, b.title);
+    if (photoSort.value === 'service') return names.compare(services.get(a.serviceId).label, services.get(b.serviceId).label) || byName;
+    return photoSort.value === 'name-desc' ? -byName : byName;
+  });
+  photoCount.textContent = serviceId ? shown.length + ' of ' + highlightCount(photos.length) : highlightCount(photos.length);
+  photoList.replaceChildren(...shown.map(makePhotoCard));
+  showStatus(status, shown.length ? '' : serviceId ? 'No photos for this service.' : 'Add a highlight photo to get started.');
+  updateSelection();
+}
+
+function renderAll() {
+  const deleted = new Set(drafts.filter(entry => entry.removed).map(entry => entry.id));
+  const uploads = drafts.filter(entry => services.has(entry.serviceId) && entry.photo instanceof Blob);
+  const kept = new Set(uploads.map(entry => entry.id));
+  for (const [id, url] of photoUrls) {
+    if (kept.has(id)) continue;
+    URL.revokeObjectURL(url);
+    photoUrls.delete(id);
+  }
+  photos = published.filter(entry => !deleted.has(entry.id)).concat(uploads.map(entry => {
+    if (!photoUrls.has(entry.id)) photoUrls.set(entry.id, URL.createObjectURL(entry.photo));
+    return { ...entry, thumbnail: photoUrls.get(entry.id) };
+  }));
+  const available = new Set(photos.filter(entry => !filter.value || entry.serviceId === filter.value).map(entry => entry.id));
+  for (const id of selected) if (!available.has(id)) selected.delete(id);
+  renderOverview();
+  renderPhotos();
+}
+
+async function loadPublishedPhotos() {
+  const response = await fetch(sourceUrl, { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error('Highlights unavailable');
+  const entries = await response.json();
+  if (!Array.isArray(entries)) throw new Error('Invalid highlights response');
+  return entries.filter(entry => typeof entry?.id === 'string' && typeof entry.title === 'string' &&
+    services.has(entry.serviceId) && typeof entry.thumbnail === 'string').map(entry => ({
+      ...entry, thumbnail: new URL(entry.thumbnail, sourceUrl).href,
+    }));
+}
+
+async function loadPhotos() {
+  loading = true;
+  updateSelection();
+  showStatus(sourceStatus, 'Loading highlights...');
+  const [source, stored] = await Promise.allSettled([loadPublishedPhotos(), readHighlightDrafts()]);
+  sourceReady = source.status === 'fulfilled';
+  storageReady = stored.status === 'fulfilled';
+  published = sourceReady ? source.value : [];
+  if (storageReady) drafts = stored.value;
+  const errors = [];
+  if (!sourceReady) errors.push('Could not load the site photos. Check that the public site is running and retry.');
+  if (!storageReady) errors.push('Draft storage is unavailable. Close any other Owner dashboard tabs and retry.');
+  showStatus(sourceStatus, errors.join(' '));
+  retry.hidden = errors.length === 0;
+  loading = false;
+  renderAll();
+}
+
 sort.addEventListener('change', renderOverview);
-renderOverview();
+filter.addEventListener('change', () => setServiceFilter(filter.value));
+photoSort.addEventListener('change', renderPhotos);
+retry.addEventListener('click', loadPhotos);
+selectAll.addEventListener('change', () => {
+  selected.clear();
+  if (selectAll.checked) shown.forEach(({ id }) => selected.add(id));
+  photoList.querySelectorAll('[data-photo-check]').forEach(checkbox => { checkbox.checked = selectAll.checked; });
+  updateSelection();
+});
+
+add.addEventListener('click', () => {
+  form.reset();
+  form.elements.service.value = filter.value;
+  showStatus(formStatus, '');
+  dialog.showModal();
+});
+page.querySelector('[data-cancel-photo]').addEventListener('click', () => {
+  if (!busy) dialog.close();
+});
+dialog.addEventListener('cancel', event => {
+  if (busy) event.preventDefault();
+});
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy || !storageReady) return;
+  const data = new FormData(form);
+  const title = data.get('title').trim();
+  const photo = data.get('photo');
+  const serviceId = data.get('service');
+  if (!title || !services.has(serviceId) || !photo.size || !imageTypes.has(photo.type)) {
+    showStatus(formStatus, 'Enter a name, choose a service, and upload a JPEG, PNG, WebP, AVIF, or GIF photo.');
+    return;
+  }
+
+  busy = true;
+  submit.disabled = true;
+  showStatus(formStatus, '');
+  updateSelection();
+  try {
+    const image = await createImageBitmap(photo);
+    image.close();
+    drafts = await updateHighlightDrafts([{ id: 'draft-' + crypto.randomUUID(), title, serviceId, photo }]);
+    if (filter.value && filter.value !== serviceId) filter.value = serviceId;
+    dialog.close();
+  } catch {
+    showStatus(formStatus, 'Could not save the photo. Check the file and try again.');
+  } finally {
+    busy = false;
+    submit.disabled = false;
+    renderAll();
+    if (!dialog.open) add.focus();
+  }
+});
+
+function requestRemoval(entries) {
+  if (!entries.length || busy || !storageReady || deleteDialog.open) return;
+  pendingRemoval = entries;
+  const multiple = entries.length > 1;
+  deleteHeading.textContent = multiple ? 'Delete selected photos?' : 'Delete photo?';
+  const description = multiple ? entries.length + ' selected photos' : '"' + entries[0].title + '"';
+  deleteMessage.textContent = 'Delete ' + description + " from this browser's draft highlights?";
+  deleteDialog.returnValue = '';
+  deleteDialog.showModal();
+}
+
+deleteSelected.addEventListener('click', () => requestRemoval(shown.filter(({ id }) => selected.has(id))));
+deleteDialog.addEventListener('close', async () => {
+  const entries = pendingRemoval;
+  pendingRemoval = [];
+  if (deleteDialog.returnValue !== 'delete' || !entries.length) return;
+
+  busy = true;
+  updateSelection();
+  let error = '';
+  try {
+    const uploads = new Set(drafts.filter(entry => !entry.removed).map(entry => entry.id));
+    drafts = await updateHighlightDrafts(entries.map(({ id }) => uploads.has(id) ? id : { id, removed: true }));
+  } catch {
+    error = 'Could not save the deletion. Try again.';
+  } finally {
+    busy = false;
+    renderAll();
+    if (error) showStatus(status, error);
+    (photoList.querySelector('[data-delete-photo]') ?? add).focus();
+  }
+});
+
+function startServices() {
+  if (page.hidden || started) return;
+  started = true;
+  void loadPhotos();
+}
+window.addEventListener('hashchange', startServices);
+startServices();

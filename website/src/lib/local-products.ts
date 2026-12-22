@@ -135,7 +135,6 @@ function listCatalogPhotos(
     const label = names.get(category);
     return label ? [{ id: folder + '/' + filename, source, title: photoTitles[filename] ?? label, category }] : [];
   });
-
 }
 
 async function loadCatalogPhotos(
@@ -215,4 +214,3 @@ export async function loadLocalServiceHighlights() {
     thumbnail: (await optimizedPhoto(source, 256)).src,
   })));
 }
-

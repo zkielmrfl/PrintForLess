@@ -54,12 +54,13 @@ export async function updateHighlightDrafts(changes) {
   return new Promise((resolve, reject) => {
     const transaction = db.transaction('highlights', 'readwrite');
     const store = transaction.objectStore('highlights');
-    transaction.oncomplete = resolve;
-    transaction.onabort = () => reject(transaction.error);
     for (const change of changes) {
       if (typeof change === 'string') store.delete(change);
       else store.put(change);
     }
+    const highlights = store.getAll();
+    transaction.oncomplete = () => resolve(highlights.result);
+    transaction.onabort = () => reject(transaction.error);
   });
 }
 
