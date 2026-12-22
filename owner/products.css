@@ -57,6 +57,11 @@
   gap: .55rem;
 }
 
+.services-overview .products-category-metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-self: center;
+}
+
 .products-category-counts { display: contents; }
 
 .products-category-metrics .overview-metric {

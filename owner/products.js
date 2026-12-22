@@ -1,5 +1,5 @@
 import { readDrafts, updateDrafts } from './product-drafts.js';
-import { browseCategoryColors, renderMetrics, renderPie } from './overview.js';
+import { browseCategoryColors, renderMetrics, renderPie, sortMetrics } from './overview.js';
 
 const page = document.querySelector('[data-owner-products]');
 const frame = page.querySelector('[data-product-preview]');
@@ -98,23 +98,7 @@ function renderCategoryOverview() {
     if (assigned.size > 1) hasMultipleCategories = true;
     for (const id of assigned) metrics.get(id).count++;
   }
-  const entries = [...metrics.values()];
-
-  const compareNames = (a, b) => collator.compare(a.label, b.label);
-  switch (categorySort.value) {
-    case 'count-desc':
-      entries.sort((a, b) => b.count - a.count || compareNames(a, b));
-      break;
-    case 'count-asc':
-      entries.sort((a, b) => a.count - b.count || compareNames(a, b));
-      break;
-    case 'name-asc':
-      entries.sort(compareNames);
-      break;
-    case 'name-desc':
-      entries.sort((a, b) => compareNames(b, a));
-      break;
-  }
+  const entries = sortMetrics([...metrics.values()], categorySort.value);
 
   categorySort.disabled = entries.length < 2;
   categoryTotal.textContent = products.length + (products.length === 1 ? ' product' : ' products');

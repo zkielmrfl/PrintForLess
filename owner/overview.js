@@ -13,6 +13,26 @@ export const browseCategoryColors = new Map([
   ['school', '#dae7cf'],
 ]);
 
+export const sampleServiceHighlights = [
+  { id: 'event-booking', label: 'Event Booking', count: 8, color: '#287353' },
+  { id: 'bulk-and-custom-orders', label: 'Bulk & Custom Orders', count: 6, color: '#8dc38c' },
+  { id: 'school-supplies', label: 'School Supplies', count: 10, color: '#c6e27e' },
+  { id: 'portrait-prints', label: 'Portrait Prints', count: 7, color: '#e8e5c6' },
+];
+
+const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+const compareNames = (a, b) => collator.compare(a.label, b.label);
+const metricSorts = {
+  'count-desc': (a, b) => b.count - a.count || compareNames(a, b),
+  'count-asc': (a, b) => a.count - b.count || compareNames(a, b),
+  'name-asc': compareNames,
+  'name-desc': (a, b) => compareNames(b, a),
+};
+
+export function sortMetrics(entries, order) {
+  return Object.hasOwn(metricSorts, order) ? entries.toSorted(metricSorts[order]) : entries;
+}
+
 const metricTemplate = document.getElementById('metric-template');
 
 export function createSwatch(color) {

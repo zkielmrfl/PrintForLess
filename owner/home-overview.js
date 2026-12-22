@@ -1,4 +1,4 @@
-import { browseCategoryColors, createSwatch, renderMetrics, renderPie } from './overview.js';
+import { browseCategoryColors, createSwatch, renderMetrics, renderPie, sampleServiceHighlights } from './overview.js';
 
 const totalProducts = 35;
 const browseCategories = [
@@ -15,18 +15,12 @@ const browseCategories = [
   ['personalized-decor', 'Personalized Decor', 3],
   ['school', 'School', 2],
 ].map(([id, label, count]) => ({ label, count, color: browseCategoryColors.get(id) }));
-const serviceHighlights = [
-  { label: 'Event Booking', count: 8, color: '#287353' },
-  { label: 'Bulk & Custom Orders', count: 6, color: '#8dc38c' },
-  { label: 'School Supplies', count: 10, color: '#c6e27e' },
-  { label: 'Portrait Prints', count: 7, color: '#e8e5c6' },
-];
 
 const browseMetrics = [
   { label: 'Total browse products', count: totalProducts },
   { label: 'Browse categories', count: browseCategories.length },
 ];
-const serviceMetrics = serviceHighlights.map(({ label, count, color }) => ({
+const serviceMetrics = sampleServiceHighlights.map(({ label, count, color }) => ({
   label: label + ' highlights',
   count,
   color,
@@ -49,4 +43,4 @@ renderMetrics(document.querySelector('[data-overview-metrics="browse"]'), browse
 renderMetrics(document.querySelector('[data-overview-metrics="services"]'), serviceMetrics);
 renderLegend(document.querySelector('[data-overview-legend="browse"]'), browseCategories);
 renderPie(document.querySelector('[data-overview-chart="browse"]'), browseCategories);
-renderPie(document.querySelector('[data-overview-chart="services"]'), serviceHighlights);
+renderPie(document.querySelector('[data-overview-chart="services"]'), sampleServiceHighlights);

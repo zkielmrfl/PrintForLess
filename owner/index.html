@@ -12,6 +12,7 @@
   <script src="./navigation.js" defer></script>
   <script src="./home-overview.js" type="module"></script>
   <script src="./products.js" type="module"></script>
+  <script src="./services-overview.js" type="module"></script>
 </head>
 <body>
   <div class="owner-layout">
@@ -262,6 +263,33 @@
       </section>
       <section class="owner-page" id="services" aria-labelledby="services-heading" hidden>
         <h1 id="services-heading">Services</h1>
+
+        <section class="overview-panel products-overview services-overview" aria-labelledby="services-overview-heading" data-services-overview>
+          <header class="products-overview-heading">
+            <div class="products-overview-title">
+              <h2 id="services-overview-heading">Overview</h2>
+              <label class="products-field products-overview-sort">
+                <span>Sort by</span>
+                <select aria-label="Sort overview services" data-service-sort>
+                  <option value="default">Service order</option>
+                  <option value="count-desc">Most highlights</option>
+                  <option value="count-asc">Fewest highlights</option>
+                  <option value="name-asc">Name A-Z</option>
+                  <option value="name-desc">Name Z-A</option>
+                </select>
+              </label>
+            </div>
+            <p class="overview-note" data-service-total></p>
+          </header>
+          <dl class="overview-metrics products-category-metrics" aria-label="Highlight count by service" data-service-metrics></dl>
+          <div class="overview-chart products-category-chart" data-service-chart>
+            <div class="products-pie-plot" data-pie-plot>
+              <div class="overview-pie" role="group" aria-label="Pie chart of highlights by service"></div>
+              <svg class="products-pie-leaders" aria-hidden="true" focusable="false" data-pie-leaders></svg>
+              <div class="products-pie-callouts" role="group" aria-label="Pie chart service labels" data-pie-callouts></div>
+            </div>
+          </div>
+        </section>
       </section>
       <section class="owner-page" id="history" aria-labelledby="history-heading" hidden>
         <h1 id="history-heading">History</h1>
