@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./sidebar.css">
   <link rel="stylesheet" href="./home.css">
   <link rel="stylesheet" href="./products.css">
+  <link rel="stylesheet" href="./services.css">
   <script src="./navigation.js" defer></script>
   <script src="./home-overview.js" type="module"></script>
   <script src="./products.js" type="module"></script>
@@ -290,6 +291,87 @@
             </div>
           </div>
         </section>
+        <section class="products-panel service-photos" aria-label="Highlight photos" data-service-photos>
+          <div class="products-toolbar">
+            <label class="products-field">
+              <span>Service</span>
+              <select data-photo-service><option value="">All</option></select>
+            </label>
+            <label class="products-field">
+              <span>Sort by</span>
+              <select data-photo-sort>
+                <option value="name-asc">A-Z</option>
+                <option value="name-desc">Z-A</option>
+                <option value="service">Service</option>
+              </select>
+            </label>
+            <button class="products-button products-button--add" type="button" data-add-photo disabled>
+              <span aria-hidden="true">+</span> Add photo
+            </button>
+            <label class="products-select-all">
+              <input type="checkbox" data-select-photos disabled>
+              <span>Select all</span>
+            </label>
+          </div>
+
+          <div class="products-list-summary">
+            <strong data-photo-count aria-live="polite">Loading highlights...</strong>
+            <button class="products-delete" type="button" data-delete-photos hidden></button>
+          </div>
+          <p class="products-note">Draft changes are saved in this browser.</p>
+          <p class="products-status" role="status" data-photo-source-status hidden></p>
+          <button class="products-button" type="button" data-retry-photos hidden>Retry</button>
+          <p class="products-status" role="status" data-photo-status hidden></p>
+          <ul class="products-list service-photo-grid" aria-label="Service highlight photos" data-photo-list></ul>
+        </section>
+
+        <template id="owner-service-photo">
+          <li class="service-photo-card">
+            <input type="checkbox" data-photo-check>
+            <img width="104" height="104" alt="" loading="lazy" decoding="async">
+            <div class="service-photo-details">
+              <strong data-photo-name></strong>
+              <span class="service-photo-badge" data-photo-badge></span>
+            </div>
+            <button class="products-delete" type="button" data-delete-photo>
+              <svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M3 6h18m-2 0-1 14H6L5 6m4 0V3h6v3M10 10v6m4-6v6" />
+              </svg>
+              <span>Delete</span>
+            </button>
+          </li>
+        </template>
+
+        <dialog class="products-dialog" aria-labelledby="add-photo-heading" data-photo-dialog>
+          <form data-add-photo-form>
+            <h2 id="add-photo-heading">Add highlight photo</h2>
+            <label class="products-field"><span>Photo name</span><input name="title" type="text" required maxlength="120" autofocus></label>
+            <label class="products-field">
+              <span>Service</span>
+              <select name="service" required><option value="">Choose a service</option></select>
+            </label>
+            <label class="products-field">
+              <span>Photo</span>
+              <input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" required>
+            </label>
+            <p class="products-status" role="status" data-photo-form-status hidden></p>
+            <div class="products-dialog-actions">
+              <button class="products-button" type="button" data-cancel-photo>Cancel</button>
+              <button class="products-button products-button--add" type="submit">Add photo</button>
+            </div>
+          </form>
+        </dialog>
+
+        <dialog class="products-dialog" role="alertdialog" aria-labelledby="delete-photo-heading" aria-describedby="delete-photo-message" data-delete-photo-dialog>
+          <form method="dialog">
+            <h2 id="delete-photo-heading" data-delete-photo-heading>Delete photo?</h2>
+            <p class="products-delete-message" id="delete-photo-message"></p>
+            <div class="products-dialog-actions">
+              <button class="products-button" type="submit" value="cancel" autofocus>Cancel</button>
+              <button class="products-button products-button--danger" type="submit" value="delete">Delete</button>
+            </div>
+          </form>
+        </dialog>
       </section>
       <section class="owner-page" id="history" aria-labelledby="history-heading" hidden>
         <h1 id="history-heading">History</h1>

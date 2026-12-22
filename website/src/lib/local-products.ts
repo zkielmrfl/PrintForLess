@@ -124,11 +124,11 @@ async function makeCatalogPhoto(
   };
 }
 
-async function loadCatalogPhotos(
+function listCatalogPhotos(
   names: ReadonlyMap<string, string>,
   categoryFor: (folder: string, filename: string) => string | undefined,
-): Promise<CatalogEntry[]> {
-  const listed = Object.entries(photos).flatMap(([path, source]) => {
+) {
+  return Object.entries(photos).flatMap(([path, source]) => {
     const [folder, filename] = path.split('/').slice(-2);
     const category = categoryFor(folder.toLowerCase().replaceAll('_', '-'), filename);
     if (!category) return [];
@@ -136,7 +136,13 @@ async function loadCatalogPhotos(
     return label ? [{ id: folder + '/' + filename, source, title: photoTitles[filename] ?? label, category }] : [];
   });
 
-  return Promise.all(listed.map(async ({ id, source, title, category }) => ({
+}
+
+async function loadCatalogPhotos(
+  names: ReadonlyMap<string, string>,
+  categoryFor: (folder: string, filename: string) => string | undefined,
+): Promise<CatalogEntry[]> {
+  return Promise.all(listCatalogPhotos(names, categoryFor).map(async ({ id, source, title, category }) => ({
     ...await makeCatalogPhoto(source, title, 'product', [category]),
     id,
   })));
@@ -148,10 +154,12 @@ export function loadLocalProducts(categoryFilter?: string) {
   });
 }
 
+function schoolCategoryFor(folder: string, filename: string) {
+  return schoolPhotoCategories.get(filename) ?? schoolFolderCategories.get(folder);
+}
+
 export function loadLocalSchoolSupplies() {
-  return loadCatalogPhotos(schoolCategoryNames, (folder, filename) => {
-    return schoolPhotoCategories.get(filename) ?? schoolFolderCategories.get(folder);
-  });
+  return loadCatalogPhotos(schoolCategoryNames, schoolCategoryFor);
 }
 
 export function loadLocalPortraitSamples() {
@@ -186,3 +194,25 @@ export async function loadLocalBulkSamples(): Promise<BulkSample[]> {
   }));
   return samples.filter(sample => sample !== undefined);
 }
+
+export async function loadLocalServiceHighlights() {
+  const byService = {
+    'event-booking': listCatalogPhotos(categoryNames, folder => folder === 'event' ? folder : undefined),
+    'bulk-and-custom-orders': bulkSampleGroups.flatMap(({ title, files }) => files.map(id => ({ id, title }))),
+    'school-supplies': listCatalogPhotos(schoolCategoryNames, schoolCategoryFor),
+    'portrait-prints': portraitSampleFiles.map(([id]) => ({ id, title: 'Portrait Print' })),
+  };
+
+  const entries = Object.entries(byService).flatMap(([serviceId, files]) => files.flatMap(({ id, title }) => {
+    const source = photos[`../../../assets/product-photos/${id}`];
+    if (!source) return [];
+    const filename = id.split('/').at(-1) ?? '';
+    return [{ id: serviceId + '/' + id, serviceId, title: photoTitles[filename] ?? title, source }];
+  }));
+
+  return Promise.all(entries.map(async ({ source, ...entry }) => ({
+    ...entry,
+    thumbnail: (await optimizedPhoto(source, 256)).src,
+  })));
+}
+

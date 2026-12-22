@@ -2,10 +2,11 @@ let database;
 
 function openDatabase() {
   database ??= new Promise((resolve, reject) => {
-    const request = indexedDB.open('marfs-owner-products', 2);
+    const request = indexedDB.open('marfs-owner-products', 3);
     request.onupgradeneeded = (event) => {
       if (event.oldVersion < 1) request.result.createObjectStore('drafts', { keyPath: 'id' });
-      request.result.createObjectStore('categories', { keyPath: 'id' });
+      if (event.oldVersion < 2) request.result.createObjectStore('categories', { keyPath: 'id' });
+      request.result.createObjectStore('highlights', { keyPath: 'id' });
     };
     request.onsuccess = () => {
       const connection = request.result;
@@ -35,6 +36,30 @@ export async function readDrafts() {
     const categories = transaction.objectStore('categories').getAll();
     transaction.oncomplete = () => resolve({ products: products.result, categories: categories.result });
     transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+export async function readHighlightDrafts() {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('highlights');
+    const highlights = transaction.objectStore('highlights').getAll();
+    transaction.oncomplete = () => resolve(highlights.result);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+export async function updateHighlightDrafts(changes) {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('highlights', 'readwrite');
+    const store = transaction.objectStore('highlights');
+    transaction.oncomplete = resolve;
+    transaction.onabort = () => reject(transaction.error);
+    for (const change of changes) {
+      if (typeof change === 'string') store.delete(change);
+      else store.put(change);
+    }
   });
 }
 

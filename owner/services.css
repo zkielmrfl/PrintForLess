@@ -1,0 +1,91 @@
+.service-photos { container-type: inline-size; }
+
+.service-photos input[type="checkbox"] {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  margin: 0;
+  flex: none;
+  accent-color: #a7df87;
+}
+
+[data-photo-service]:has(option:checked:not([value=""])) { border-color: var(--selected); }
+
+.service-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  margin-block-start: .7rem;
+}
+
+.service-photo-card {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(.55rem, 1.15cqw, .9rem);
+  min-inline-size: 0;
+  padding: clamp(.65rem, 1.15cqw, .9rem);
+  border: 1px solid #ffffff38;
+  border-radius: .85rem;
+  background: linear-gradient(152deg, #ffffff08, transparent 58%), #1b1b1b73;
+  box-shadow: inset 0 1px 1px #ffffff17, 0 .35rem .8rem #0002;
+}
+
+.service-photo-card:has(input:checked) { border-color: #c3edaa99; }
+
+.service-photo-card img {
+  inline-size: clamp(3.75rem, 8.5cqw, 6.5rem);
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: .6rem;
+  background: #17171761;
+}
+
+.service-photo-details {
+  display: grid;
+  justify-items: start;
+  gap: .35rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.service-photo-badge {
+  display: inline-block;
+  max-inline-size: 100%;
+  padding: .26rem .65rem;
+  border: 1px solid #ffffff40;
+  border-radius: 99rem;
+  background: var(--service-color);
+  color: var(--service-ink);
+  font-size: .76rem;
+  font-weight: 720;
+  text-align: center;
+}
+
+.service-photo-card .products-delete {
+  gap: .35rem;
+  padding-inline: .3rem;
+}
+
+@container (max-width: 48rem) {
+  .service-photo-card .products-delete span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@container (max-width: 34rem) {
+  .service-photo-grid { grid-template-columns: minmax(0, 1fr); }
+  .service-photos .products-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
+  }
+  .service-photos .products-toolbar .products-button { justify-self: start; }
+  .service-photos .products-select-all { max-inline-size: none; }
+  .service-photo-card .products-delete { min-inline-size: 2rem; }
+}
