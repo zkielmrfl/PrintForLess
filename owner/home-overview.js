@@ -1,4 +1,4 @@
-import { browseCategoryColors, createSwatch, renderMetrics, renderPie, sampleServiceHighlights } from './overview.js';
+import { browseCategoryColors, createSwatch, renderMetrics, renderPie } from './overview.js';
 
 const totalProducts = 35;
 const browseCategories = [
@@ -20,12 +20,6 @@ const browseMetrics = [
   { label: 'Total browse products', count: totalProducts },
   { label: 'Browse categories', count: browseCategories.length },
 ];
-const serviceMetrics = sampleServiceHighlights.map(({ label, count, color }) => ({
-  label: label + ' highlights',
-  count,
-  color,
-}));
-
 function renderLegend(legend, entries) {
   for (const { label, count, color } of entries) {
     const item = document.createElement('li');
@@ -40,7 +34,5 @@ function renderLegend(legend, entries) {
 }
 
 renderMetrics(document.querySelector('[data-overview-metrics="browse"]'), browseMetrics);
-renderMetrics(document.querySelector('[data-overview-metrics="services"]'), serviceMetrics);
 renderLegend(document.querySelector('[data-overview-legend="browse"]'), browseCategories);
 renderPie(document.querySelector('[data-overview-chart="browse"]'), browseCategories);
-renderPie(document.querySelector('[data-overview-chart="services"]'), sampleServiceHighlights);

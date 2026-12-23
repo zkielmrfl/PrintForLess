@@ -1,6 +1,11 @@
 import { readHighlightDrafts, updateHighlightDrafts } from './product-drafts.js';
-import { renderMetrics, renderPie, sampleServiceHighlights, sortMetrics } from './overview.js';
+import { renderMetrics, renderPie, sortMetrics } from './overview.js';
 
+const home = document.getElementById('home');
+const homeMetrics = home.querySelector('[data-overview-metrics="services"]');
+const homeChart = home.querySelector('[data-overview-chart="services"]');
+const homePie = homeChart.querySelector('.overview-pie');
+const homeStatus = home.querySelector('[data-home-highlights-status]');
 const page = document.getElementById('services');
 const panel = page.querySelector('[data-services-overview]');
 const sort = panel.querySelector('[data-service-sort]');
@@ -26,7 +31,12 @@ const deleteHeading = page.querySelector('[data-delete-photo-heading]');
 const deleteMessage = page.querySelector('#delete-photo-message');
 const cardTemplate = document.getElementById('owner-service-photo');
 
-const services = new Map(sampleServiceHighlights.map(service => [service.id, service]));
+const services = new Map([
+  ['event-booking', 'Event Booking', '#287353'],
+  ['bulk-and-custom-orders', 'Bulk & Custom Orders', '#8dc38c'],
+  ['school-supplies', 'School Supplies', '#c6e27e'],
+  ['portrait-prints', 'Portrait Prints', '#e8e5c6'],
+].map(([id, label, color]) => [id, { id, label, color }]));
 const names = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif']);
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -43,7 +53,6 @@ let drafts = [];
 let photos = [];
 let shown = [];
 let loading = false;
-let started = false;
 let sourceReady = false;
 let storageReady = false;
 let busy = false;
@@ -79,12 +88,26 @@ function setServiceFilter(id) {
   renderPhotos();
 }
 
-function renderOverview() {
+function highlightMetrics() {
   const counts = new Map([...services.keys()].map(id => [id, 0]));
   for (const { serviceId } of photos) counts.set(serviceId, counts.get(serviceId) + 1);
-  const entries = sortMetrics([...services.values()].map(service => ({
-    ...service, count: counts.get(service.id),
-  })), sort.value);
+  return [...services.values()].map(service => ({ ...service, count: counts.get(service.id) }));
+}
+
+function renderHomeHighlights(entries) {
+  renderMetrics(homeMetrics, entries.map(entry => ({ ...entry, label: entry.label + ' highlights' })));
+  renderPie(homeChart, entries, 'highlight');
+  homePie.hidden = photos.length === 0;
+
+  let message = '';
+  if (!sourceReady) message = 'Site photos are unavailable.';
+  else if (!storageReady) message = 'Browser drafts are unavailable.';
+  else if (!photos.length) message = 'No highlights added.';
+  showStatus(homeStatus, message);
+}
+
+function renderOverview(metricsForServices) {
+  const entries = sortMetrics(metricsForServices, sort.value);
   total.textContent = highlightCount(photos.length) + (sourceReady ? '' : ' \u00b7 Drafts only');
   chart.hidden = !photos.length;
   renderMetrics(metrics, entries, {
@@ -174,7 +197,9 @@ function renderAll() {
   }));
   const available = new Set(photos.filter(entry => !filter.value || entry.serviceId === filter.value).map(entry => entry.id));
   for (const id of selected) if (!available.has(id)) selected.delete(id);
-  renderOverview();
+  const entries = highlightMetrics();
+  renderOverview(entries);
+  renderHomeHighlights(entries);
   renderPhotos();
 }
 
@@ -193,6 +218,7 @@ async function loadPhotos() {
   loading = true;
   updateSelection();
   showStatus(sourceStatus, 'Loading highlights...');
+  showStatus(homeStatus, 'Loading highlights...');
   const [source, stored] = await Promise.allSettled([loadPublishedPhotos(), readHighlightDrafts()]);
   sourceReady = source.status === 'fulfilled';
   storageReady = stored.status === 'fulfilled';
@@ -207,7 +233,7 @@ async function loadPhotos() {
   renderAll();
 }
 
-sort.addEventListener('change', renderOverview);
+sort.addEventListener('change', () => renderOverview(highlightMetrics()));
 filter.addEventListener('change', () => setServiceFilter(filter.value));
 photoSort.addEventListener('change', renderPhotos);
 retry.addEventListener('click', loadPhotos);
@@ -296,10 +322,9 @@ deleteDialog.addEventListener('close', async () => {
   }
 });
 
-function startServices() {
-  if (page.hidden || started) return;
-  started = true;
+function startHighlights() {
+  if ((home.hidden && page.hidden) || loading || (sourceReady && storageReady)) return;
   void loadPhotos();
 }
-window.addEventListener('hashchange', startServices);
-startServices();
+window.addEventListener('hashchange', startHighlights);
+startHighlights();
