@@ -74,6 +74,35 @@
 
 .history-panel > button { justify-self: start; }
 
+.history-timeline {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.45rem);
+}
+
+.history-group {
+  display: grid;
+  gap: .65rem;
+}
+
+.history-divider {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: 0;
+  color: #e3e3e3;
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+.history-divider::after {
+  block-size: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, #ffffff4d, #ffffff13);
+  content: "";
+}
+
+.history-timeline:empty { display: none; }
+
 .history-records {
   display: grid;
   gap: .65rem;
@@ -81,8 +110,6 @@
   padding: 0;
   list-style: none;
 }
-
-.history-records:empty { display: none; }
 
 .history-record {
   display: grid;

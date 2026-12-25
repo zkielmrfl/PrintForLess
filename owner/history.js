@@ -9,6 +9,14 @@ const template = document.getElementById('owner-history-record');
 const areas = { products: 'Products', services: 'Services' };
 const actions = { add: 'Added', remove: 'Removed' };
 const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+const periods = [
+  [0, 'Today'],
+  [1, 'Yesterday'],
+  [7, 'Last week'],
+  [30, 'Last month'],
+  [365, 'Last year'],
+  [Infinity, 'Older'],
+];
 
 let records = null;
 let loadId = 0;
@@ -35,6 +43,39 @@ function makeRecord(record) {
   return card;
 }
 
+function localDay(timestamp) {
+  const date = new Date(timestamp);
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+}
+
+function renderTimeline(visible) {
+  const today = localDay(Date.now());
+  const timeline = document.createDocumentFragment();
+  const groups = new Map();
+
+  for (const record of visible) {
+    const age = today - localDay(record.timestamp);
+    const [, period] = periods.find(([lastDay]) => age <= lastDay);
+    if (!groups.has(period)) {
+      const group = document.createElement('div');
+      const heading = document.createElement('h2');
+      const cards = document.createElement('ul');
+
+      group.className = 'history-group';
+      heading.className = 'history-divider';
+      heading.textContent = period;
+      cards.className = 'history-records';
+      group.append(heading, cards);
+      timeline.append(group);
+      groups.set(period, cards);
+    }
+
+    groups.get(period).append(makeRecord(record));
+  }
+
+  list.replaceChildren(timeline);
+}
+
 function showStatus(message) {
   status.textContent = message;
   status.hidden = !message;
@@ -45,7 +86,7 @@ function render() {
 
   const area = filters.querySelector(':checked').value;
   const visible = records.filter(record => area === 'all' || record.area === area);
-  list.replaceChildren(...visible.map(makeRecord));
+  renderTimeline(visible);
   if (visible.length) showStatus('');
   else if (area === 'all') showStatus('No changes recorded yet.');
   else showStatus('No changes recorded for ' + areas[area] + '.');
