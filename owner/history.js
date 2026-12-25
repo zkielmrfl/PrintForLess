@@ -2,6 +2,8 @@ import { readHistory } from './product-drafts.js';
 
 const page = document.getElementById('history');
 const filters = page.querySelector('.history-filters');
+const search = page.querySelector('.history-search');
+const searchInput = search.elements.query;
 const list = page.querySelector('[data-history-records]');
 const status = page.querySelector('[data-history-status]');
 const retry = page.querySelector('[data-history-retry]');
@@ -20,6 +22,7 @@ const periods = [
 
 let records = null;
 let loadId = 0;
+let searchTerms = [];
 
 function recordTitle({ action, subject, title }) {
   return actions[action] + ' ' + subject + ' \u2014 ' + title;
@@ -81,13 +84,22 @@ function showStatus(message) {
   status.hidden = !message;
 }
 
+function matchesSearch(record) {
+  if (!searchTerms.length) return true;
+  const area = areas[record.area];
+  const date = dates.format(record.timestamp);
+  const text = [recordTitle(record), area, record.detail, date, record.action === 'remove' ? 'delete' : ''].join(' ').toLowerCase();
+  return searchTerms.every(term => text.includes(term));
+}
+
 function render() {
   if (!records) return;
 
   const area = filters.querySelector(':checked').value;
-  const visible = records.filter(record => area === 'all' || record.area === area);
+  const visible = records.filter(record => (area === 'all' || record.area === area) && matchesSearch(record));
   renderTimeline(visible);
   if (visible.length) showStatus('');
+  else if (searchTerms.length) showStatus('No records match your search.');
   else if (area === 'all') showStatus('No changes recorded yet.');
   else showStatus('No changes recorded for ' + areas[area] + '.');
 }
@@ -110,6 +122,18 @@ async function loadHistory() {
     retry.hidden = false;
   }
 }
+
+search.addEventListener('submit', event => {
+  event.preventDefault();
+  searchTerms = searchInput.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  render();
+});
+
+searchInput.addEventListener('input', () => {
+  if (searchInput.value || !searchTerms.length) return;
+  searchTerms = [];
+  render();
+});
 
 filters.addEventListener('change', render);
 retry.addEventListener('click', loadHistory);

@@ -388,6 +388,16 @@
               <label><input type="radio" name="history-area" value="products">Products</label>
               <label><input type="radio" name="history-area" value="services">Services</label>
             </fieldset>
+            <form class="history-search" role="search" aria-label="History">
+              <input type="search" name="query" aria-label="Search history" placeholder="Search history">
+              <button class="products-button" type="submit">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <circle cx="10.5" cy="10.5" r="6.5" />
+                  <path d="m15.5 15.5 4.5 4.5" />
+                </svg>
+                Search
+              </button>
+            </form>
           </div>
           <p class="history-status" role="status" data-history-status>Loading history...</p>
           <button class="products-button" type="button" data-history-retry hidden>Retry</button>
