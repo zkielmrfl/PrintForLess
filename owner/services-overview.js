@@ -276,7 +276,10 @@ form.addEventListener('submit', async event => {
   try {
     const image = await createImageBitmap(photo);
     image.close();
-    drafts = await updateHighlightDrafts([{ id: 'draft-' + crypto.randomUUID(), title, serviceId, photo }]);
+    drafts = await updateHighlightDrafts(
+      [{ id: 'draft-' + crypto.randomUUID(), title, serviceId, photo }],
+      [{ action: 'add', subject: 'highlight photo', title, detail: services.get(serviceId).label }],
+    );
     if (filter.value && filter.value !== serviceId) filter.value = serviceId;
     dialog.close();
   } catch {
@@ -311,7 +314,11 @@ deleteDialog.addEventListener('close', async () => {
   let error = '';
   try {
     const uploads = new Set(drafts.filter(entry => !entry.removed).map(entry => entry.id));
-    drafts = await updateHighlightDrafts(entries.map(({ id }) => uploads.has(id) ? id : { id, removed: true }));
+    const changes = entries.map(({ id }) => uploads.has(id) ? id : { id, removed: true });
+    const activity = entries.map(({ title, serviceId }) => ({
+      action: 'remove', subject: 'highlight photo', title, detail: services.get(serviceId).label,
+    }));
+    drafts = await updateHighlightDrafts(changes, activity);
   } catch {
     error = 'Could not save the deletion. Try again.';
   } finally {

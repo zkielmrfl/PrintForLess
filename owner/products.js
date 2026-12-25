@@ -338,9 +338,17 @@ selectAll.addEventListener('change', () => {
   updateSelection();
 });
 
-async function saveChanges(changes, categoryChange) {
+async function saveChanges(changes, categoryChange, activity = []) {
+  if (categoryChange) {
+    activity = [{
+      action: categoryChange.removed ? 'remove' : 'add',
+      subject: 'category',
+      title: categoryChange.label,
+    }, ...activity];
+  }
+
   try {
-    await updateDrafts(changes, categoryChange);
+    await updateDrafts(changes, categoryChange, activity);
   } catch (error) {
     if (error?.name === 'ConstraintError') await refreshDrafts();
     throw error;
@@ -383,7 +391,7 @@ function requestCategoryRemoval(id, label) {
       busy = true;
       let error = '';
       try {
-        await saveChanges([], { id, removed: true });
+        await saveChanges([], { id, label, removed: true });
       } catch {
         error = 'Could not remove the category. Try again.';
       } finally {
@@ -402,7 +410,9 @@ async function deleteProducts(products) {
   busy = true;
   render();
   try {
-    await saveChanges(products.map(({ id }) => draftIds.has(id) ? id : { id, removed: true }));
+    const changes = products.map(({ id }) => draftIds.has(id) ? id : { id, removed: true });
+    const activity = products.map(({ title }) => ({ action: 'remove', subject: 'product', title }));
+    await saveChanges(changes, undefined, activity);
     products.forEach(({ id }) => selected.delete(id));
     busy = false;
     renderCategoryOverview();
@@ -520,7 +530,7 @@ form.addEventListener('submit', async event => {
     await saveChanges([{
       id: 'draft-' + crypto.randomUUID(), title, categories: [selectedCategory],
       description: data.get('description').trim(), photo,
-    }], newCategory);
+    }], newCategory, [{ action: 'add', subject: 'product', title }]);
     if (category.value && category.value !== selectedCategory) category.value = '';
     dialog.close();
   } catch {

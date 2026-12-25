@@ -10,10 +10,12 @@
   <link rel="stylesheet" href="./home.css">
   <link rel="stylesheet" href="./products.css">
   <link rel="stylesheet" href="./services.css">
+  <link rel="stylesheet" href="./history.css">
   <script src="./navigation.js" defer></script>
   <script src="./home-overview.js" type="module"></script>
   <script src="./products.js" type="module"></script>
   <script src="./services-overview.js" type="module"></script>
+  <script src="./history.js" type="module"></script>
 </head>
 <body>
   <div class="owner-layout">
@@ -375,7 +377,33 @@
         </dialog>
       </section>
       <section class="owner-page" id="history" aria-labelledby="history-heading" hidden>
-        <h1 id="history-heading">History</h1>
+        <header class="overview-heading">
+          <h1 id="history-heading">History</h1>
+          <p class="overview-note">Changes saved in this browser</p>
+        </header>
+        <div class="history-panel">
+          <div class="history-toolbar">
+            <fieldset class="history-filters" aria-label="Filter history">
+              <label><input type="radio" name="history-area" value="all" checked>All</label>
+              <label><input type="radio" name="history-area" value="products">Products</label>
+              <label><input type="radio" name="history-area" value="services">Services</label>
+            </fieldset>
+          </div>
+          <p class="history-status" role="status" data-history-status>Loading history...</p>
+          <button class="products-button" type="button" data-history-retry hidden>Retry</button>
+          <ul class="history-records" data-history-records></ul>
+        </div>
+        <template id="owner-history-record">
+          <li class="history-record">
+            <h2 class="history-record-title"></h2>
+            <time class="history-date"></time>
+            <div class="history-tags">
+              <span class="history-tag" data-history-area></span>
+              <span class="history-tag" data-history-action></span>
+              <span class="history-detail" hidden></span>
+            </div>
+          </li>
+        </template>
       </section>
     </main>
   </div>
