@@ -32,6 +32,42 @@
   letter-spacing: -.035em;
 }
 
+.overview-panel--linked { position: relative; }
+
+.overview-panel-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+}
+
+.overview-panel-link span {
+  color: var(--selected);
+  font-size: .9em;
+}
+
+.overview-panel-link::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: 1.35rem;
+  cursor: pointer;
+  content: "";
+}
+
+.overview-panel--linked:hover {
+  border-color: rgb(195 237 170 / 54%);
+}
+
+.overview-panel-link:focus-visible { outline: 0; }
+
+.overview-panel-link:focus-visible::after {
+  outline: 2px solid var(--selected);
+  outline-offset: 3px;
+}
+
+.overview-panel--linked .overview-pie { z-index: 2; }
+
 .overview-metrics {
   display: grid;
   inline-size: min(100%, 21rem);
