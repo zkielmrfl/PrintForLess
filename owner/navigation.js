@@ -17,4 +17,18 @@ function showCurrentPage() {
 }
 
 window.addEventListener('hashchange', showCurrentPage);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload();
+});
+
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) return;
+  try {
+    const response = await fetch('/session', { cache: 'no-store' });
+    if (response.status === 401) location.replace('/login' + location.hash);
+  } catch {
+    // A temporary connection loss does not change the current session.
+  }
+});
+
 showCurrentPage();

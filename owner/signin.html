@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#292929">
+  <title>Owner sign-in | Marfs</title>
+  <link rel="icon" href="/favicon-dark.png" type="image/png" sizes="64x64">
+  <link rel="stylesheet" href="/sidebar.css">
+  <link rel="stylesheet" href="/signin.css">
+  <script src="/signin.js" defer></script>
+</head>
+<body class="signin-page">
+  <main class="signin-layout">
+    <section class="signin-card" aria-labelledby="signin-heading">
+      <div class="signin-brand">
+        <img src="/marfs-logo.jpg" alt="" width="52" height="52">
+        <span class="brand-wordmark">
+          <strong>Marfs</strong>
+          <span>Print for Less</span>
+        </span>
+      </div>
+
+      <header class="signin-heading">
+        <h1 id="signin-heading">Owner sign-in</h1>
+        <p>Manage your print catalog and service photos.</p>
+      </header>
+
+      <!-- signin-feedback -->
+
+      <form action="/login" method="post" class="signin-form">
+        <input type="hidden" name="section">
+        <fieldset data-signin-fields>
+          <label for="owner-username">Username</label>
+          <input class="signin-input" type="text" id="owner-username" name="username"
+            autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="100">
+          <label for="owner-password">Password</label>
+          <div class="signin-password">
+            <input class="signin-input" type="password" id="owner-password" name="password"
+              autocomplete="current-password" required maxlength="512">
+            <button class="signin-toggle" type="button" data-password-toggle aria-controls="owner-password" hidden>Show</button>
+          </div>
+          <button class="signin-submit" type="submit">
+            Sign in
+            <svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 12h15m-6-6 6 6-6 6"/>
+            </svg>
+          </button>
+        </fieldset>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

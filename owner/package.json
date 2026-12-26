@@ -1,0 +1,9 @@
+{
+  "name": "marfs-owner",
+  "private": true,
+  "scripts": {
+    "setup": "node server.mjs --setup",
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  }
+}

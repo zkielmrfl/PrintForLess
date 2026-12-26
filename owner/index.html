@@ -67,14 +67,14 @@
         </a>
       </nav>
 
-      <div class="sidebar-footer">
-        <button class="owner-logout" type="button" disabled>
+      <form class="sidebar-footer" method="post" action="/logout">
+        <button class="owner-logout" type="submit">
           <svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h6m-2-7h11m-4-4 4 4-4 4" />
           </svg>
           <span>Log out</span>
         </button>
-      </div>
+      </form>
     </aside>
 
     <main class="owner-content">
@@ -122,7 +122,7 @@
           </div>
         </template>
       </section>
-      <section class="owner-page" id="products" aria-labelledby="products-heading" data-owner-products hidden>
+      <section class="owner-page" id="products" aria-labelledby="products-heading" data-owner-products data-catalog-origin="" hidden>
         <header class="products-heading">
           <h1 id="products-heading">Products</h1>
           <button class="products-button" type="button" aria-expanded="false" aria-controls="browse-preview" data-preview-toggle>View Browse Products</button>
@@ -130,7 +130,7 @@
 
         <div class="products-preview" id="browse-preview" hidden>
           <p data-preview-status role="status">Loading Browse Products...</p>
-          <iframe title="Browse Products preview" data-product-preview hidden></iframe>
+          <iframe title="Browse Products preview" referrerpolicy="origin" data-product-preview hidden></iframe>
         </div>
 
         <section class="overview-panel products-overview" aria-labelledby="products-overview-heading">
