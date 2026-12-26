@@ -179,7 +179,8 @@ import { products } from '../lib/content';
       const assigned = ids.filter(id => id !== fallbackId && categories.has(id));
       return !assigned.length && fallbackId ? [fallbackId] : assigned;
     };
-    const active = published.filter(entry => !removed.includes(productId(entry))).map(entry => ({
+    const overridden = new Set([...removed, ...added.map(entry => entry?.id)]);
+    const active = published.filter(entry => !overridden.has(productId(entry))).map(entry => ({
       ...entry,
       categories: productCategories(entry.categories),
     }));

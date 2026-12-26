@@ -97,13 +97,31 @@ export async function updateDrafts(changes, categoryChange, activity) {
     transaction.onabort = () => reject(transaction.error);
     if (categoryChange) {
       const categories = transaction.objectStore('categories');
-      if (categoryChange.removed) categories.put(categoryChange);
-      else categories.add(categoryChange);
+      if (categoryChange.removed) categories.put({ ...categoryChange, version: crypto.randomUUID() });
+      else categories.add({ ...categoryChange, version: crypto.randomUUID() });
     }
     for (const change of changes) {
       if (typeof change === 'string') store.delete(change);
-      else store.put(change);
+      else store.put({ ...change, version: crypto.randomUUID() });
     }
     recordActivity(transaction, 'products', activity);
+  });
+}
+
+export async function clearPublishedDrafts(groups) {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(Object.keys(groups), 'readwrite');
+    transaction.oncomplete = resolve;
+    transaction.onabort = () => reject(transaction.error);
+    for (const [name, records] of Object.entries(groups)) {
+      const store = transaction.objectStore(name);
+      for (const { id, version } of records) {
+        const request = store.get(id);
+        request.onsuccess = () => {
+          if (request.result && request.result.version === version) store.delete(id);
+        };
+      }
+    }
   });
 }

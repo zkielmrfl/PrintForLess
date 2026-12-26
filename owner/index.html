@@ -12,7 +12,6 @@
   <link rel="stylesheet" href="./services.css">
   <link rel="stylesheet" href="./history.css">
   <script src="./navigation.js" defer></script>
-  <script src="./home-overview.js" type="module"></script>
   <script src="./products.js" type="module"></script>
   <script src="./services-overview.js" type="module"></script>
   <script src="./history.js" type="module"></script>
@@ -81,7 +80,6 @@
       <section class="owner-page" id="home" aria-labelledby="home-heading">
         <header class="overview-heading">
           <h1 id="home-heading">Home</h1>
-          <p class="overview-note">Browse Products uses sample data</p>
         </header>
 
         <div class="overview-panels">
@@ -93,7 +91,8 @@
             </div>
             <section class="overview-chart" aria-labelledby="browse-chart-heading" data-overview-chart="browse">
               <h3 id="browse-chart-heading">Browse Products by category</h3>
-              <div class="overview-pie" role="group" aria-label="Pie chart of Browse Products categories"></div>
+              <p class="overview-note" role="status" data-home-products-status>Loading products...</p>
+              <div class="overview-pie" role="group" aria-label="Pie chart of Browse Products categories" hidden></div>
             </section>
           </section>
 
@@ -195,7 +194,11 @@
             <strong data-product-count aria-live="polite">Loading products...</strong>
             <button class="products-delete" type="button" data-delete-selected hidden></button>
           </div>
-          <p class="products-note">Draft changes are saved in this browser.</p>
+          <div class="products-publication">
+            <p class="products-note">Drafts stay in this browser until you publish them.</p>
+            <button class="products-button" type="button" data-publish-products disabled>Publish changes</button>
+          </div>
+          <p class="products-status" role="status" data-product-publication-status hidden></p>
           <p class="products-status" data-product-status role="status" hidden></p>
           <button class="products-button" type="button" data-retry-products hidden>Retry</button>
           <ul class="products-list" aria-label="Products" data-products-list></ul>

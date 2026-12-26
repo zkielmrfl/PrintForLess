@@ -1,25 +1,11 @@
-import { browseCategoryColors, createSwatch, renderMetrics, renderPie } from './overview.js';
+import { createSwatch, renderMetrics, renderPie } from './overview.js';
 
-const totalProducts = 35;
-const browseCategories = [
-  ['event', 'Event', 6],
-  ['christmas', 'Christmas', 5],
-  ['angpao', 'Angpao', 2],
-  ['fridge-magnet', 'Fridge Magnet', 3],
-  ['pouch', 'Pouch', 3],
-  ['tote-bag', 'Tote Bag', 3],
-  ['pen', 'Pen', 2],
-  ['lanyard', 'Lanyard', 2],
-  ['notes', 'Notes', 2],
-  ['calendar', 'Calendar', 2],
-  ['personalized-decor', 'Personalized Decor', 3],
-  ['school', 'School', 2],
-].map(([id, label, count]) => ({ label, count, color: browseCategoryColors.get(id) }));
+const metrics = document.querySelector('[data-overview-metrics="browse"]');
+const legend = document.querySelector('[data-overview-legend="browse"]');
+const chart = document.querySelector('[data-overview-chart="browse"]');
+const pie = chart.querySelector('.overview-pie');
+const status = document.querySelector('[data-home-products-status]');
 
-const browseMetrics = [
-  { label: 'Total browse products', count: totalProducts },
-  { label: 'Browse categories', count: browseCategories.length },
-];
 function renderLegend(legend, entries) {
   for (const { label, count, color } of entries) {
     const item = document.createElement('li');
@@ -33,6 +19,20 @@ function renderLegend(legend, entries) {
   }
 }
 
-renderMetrics(document.querySelector('[data-overview-metrics="browse"]'), browseMetrics);
-renderLegend(document.querySelector('[data-overview-legend="browse"]'), browseCategories);
-renderPie(document.querySelector('[data-overview-chart="browse"]'), browseCategories);
+
+export function renderBrowseOverview(entries, total) {
+  renderMetrics(metrics, [
+    { label: 'Total browse products', count: total },
+    { label: 'Browse categories', count: entries.length },
+  ]);
+  legend.replaceChildren();
+  renderLegend(legend, entries);
+  renderPie(chart, entries, 'product');
+  pie.hidden = !total;
+  setBrowseStatus(total ? '' : 'No products to chart.');
+}
+
+export function setBrowseStatus(message) {
+  status.textContent = message;
+  status.hidden = !message;
+}

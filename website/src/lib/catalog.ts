@@ -1,4 +1,5 @@
 import { fetchShowcase, hasSanity, photoUrl, type ShowcaseEntry } from './sanity';
+import { applyPublishedProducts, hasOwnerShowcase, loadPublication } from './published-showcase';
 
 export type CatalogEntry = Omit<ShowcaseEntry, 'image'> & {
   image: string;
@@ -81,7 +82,8 @@ export function mountCatalog(
   const kind = dialog.querySelector<HTMLElement>('[data-photo-kind]')!;
   const close = dialog.querySelector<HTMLButtonElement>('.dialog-close')!;
 
-  let items: CatalogEntry[] = root.dataset.localProducts ? JSON.parse(root.dataset.localProducts) : [];
+  const localItems: CatalogEntry[] = JSON.parse(root.dataset.localProducts ?? '[]');
+  let items = localItems;
   let active = '';
   let state: 'idle' | 'loading' | 'ready' | 'error' = 'idle';
   let opener: HTMLButtonElement | undefined;
@@ -224,7 +226,12 @@ export function mountCatalog(
     }
   }
 
-  async function load() {
+  const initialLabels = buttons().flatMap<[string, string]>(button => {
+    const id = button.dataset.category;
+    return id ? [[id, button.textContent?.trim() || id]] : [];
+  });
+
+  async function load(initializing = false) {
     if (state === 'loading') return;
     const restoreFocus = document.activeElement === retry;
     state = 'loading';
@@ -232,15 +239,22 @@ export function mountCatalog(
     if (restoreFocus) message.focus();
 
     try {
-      const result = await fetchShowcase(root.dataset.catalog ?? 'home');
-      items = result.items.map((entry) => ({
+      const [result, publication] = await Promise.all([
+        hasSanity ? fetchShowcase(root.dataset.catalog ?? 'home') : undefined,
+        isHome ? loadPublication(!initializing) : undefined,
+      ]);
+      const base = result ? result.items.map((entry): CatalogEntry => ({
         ...entry,
         image: photoUrl(entry.image, 1440),
         thumbnail: photoUrl(entry.image, 640),
-      }));
-      if (result.categories.length) {
-        replaceCategories(result.categories.map(({ id, label }) => [id, label]));
-      }
+      })) : localItems;
+      const labels: [string, string][] = result?.categories.length ?
+        result.categories.map(({ id, label }) => [id, label]) :
+        initialLabels;
+
+      const merged = publication ? applyPublishedProducts(base, labels, publication) : { items: base, categories: labels };
+      items = merged.items;
+      replaceCategories(merged.categories);
       state = 'ready';
     } catch {
       state = 'error';
@@ -281,7 +295,7 @@ export function mountCatalog(
     if (setCategory('')) onCategoryChange?.('');
     buttons()[0]?.focus();
   });
-  retry.addEventListener('click', load);
+  retry.addEventListener('click', () => void load());
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
@@ -296,7 +310,7 @@ export function mountCatalog(
     new ResizeObserver(updateShownCount).observe(list);
   }
 
-  if (hasSanity) void load();
+  if (hasSanity || (isHome && hasOwnerShowcase)) void load(true);
   else {
     render();
     publishCatalogData();

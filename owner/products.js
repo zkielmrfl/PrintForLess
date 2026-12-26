@@ -1,7 +1,10 @@
-import { readDrafts, updateDrafts } from './product-drafts.js';
+import { clearPublishedDrafts, readDrafts, updateDrafts } from './product-drafts.js';
+import { publishChanges } from './publish.js';
+import { renderBrowseOverview, setBrowseStatus } from './home-overview.js';
 import { browseCategoryColors, renderMetrics, renderPie, sortMetrics } from './overview.js';
 
 const page = document.querySelector('[data-owner-products]');
+const home = document.getElementById('home');
 const frame = page.querySelector('[data-product-preview]');
 const toggle = page.querySelector('[data-preview-toggle]');
 const preview = page.querySelector('#browse-preview');
@@ -24,6 +27,8 @@ const sort = page.querySelector('[data-product-sort]');
 const count = page.querySelector('[data-product-count]');
 const status = page.querySelector('[data-product-status]');
 const retry = page.querySelector('[data-retry-products]');
+const publish = page.querySelector('[data-publish-products]');
+const publicationStatus = page.querySelector('[data-product-publication-status]');
 const selectAll = page.querySelector('[data-select-all]');
 const deleteSelected = page.querySelector('[data-delete-selected]');
 const add = page.querySelector('[data-add-product]');
@@ -66,8 +71,8 @@ function showStatus(element, message) {
 }
 
 function draftProducts() {
-  const removed = new Set(drafts.filter(draft => draft.removed).map(draft => draft.id));
-  const active = [...published.filter(product => !removed.has(product.id)), ...drafts.filter(draft => !draft.removed)];
+  const overridden = new Set(drafts.map(draft => draft.id));
+  const active = [...published.filter(product => !overridden.has(product.id)), ...drafts.filter(draft => !draft.removed)];
   return active.map(product => {
     const assigned = product.categories.filter(id => id !== othersCategory.id && categories.has(id));
     return { ...product, categories: assigned.length ? assigned : [othersCategory.id] };
@@ -100,6 +105,7 @@ function renderCategoryOverview() {
   }
   const entries = sortMetrics([...metrics.values()], categorySort.value);
 
+  if (ready) renderBrowseOverview([...metrics.values()], products.length);
   categorySort.disabled = entries.length < 2;
   categoryTotal.textContent = products.length + (products.length === 1 ? ' product' : ' products');
   categoryGrid.hidden = !ready;
@@ -182,6 +188,7 @@ function render() {
   else showStatus(status, '');
   category.disabled = !ready || busy;
   add.disabled = !ready || !storageReady || busy;
+  publish.disabled = !ready || !storageReady || busy || !(drafts.length || draftCategories.length);
   updateSelection();
   for (const button of categoryMetrics.querySelectorAll('[data-select-category]')) {
     button.setAttribute('aria-pressed', String(button.dataset.selectCategory === filter));
@@ -260,6 +267,9 @@ async function loadCatalog() {
   clearTimeout(timeout);
   retry.hidden = true;
   ready = false;
+  publish.disabled = true;
+  add.disabled = true;
+  setBrowseStatus('Loading products...');
   count.textContent = 'Loading products...';
   showStatus(categoriesStatus, 'Loading category totals...');
   showStatus(status, '');
@@ -269,6 +279,7 @@ async function loadCatalog() {
   timeout = setTimeout(() => {
     if (ready) return;
     count.textContent = 'Products unavailable';
+    setBrowseStatus('The public catalog is unavailable.');
     showStatus(categoriesStatus, 'Category totals are unavailable.');
     showStatus(status, 'Could not load the public catalog. Check that the public site is running and try again.');
     previewStatus.textContent = 'Browse Products is unavailable.';
@@ -512,6 +523,10 @@ form.addEventListener('submit', async event => {
     selectedCategory = newCategory.id;
   }
   const photo = data.get('photo');
+  if (photo?.size > 8 * 1024 * 1024) {
+    showStatus(formStatus, 'Choose a photo no larger than 8 MB.');
+    return;
+  }
   if (!title || (!newCategory && !categories.has(selectedCategory)) || !photo?.size) {
     showStatus(formStatus, 'Enter a product name, choose a category, and add a photo.');
     return;
@@ -543,9 +558,48 @@ form.addEventListener('submit', async event => {
   }
 });
 
+publish.addEventListener('click', async () => {
+  if (busy || !ready || !storageReady) return;
+  busy = true;
+  render();
+  renderCategoryOverview();
+  showStatus(publicationStatus, 'Publishing changes...');
+  let refresh = false;
+  try {
+    const { products, categories: pendingCategories } = await readDrafts();
+    const names = new Map(published.map(({ id, title }) => [id, title]));
+    const labels = new Map(publishedCategories);
+    const changes = {
+      products: products.map(({ version, ...entry }) => ({
+        ...entry,
+        title: entry.title ?? names.get(entry.id) ?? 'Catalog product',
+      })),
+      categories: pendingCategories.map(({ id, removed, label }) => ({
+        id, removed, title: label ?? labels.get(id) ?? 'Catalog category',
+      })),
+    };
+    if (products.length || pendingCategories.length) {
+      await publishChanges(changes);
+      refresh = true;
+      await clearPublishedDrafts({ drafts: products, categories: pendingCategories });
+      showStatus(publicationStatus, 'Published. Refresh the public site to see the changes.');
+    } else showStatus(publicationStatus, '');
+  } catch (error) {
+    showStatus(publicationStatus, refresh ? 'Published. Some drafts could not be cleared from this browser.' : error.message);
+  } finally {
+    busy = false;
+    if (refresh) void loadCatalog();
+    else {
+      await refreshDrafts().catch(() => {});
+      render();
+      renderCategoryOverview();
+    }
+  }
+});
+
 retry.addEventListener('click', loadCatalog);
 function startProducts() {
-  if (!page.hidden && !frame.hasAttribute('src')) loadCatalog();
+  if ((!page.hidden || !home.hidden) && !frame.hasAttribute('src')) loadCatalog();
 }
 window.addEventListener('hashchange', startProducts);
 startProducts();

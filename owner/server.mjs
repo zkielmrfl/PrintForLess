@@ -17,7 +17,7 @@ const publicFiles = new Set([
 const ownerFiles = new Set([
   '/home.css', '/products.css', '/services.css', '/history.css',
   '/navigation.js', '/home-overview.js', '/overview.js', '/products.js',
-  '/services-overview.js', '/history.js', '/product-drafts.js',
+  '/services-overview.js', '/history.js', '/product-drafts.js', '/publish.js',
 ]);
 const contentTypes = {
   '.css': 'text/css; charset=utf-8',

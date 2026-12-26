@@ -410,6 +410,14 @@
   border-block-start: 1px solid #fff3;
 }
 
+.products-publication {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem 1rem;
+}
+
 .products-note, .products-status {
   margin-block: .45rem .65rem;
   color: #d2d2d2;
