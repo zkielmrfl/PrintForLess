@@ -2,7 +2,9 @@
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { resolve } from 'node:path';
 import { promisify } from 'node:util';
+import { openShowcase, PublishError } from './showcase-store.mjs';
 
 const passwordKey = promisify(scrypt);
 const passwordCost = { N: 2 ** 16, r: 8, p: 2, maxmem: 80 * 1024 * 1024 };
@@ -82,7 +84,8 @@ function readSettings() {
   const publicSite = readOrigin(process.env.OWNER_PUBLIC_SITE_ORIGIN ||
     (local ? 'http://127.0.0.1:4321' : origin.origin), 'OWNER_PUBLIC_SITE_ORIGIN');
 
-  return { port, host, origin, secure, publicSite, username, salt, key, loadLocalCredentials: local };
+  const showcaseFile = process.env.OWNER_DATA_DIR && resolve(process.env.OWNER_DATA_DIR, 'showcase.sqlite');
+  return { port, host, origin, secure, publicSite, username, salt, key, loadLocalCredentials: local, showcaseFile };
 }
 
 function sameOrigin(request, origin) {
@@ -95,8 +98,8 @@ function sameOrigin(request, origin) {
   }
 }
 
-async function readCredentials(request) {
-  if (request.headers['content-type']?.split(';')[0] !== 'application/x-www-form-urlencoded') {
+async function readBody(request, contentType, limit) {
+  if (request.headers['content-type']?.split(';')[0] !== contentType || Number(request.headers['content-length']) > limit) {
     request.resume();
     return null;
   }
@@ -104,13 +107,22 @@ async function readCredentials(request) {
   let size = 0;
   for await (const bytes of request.iterator({ destroyOnReturn: false })) {
     size += bytes.length;
-    if (size > 4096) {
+    if (size > limit) {
       request.resume();
       return null;
     }
     chunks.push(bytes);
   }
-  return new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+async function readCredentials(request) {
+  const body = await readBody(request, 'application/x-www-form-urlencoded', 4096);
+  return body === null ? null : new URLSearchParams(body);
+}
+
+function json(response, status, value) {
+  send(response, status, JSON.stringify(value), 'application/json; charset=utf-8');
 }
 
 function send(response, status, body = '', type = 'text/plain; charset=utf-8') {
@@ -137,6 +149,29 @@ export function createOwnerHandler(settings = readSettings()) {
   let attempts = 0;
   let attemptWindow = 0;
   let verifying = false;
+  let showcase;
+
+  function content() {
+    showcase ??= openShowcase(settings.showcaseFile);
+    return showcase;
+  }
+
+  async function publish(request, response, session) {
+    if (!session || !sameOrigin(request, origin.origin)) {
+      request.resume();
+      return json(response, session ? 403 : 401, { error: 'Log in to publish changes from the Owner dashboard.' });
+    }
+    const body = await readBody(request, 'application/json', 32 * 1024 * 1024);
+    if (body === null) return json(response, 413, { error: 'Publish a smaller batch of images.' });
+
+    try {
+      content().publish(JSON.parse(body));
+    } catch (error) {
+      if (error instanceof SyntaxError || error instanceof PublishError) return json(response, 400, { error: error.message });
+      throw error;
+    }
+    return json(response, 200, { published: true });
+  }
 
   function sessionCookie(token, age) {
     return cookieName + '=' + token + '; Max-Age=' + age + '; Path=/; HttpOnly; SameSite=Lax' +
@@ -237,7 +272,22 @@ export function createOwnerHandler(settings = readSettings()) {
       response.setHeader('Set-Cookie', sessionCookie('', 0));
       return redirect(response, '/login');
     }
+    if (path === '/api/showcase/publish' && request.method === 'POST') return publish(request, response, session);
     if (!['GET', 'HEAD'].includes(request.method)) return send(response, 405, 'Method not allowed.');
+    if (path === '/api/showcase') {
+      response.setHeader('Access-Control-Allow-Origin', '*');
+      return json(response, 200, content().snapshot());
+    }
+    if (path === '/api/showcase/history') {
+      if (!session) return json(response, 401, { error: 'Log in to view publication history.' });
+      return json(response, 200, content().history());
+    }
+    if (path.startsWith('/media/')) {
+      const [, , part, id, ...rest] = path.split('/');
+      const photo = id && !rest.length ? content().photo(part, id) : undefined;
+      if (!photo?.image) return send(response, 404, 'Photo not found.');
+      return send(response, 200, photo.image, photo.mime);
+    }
     if (path === '/session') return send(response, session ? 204 : 401);
     if (path === '/login') {
       if (session) return redirect(response, '/');
