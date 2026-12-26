@@ -18,14 +18,14 @@ npm.cmd run dev
 
 Open the local address printed in the terminal, usually `http://localhost:4321`. Run `npm.cmd run build` to create the static site in `website/dist/`.
 
-## Owner dashboard sign-in
+## Owner dashboard login
 
 Keep the public site's dev server running on port 4321 to see product and service previews inside the dashboard. From the project root, run:
 
     npm.cmd --prefix owner run setup
     npm.cmd --prefix owner run dev
 
-Setup is only needed once. Save the generated password from your terminal, then sign in as **owner** at http://127.0.0.1:4322. The salt and password hash are saved in the Git-ignored **owner/.env.local**. To rotate the local password, move that file aside, run setup again, and restart the Owner server.
+Setup is only needed once. Save the generated password from your terminal, then log in as **owner** at http://127.0.0.1:4322. The salt and password hash are saved in the Git-ignored **owner/.env.local**. To rotate the local password, move that file aside, run setup again, and restart the Owner server.
 
 The dashboard uses a single server-side owner account. Sessions last up to eight hours and end at logout or server restart. Product and service drafts and History are stored in the browser on the Owner URL.
 

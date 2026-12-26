@@ -169,7 +169,7 @@ export function createOwnerHandler(settings = readSettings()) {
     }
 
     const fields = await readCredentials(request);
-    if (!fields) return showSignIn(response, 400, 'Could not read this sign-in request. Try again.');
+    if (!fields) return showSignIn(response, 400, 'Could not read this login request. Try again.');
     const password = fields.get('password') ?? '';
     const suppliedUsername = fields.get('username')?.trim() ?? '';
     if (!password || Buffer.byteLength(password) > 512 || !suppliedUsername || suppliedUsername.length > 100) {
@@ -183,8 +183,8 @@ export function createOwnerHandler(settings = readSettings()) {
     }
     if (verifying || attempts >= 8) {
       response.setHeader('Retry-After', verifying ? 1 : Math.ceil((attemptWindow - now) / 1000));
-      return showSignIn(response, 429, verifying ? 'Another sign-in is in progress. Try again in a moment.' :
-        'Too many sign-in attempts. Try again in a minute.');
+      return showSignIn(response, 429, verifying ? 'Another login is in progress. Try again in a moment.' :
+        'Too many login attempts. Try again in a minute.');
     }
 
     attempts++;
@@ -222,7 +222,7 @@ export function createOwnerHandler(settings = readSettings()) {
     response.setHeader('Referrer-Policy', 'same-origin');
     response.setHeader('Content-Security-Policy', policy);
     if (!secure && !isLoopback(request.socket.remoteAddress?.replace(/^::ffff:/, ''))) {
-      return send(response, 403, 'Local Owner sign-in requires a loopback connection.');
+      return send(response, 403, 'Local Owner login requires a loopback connection.');
     }
     if (request.headers.host !== origin.host) return send(response, 421, 'Use ' + origin.origin + ' to open the Owner dashboard.');
 
@@ -254,7 +254,7 @@ export function createOwnerHandler(settings = readSettings()) {
     }
     if (!publicFiles.has(path)) {
       if (!ownerFiles.has(path)) return send(response, 404, 'Page not found.');
-      if (!session) return send(response, 401, 'Sign in to access the Owner dashboard.');
+      if (!session) return send(response, 401, 'Log in to access the Owner dashboard.');
     }
 
     const file = await readFile(new URL('.' + path, import.meta.url));
@@ -278,7 +278,7 @@ if (import.meta.main) {
     const server = createServer({ headersTimeout: 10_000, requestTimeout: 15_000 }, createOwnerHandler(settings));
     server.listen(settings.port, settings.host, () => {
       console.log('Owner dashboard ' + settings.origin.origin);
-      if (!settings.key) console.log('Run npm run setup from the owner folder to create your sign-in.');
+      if (!settings.key) console.log('Run npm run setup from the owner folder to create your Owner account.');
     });
   }
 }

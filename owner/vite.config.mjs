@@ -2,7 +2,7 @@ import { createOwnerHandler } from './server.mjs';
 
 export default ({ command, isPreview }) => {
   if (command === 'build' && !isPreview) {
-    throw new Error('Run the Owner dashboard with npm run start from owner/ so the sign-in server can protect it.');
+    throw new Error('Run the Owner dashboard with npm run start from owner/ so the login server can protect it.');
   }
 
   function configure(server) {
