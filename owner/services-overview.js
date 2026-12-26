@@ -23,7 +23,11 @@ const sourceStatus = page.querySelector('[data-photo-source-status]');
 const retry = page.querySelector('[data-retry-photos]');
 const status = page.querySelector('[data-photo-status]');
 const add = page.querySelector('[data-add-photo]');
-const updateChanges = mountChanges(page.querySelector('[data-highlight-changes]'), publishHighlightChange);
+const updateChanges = mountChanges(page.querySelector('[data-highlight-changes]'), publishHighlightChange, async discarded => {
+  drafts = await readHighlightDrafts();
+  renderAll();
+  if (discarded) showStatus(publicationStatus, 'Draft cancelled.');
+});
 const publicationStatus = page.querySelector('[data-highlight-publication-status]');
 const dialog = page.querySelector('[data-photo-dialog]');
 const form = page.querySelector('[data-add-photo-form]');
@@ -361,6 +365,7 @@ function highlightChangeRows() {
     const action = entry.removed ? 'Remove photo' : 'Add photo';
     return {
       key: 'highlights:' + entry.id,
+      store: 'highlights',
       entry,
       serviceId,
       title: entry.title ?? original?.title ?? 'Highlight photo',
