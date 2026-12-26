@@ -188,7 +188,10 @@ function render() {
   else showStatus(status, '');
   category.disabled = !ready || busy;
   add.disabled = !ready || !storageReady || busy;
-  publish.disabled = !ready || !storageReady || busy || !(drafts.length || draftCategories.length);
+  const pendingChanges = drafts.length + draftCategories.length;
+  publish.disabled = !ready || !storageReady || busy || !pendingChanges;
+  publish.textContent = pendingChanges ? 'Publish changes (' + pendingChanges + ')' : 'Publish changes';
+  publish.classList.toggle('products-button--add', pendingChanges > 0);
   updateSelection();
   for (const button of categoryMetrics.querySelectorAll('[data-select-category]')) {
     button.setAttribute('aria-pressed', String(button.dataset.selectCategory === filter));
@@ -387,7 +390,7 @@ function requestDeletion(products) {
   const description = multiple ? products.length + ' selected products' : '"' + products[0].title + '"';
   confirmRemoval(
     multiple ? 'Delete selected products?' : 'Delete product?',
-    'Delete ' + description + " from this browser's draft catalog?",
+    'Delete ' + description + ' from the draft catalog? Click Publish changes afterward to apply the removal to the public site.',
     'Delete',
     () => deleteProducts(products),
   );
@@ -417,17 +420,21 @@ function requestCategoryRemoval(id, label) {
 }
 
 async function deleteProducts(products) {
-  const draftIds = new Set(drafts.filter(draft => !draft.removed).map(draft => draft.id));
+  const publishedIds = new Set(published.map(({ id }) => id));
   busy = true;
   render();
   try {
-    const changes = products.map(({ id }) => draftIds.has(id) ? id : { id, removed: true });
+    const changes = products.map(({ id, title }) => publishedIds.has(id) ? { id, title, removed: true } : id);
     const activity = products.map(({ title }) => ({ action: 'remove', subject: 'product', title }));
     await saveChanges(changes, undefined, activity);
     products.forEach(({ id }) => selected.delete(id));
     busy = false;
     renderCategoryOverview();
     render();
+    const removesPublishedProduct = products.some(({ id }) => publishedIds.has(id));
+    showStatus(publicationStatus, removesPublishedProduct ?
+      'Removal saved as a draft. Click Publish changes to update Browse Products on the public site.' :
+      'Unpublished draft removed.');
   } catch {
     busy = false;
     render();
