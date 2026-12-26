@@ -9,27 +9,18 @@ async function encodePhoto(photo) {
   });
 }
 
-export async function publishChanges(changes) {
-  const images = Object.values(changes).flat().filter(entry => entry.photo);
-  const totalBytes = images.reduce((sum, { photo }) => sum + photo.size, 0);
-  if (images.some(({ photo }) => photo.size > 8 * 1024 * 1024)) {
-    throw new Error('Each photo must be 8 MB or smaller.');
-  }
-  if (totalBytes > 23 * 1024 * 1024) throw new Error('This batch is too large. Publish up to 23 MB of photos at a time.');
+async function publishChange(part, { photo, ...entry }) {
+  if (photo?.size > 8 * 1024 * 1024) throw new Error('Each photo must be 8 MB or smaller.');
 
-  const payload = Object.fromEntries(await Promise.all(Object.entries(changes).map(async ([part, entries]) => [
-    part,
-    await Promise.all(entries.map(async ({ photo, ...entry }) => photo ?
-      { ...entry, mime: photo.type, image: await encodePhoto(photo) } : entry)),
-  ])));
+  const change = photo ? { ...entry, mime: photo.type, image: await encodePhoto(photo) } : entry;
   const response = await fetch('/api/showcase/publish', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ [part]: [change] }),
   });
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));
-    throw new Error(result.error || 'Could not publish the changes. Your drafts are still saved.');
+    throw new Error(result.error || 'Could not publish this change. Your draft is still saved.');
   }
   window.dispatchEvent(new Event('owner-history-change'));
 }
@@ -38,7 +29,7 @@ export async function publishDraft({ store, part, expected, current, change }) {
   if (!current || current.version !== expected.version) {
     throw new Error('This draft changed in another tab. Review the updated list before publishing.');
   }
-  await publishChanges({ [part]: [change] });
+  await publishChange(part, change);
   try {
     await clearPublishedDrafts({ [store]: [current] });
   } catch {

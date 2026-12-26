@@ -343,7 +343,9 @@
           </div>
           <div class="products-publication">
             <p class="products-note">Drafts stay in this browser until you publish them.</p>
-            <button class="products-button" type="button" data-publish-highlights disabled>Publish changes</button>
+            <button class="products-button changes-trigger" type="button" data-highlight-changes aria-haspopup="dialog" aria-controls="highlight-changes-dialog" disabled>
+              Changes <span data-changes-count hidden></span>
+            </button>
           </div>
           <p class="products-status" role="status" data-highlight-publication-status hidden></p>
           <p class="products-status" role="status" data-photo-source-status hidden></p>

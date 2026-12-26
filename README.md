@@ -33,7 +33,7 @@ For hosting, run **npm run start** from **owner/** on a single Node.js instance 
 
 ## Publish changes to the public site
 
-With both local servers running, use **Products** or **Services** in the Owner dashboard to add items or stage removals. Review the drafts, click **Publish changes**, and refresh the public site on port 4321 to see the result. Previously saved drafts in the same browser can be published this way too.
+With both local servers running, use **Products** or **Services** in the Owner dashboard to add items or stage removals. Open **Changes** to review the drafts saved in this browser. Click **Publish** next to the draft you want to apply, then refresh the public site on port 4321. If a draft product uses a new category, publish the category first.
 
 The Owner server saves published changes, uploaded photos, and publication history in **owner/.data/showcase.sqlite**. This file is ignored by Git. Drafts and their activity stay in the browser. Back up the database with your deployment data.
 

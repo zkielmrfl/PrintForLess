@@ -1,5 +1,5 @@
-import { clearPublishedDrafts, readHighlightDrafts, updateHighlightDrafts } from './product-drafts.js';
-import { publishChanges } from './publish.js';
+import { readHighlightDrafts, updateHighlightDrafts } from './product-drafts.js';
+import { mountChanges, publishDraft } from './publish.js';
 import { renderMetrics, renderPie, sortMetrics } from './overview.js';
 
 const home = document.getElementById('home');
@@ -23,7 +23,7 @@ const sourceStatus = page.querySelector('[data-photo-source-status]');
 const retry = page.querySelector('[data-retry-photos]');
 const status = page.querySelector('[data-photo-status]');
 const add = page.querySelector('[data-add-photo]');
-const publish = page.querySelector('[data-publish-highlights]');
+const updateChanges = mountChanges(page.querySelector('[data-highlight-changes]'), publishHighlightChange);
 const publicationStatus = page.querySelector('[data-highlight-publication-status]');
 const dialog = page.querySelector('[data-photo-dialog]');
 const form = page.querySelector('[data-add-photo-form]');
@@ -139,7 +139,7 @@ function updateSelection() {
   deleteSelected.disabled = !canEdit;
   deleteSelected.textContent = 'Delete selected (' + selected.size + ')';
   add.disabled = !canEdit;
-  publish.disabled = !canEdit || !sourceReady || !drafts.length;
+  updateChanges(highlightChangeRows(), canEdit && sourceReady);
   retry.disabled = loading || busy;
   for (const control of photoList.querySelectorAll('[data-photo-check], [data-delete-photo]')) {
     control.disabled = !canEdit;
@@ -317,7 +317,7 @@ function requestRemoval(entries) {
   const multiple = entries.length > 1;
   deleteHeading.textContent = multiple ? 'Delete selected photos?' : 'Delete photo?';
   const description = multiple ? entries.length + ' selected photos' : '"' + entries[0].title + '"';
-  deleteMessage.textContent = 'Delete ' + description + " from this browser's draft highlights?";
+  deleteMessage.textContent = 'Delete ' + description + ' from the draft highlights? Open Changes afterward to publish the removal.';
   deleteDialog.returnValue = '';
   deleteDialog.showModal();
 }
@@ -332,12 +332,16 @@ deleteDialog.addEventListener('close', async () => {
   updateSelection();
   let error = '';
   try {
-    const uploads = new Set(drafts.filter(entry => !entry.removed).map(entry => entry.id));
-    const changes = entries.map(({ id, title, serviceId }) => uploads.has(id) ? id : { id, title, serviceId, removed: true });
+    const publishedIds = new Set(published.map(({ id }) => id));
+    const changes = entries.map(({ id, title, serviceId }) => publishedIds.has(id) ? { id, title, serviceId, removed: true } : id);
     const activity = entries.map(({ title, serviceId }) => ({
       action: 'remove', subject: 'highlight photo', title, detail: services.get(serviceId).label,
     }));
     drafts = await updateHighlightDrafts(changes, activity);
+    const removesPublishedPhoto = entries.some(({ id }) => publishedIds.has(id));
+    showStatus(publicationStatus, removesPublishedPhoto ?
+      'Removal saved as a draft. Open Changes to publish it to the service gallery.' :
+      'Unpublished draft removed.');
   } catch {
     error = 'Could not save the deletion. Try again.';
   } finally {
@@ -348,34 +352,41 @@ deleteDialog.addEventListener('close', async () => {
   }
 });
 
-publish.addEventListener('click', async () => {
-  if (busy || loading || !sourceReady || !storageReady) return;
+function highlightChangeRows() {
+  const visible = new Map(published.map(entry => [entry.id, entry]));
+  return drafts.map(entry => {
+    const original = visible.get(entry.id) ?? basePhotos.get(entry.id);
+    const serviceId = entry.serviceId ?? original?.serviceId ?? entry.id.split('/')[0];
+    const service = services.get(serviceId);
+    const action = entry.removed ? 'Remove photo' : 'Add photo';
+    return {
+      key: 'highlights:' + entry.id,
+      entry,
+      serviceId,
+      title: entry.title ?? original?.title ?? 'Highlight photo',
+      detail: service ? action + ' · ' + service.label : action,
+    };
+  });
+}
+
+async function publishHighlightChange({ entry, serviceId, title }) {
   busy = true;
   updateSelection();
-  showStatus(publicationStatus, 'Publishing changes...');
-  let refresh = false;
   try {
-    const pending = await readHighlightDrafts();
-    const current = new Map(published.map(entry => [entry.id, entry]));
-    if (pending.length) {
-      await publishChanges({ highlights: pending.map(({ version, ...entry }) => {
-        const original = current.get(entry.id) ?? basePhotos.get(entry.id);
-        return {
-          ...entry, title: entry.title ?? original?.title ?? 'Highlight photo',
-          serviceId: entry.serviceId ?? original?.serviceId ?? entry.id.split('/')[0],
-        };
-      }) });
-      refresh = true;
-      await clearPublishedDrafts({ highlights: pending });
-      showStatus(publicationStatus, 'Published. Refresh the public site to see the changes.');
-    } else showStatus(publicationStatus, '');
-  } catch (error) {
-    showStatus(publicationStatus, refresh ? 'Published. Some drafts could not be cleared from this browser.' : error.message);
+    const saved = await readHighlightDrafts();
+    const current = saved.find(record => record.id === entry.id);
+    const { version, ...fields } = current ?? {};
+    const outcome = await publishDraft({
+      store: 'highlights', part: 'highlights', expected: entry, current,
+      change: { ...fields, title, serviceId },
+    });
+    showStatus(publicationStatus, outcome);
+    return outcome;
   } finally {
     busy = false;
     await loadPhotos();
   }
-});
+}
 
 function startHighlights() {
   if ((home.hidden && page.hidden) || loading || (sourceReady && storageReady)) return;
