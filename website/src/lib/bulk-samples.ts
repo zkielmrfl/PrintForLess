@@ -1,6 +1,8 @@
 import { fetchShowcase, hasSanity, photoUrl, type ShowcaseEntry } from './sanity';
+import { hasOwnerShowcase, loadPublication, publishedService } from './published-showcase';
 
 export interface SamplePhoto {
+  id?: string;
   src: string;
   alt: string;
 }
@@ -43,7 +45,8 @@ export function mountBulkSamples(root: HTMLElement) {
   const announcement = dialog.querySelector<HTMLElement>('[data-bulk-announcement]')!;
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 
-  let samples: BulkSample[] = JSON.parse(root.dataset.localSamples ?? '[]');
+  const localSamples: BulkSample[] = JSON.parse(root.dataset.localSamples ?? '[]');
+  let samples = localSamples;
   let photos: SamplePhoto[] = [];
   let currentIndex = 0;
   let playing = false;
@@ -186,12 +189,27 @@ export function mountBulkSamples(root: HTMLElement) {
     return card;
   }
 
-  async function loadSamples() {
+  async function loadSamples(force = false) {
     retry.disabled = true;
     message.textContent = 'Loading bulk order samples…';
     try {
-      const result = await fetchShowcase('bulk-and-custom-orders');
-      samples = result.items.map(toSample);
+      const scope = 'bulk-and-custom-orders';
+      const [result, publication] = await Promise.all([
+        hasSanity ? fetchShowcase(scope) : undefined,
+        loadPublication(force),
+      ]);
+      const { removed, photos } = publishedService(publication, scope);
+      const base = result ? result.items.map(toSample) : localSamples;
+      samples = base.flatMap(sample => {
+        const remaining = sample.photos.filter(photo => !photo.id || !removed.has(photo.id));
+        if (!remaining.length) return [];
+        return [{ ...sample, photos: remaining, thumbnail: remaining[0] === sample.photos[0] ? sample.thumbnail : remaining[0].src }];
+      });
+      samples.push(...photos.map(photo => ({
+        title: photo.title,
+        thumbnail: photo.thumbnail,
+        photos: [{ src: photo.image, alt: photo.title }],
+      })));
       grid.replaceChildren(...samples.map(addSampleCard));
       grid.hidden = samples.length === 0;
       status.hidden = samples.length > 0;
@@ -205,8 +223,8 @@ export function mountBulkSamples(root: HTMLElement) {
     }
   }
 
-  if (hasSanity) {
-    retry.addEventListener('click', loadSamples);
+  if (hasSanity || hasOwnerShowcase) {
+    retry.addEventListener('click', () => void loadSamples(true));
     void loadSamples();
   }
 }

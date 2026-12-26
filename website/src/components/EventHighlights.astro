@@ -34,20 +34,20 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
         )}
       </div>
 
-      {samples.length > 0 && (
-        <div class="event-photo-strip" role="region" aria-label="Event print samples" tabindex="0" data-event-strip>
-          <ul class="event-photo-list" role="list" data-event-photo-list>
-            {samples.map((photo) => (
-              <li><img src={photo.thumbnail} alt={photo.alt || photo.title} loading="lazy" decoding="async" draggable="false" /></li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <div class="event-photo-strip" role="region" aria-label="Event print samples" tabindex="0" data-event-strip hidden={!samples.length}>
+        <ul class="event-photo-list" role="list" data-event-photo-list>
+          {samples.map((photo) => (
+            <li data-service-photo-id={'event-booking/' + photo.id}><img src={photo.thumbnail} alt={photo.alt || photo.title} loading="lazy" decoding="async" draggable="false" /></li>
+          ))}
+        </ul>
+      </div>
     </div>
   </div>
 </section>
 
 <script>
+  import { loadPublication, publishedService } from '../lib/published-showcase';
+
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const backdrop = document.querySelector<HTMLVideoElement>('[data-highlights-motion]');
   const backdropSource = backdrop?.dataset.highlightsMotion;
@@ -78,10 +78,35 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
     }, { threshold: visibilityThreshold }).observe(backdrop);
   }
 
-  const strip = document.querySelector<HTMLElement>('[data-event-strip]');
-  const photos = strip?.querySelector<HTMLElement>('[data-event-photo-list]');
+  async function applyPublishedPhotos() {
+    const strip = document.querySelector<HTMLElement>('[data-event-strip]');
+    const list = strip?.querySelector<HTMLElement>('[data-event-photo-list]');
+    if (!strip || !list) return;
+    try {
+      const { removed, photos } = publishedService(await loadPublication(), 'event-booking');
+      for (const photo of list.querySelectorAll<HTMLElement>('[data-service-photo-id]')) {
+        if (removed.has(photo.dataset.servicePhotoId ?? '')) photo.remove();
+      }
+      for (const photo of photos) {
+        const item = document.createElement('li');
+        const image = document.createElement('img');
+        image.src = photo.thumbnail;
+        image.alt = photo.title;
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.draggable = false;
+        item.append(image);
+        list.append(item);
+      }
+      strip.hidden = !list.children.length;
+      mountPhotoStrip(strip, list);
+    } catch {
+      strip.hidden = true;
+    }
+  }
 
-  if (strip && photos && photos.children.length > 1) {
+  function mountPhotoStrip(strip: HTMLElement, photos: HTMLElement) {
+    if (photos.children.length < 2) return;
     const makeRepeat = () => {
       const repeat = photos.cloneNode(true) as HTMLElement;
       repeat.removeAttribute('data-event-photo-list');
@@ -187,6 +212,7 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
     }, { threshold: .2 }).observe(strip);
     measure();
   }
+  void applyPublishedPhotos();
 </script>
 
 <style>

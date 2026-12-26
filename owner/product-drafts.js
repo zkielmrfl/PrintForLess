@@ -73,7 +73,7 @@ export async function updateHighlightDrafts(changes, activity) {
     const store = transaction.objectStore('highlights');
     for (const change of changes) {
       if (typeof change === 'string') store.delete(change);
-      else store.put(change);
+      else store.put({ ...change, version: crypto.randomUUID() });
     }
     recordActivity(transaction, 'services', activity);
     const highlights = store.getAll();

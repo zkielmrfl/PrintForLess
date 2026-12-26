@@ -48,6 +48,19 @@ export function publishedPhotoUrl(path: string) {
   return new URL(path, ownerOrigin).href;
 }
 
+export function publishedService(publication: PublishedShowcase | undefined, service: string) {
+  const removed = new Set<string>();
+  const photos: CatalogEntry[] = [];
+  for (const entry of publication?.highlights ?? []) {
+    if ('removed' in entry) removed.add(entry.id);
+    else if (entry.serviceId === service) {
+      const image = publishedPhotoUrl(entry.media);
+      photos.push({ id: entry.id, image, thumbnail: image, title: entry.title, kind: 'work', categories: [] });
+    }
+  }
+  return { removed, photos };
+}
+
 export function applyPublishedProducts(
   initial: CatalogEntry[],
   labels: [string, string][],

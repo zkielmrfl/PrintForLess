@@ -165,7 +165,8 @@ export function loadLocalPortraitSamples() {
   const entries = portraitSampleFiles.flatMap(([file, category]) => {
     const source = photos[`../../../assets/product-photos/${file}`];
     const filename = file.split('/').at(-1) ?? '';
-    return source ? [makeCatalogPhoto(source, photoTitles[filename] ?? 'Portrait Print', 'work', [category])] : [];
+    return source ? [makeCatalogPhoto(source, photoTitles[filename] ?? 'Portrait Print', 'work', [category])
+      .then(entry => ({ ...entry, id: file }))] : [];
   });
   return Promise.all(entries);
 }
@@ -175,7 +176,7 @@ export async function loadLocalBulkSamples(): Promise<BulkSample[]> {
     const available = files.flatMap(file => {
       const source = photos[`../../../assets/product-photos/${file}`];
       const filename = file.split('/').at(-1) ?? '';
-      return source ? [{ source, alt: photoTitles[filename] ?? title }] : [];
+      return source ? [{ source, alt: photoTitles[filename] ?? title, id: file }] : [];
     });
     const cover = available[0];
     if (!cover) return undefined;
@@ -188,7 +189,9 @@ export async function loadLocalBulkSamples(): Promise<BulkSample[]> {
       title,
       description,
       thumbnail: thumbnail.src,
-      photos: available.map(({ alt }, index) => ({ src: images[index].src, alt })),
+      photos: available.map(({ alt, id }, index) => ({
+        id: 'bulk-and-custom-orders/' + id, src: images[index].src, alt,
+      })),
     };
   }));
   return samples.filter(sample => sample !== undefined);

@@ -324,7 +324,11 @@
             <strong data-photo-count aria-live="polite">Loading highlights...</strong>
             <button class="products-delete" type="button" data-delete-photos hidden></button>
           </div>
-          <p class="products-note">Draft changes are saved in this browser.</p>
+          <div class="products-publication">
+            <p class="products-note">Drafts stay in this browser until you publish them.</p>
+            <button class="products-button" type="button" data-publish-highlights disabled>Publish changes</button>
+          </div>
+          <p class="products-status" role="status" data-highlight-publication-status hidden></p>
           <p class="products-status" role="status" data-photo-source-status hidden></p>
           <button class="products-button" type="button" data-retry-photos hidden>Retry</button>
           <p class="products-status" role="status" data-photo-status hidden></p>

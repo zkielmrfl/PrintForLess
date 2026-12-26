@@ -1,4 +1,5 @@
-import { readHighlightDrafts, updateHighlightDrafts } from './product-drafts.js';
+import { clearPublishedDrafts, readHighlightDrafts, updateHighlightDrafts } from './product-drafts.js';
+import { publishChanges } from './publish.js';
 import { renderMetrics, renderPie, sortMetrics } from './overview.js';
 
 const home = document.getElementById('home');
@@ -22,6 +23,8 @@ const sourceStatus = page.querySelector('[data-photo-source-status]');
 const retry = page.querySelector('[data-retry-photos]');
 const status = page.querySelector('[data-photo-status]');
 const add = page.querySelector('[data-add-photo]');
+const publish = page.querySelector('[data-publish-highlights]');
+const publicationStatus = page.querySelector('[data-highlight-publication-status]');
 const dialog = page.querySelector('[data-photo-dialog]');
 const form = page.querySelector('[data-add-photo-form]');
 const formStatus = page.querySelector('[data-photo-form-status]');
@@ -49,6 +52,7 @@ for (const { id, label } of services.values()) {
 }
 
 let published = [];
+let basePhotos = new Map();
 let drafts = [];
 let photos = [];
 let shown = [];
@@ -135,6 +139,7 @@ function updateSelection() {
   deleteSelected.disabled = !canEdit;
   deleteSelected.textContent = 'Delete selected (' + selected.size + ')';
   add.disabled = !canEdit;
+  publish.disabled = !canEdit || !sourceReady || !drafts.length;
   retry.disabled = loading || busy;
   for (const control of photoList.querySelectorAll('[data-photo-check], [data-delete-photo]')) {
     control.disabled = !canEdit;
@@ -183,7 +188,7 @@ function renderPhotos() {
 }
 
 function renderAll() {
-  const deleted = new Set(drafts.filter(entry => entry.removed).map(entry => entry.id));
+  const overridden = new Set(drafts.map(entry => entry.id));
   const uploads = drafts.filter(entry => services.has(entry.serviceId) && entry.photo instanceof Blob);
   const kept = new Set(uploads.map(entry => entry.id));
   for (const [id, url] of photoUrls) {
@@ -191,7 +196,7 @@ function renderAll() {
     URL.revokeObjectURL(url);
     photoUrls.delete(id);
   }
-  photos = published.filter(entry => !deleted.has(entry.id)).concat(uploads.map(entry => {
+  photos = published.filter(entry => !overridden.has(entry.id)).concat(uploads.map(entry => {
     if (!photoUrls.has(entry.id)) photoUrls.set(entry.id, URL.createObjectURL(entry.photo));
     return { ...entry, thumbnail: photoUrls.get(entry.id) };
   }));
@@ -204,14 +209,24 @@ function renderAll() {
 }
 
 async function loadPublishedPhotos() {
-  const response = await fetch(sourceUrl, { signal: AbortSignal.timeout(8000) });
-  if (!response.ok) throw new Error('Highlights unavailable');
-  const entries = await response.json();
-  if (!Array.isArray(entries)) throw new Error('Invalid highlights response');
-  return entries.filter(entry => typeof entry?.id === 'string' && typeof entry.title === 'string' &&
-    services.has(entry.serviceId) && typeof entry.thumbnail === 'string').map(entry => ({
-      ...entry, thumbnail: new URL(entry.thumbnail, sourceUrl).href,
-    }));
+  const signal = AbortSignal.timeout(8000);
+  const [sourceResponse, publishedResponse] = await Promise.all([
+    fetch(sourceUrl, { signal }),
+    fetch('/api/showcase', { signal }),
+  ]);
+  if (!sourceResponse.ok || !publishedResponse.ok) throw new Error('Highlights unavailable');
+  const [entries, { highlights }] = await Promise.all([sourceResponse.json(), publishedResponse.json()]);
+  if (!Array.isArray(entries) || !Array.isArray(highlights)) throw new Error('Invalid highlights response');
+  basePhotos = new Map(entries.filter(entry => typeof entry?.id === 'string' && typeof entry.title === 'string' &&
+    services.has(entry.serviceId) && typeof entry.thumbnail === 'string').map(entry => [
+      entry.id, { ...entry, thumbnail: new URL(entry.thumbnail, sourceUrl).href },
+    ]));
+  const visible = new Map(basePhotos);
+  for (const entry of highlights) {
+    if (entry.removed) visible.delete(entry.id);
+    else visible.set(entry.id, { ...entry, thumbnail: entry.media });
+  }
+  return [...visible.values()];
 }
 
 async function loadPhotos() {
@@ -264,6 +279,10 @@ form.addEventListener('submit', async event => {
   const title = data.get('title').trim();
   const photo = data.get('photo');
   const serviceId = data.get('service');
+  if (photo?.size > 8 * 1024 * 1024) {
+    showStatus(formStatus, 'Choose a photo no larger than 8 MB.');
+    return;
+  }
   if (!title || !services.has(serviceId) || !photo.size || !imageTypes.has(photo.type)) {
     showStatus(formStatus, 'Enter a name, choose a service, and upload a JPEG, PNG, WebP, AVIF, or GIF photo.');
     return;
@@ -314,7 +333,7 @@ deleteDialog.addEventListener('close', async () => {
   let error = '';
   try {
     const uploads = new Set(drafts.filter(entry => !entry.removed).map(entry => entry.id));
-    const changes = entries.map(({ id }) => uploads.has(id) ? id : { id, removed: true });
+    const changes = entries.map(({ id, title, serviceId }) => uploads.has(id) ? id : { id, title, serviceId, removed: true });
     const activity = entries.map(({ title, serviceId }) => ({
       action: 'remove', subject: 'highlight photo', title, detail: services.get(serviceId).label,
     }));
@@ -326,6 +345,35 @@ deleteDialog.addEventListener('close', async () => {
     renderAll();
     if (error) showStatus(status, error);
     (photoList.querySelector('[data-delete-photo]') ?? add).focus();
+  }
+});
+
+publish.addEventListener('click', async () => {
+  if (busy || loading || !sourceReady || !storageReady) return;
+  busy = true;
+  updateSelection();
+  showStatus(publicationStatus, 'Publishing changes...');
+  let refresh = false;
+  try {
+    const pending = await readHighlightDrafts();
+    const current = new Map(published.map(entry => [entry.id, entry]));
+    if (pending.length) {
+      await publishChanges({ highlights: pending.map(({ version, ...entry }) => {
+        const original = current.get(entry.id) ?? basePhotos.get(entry.id);
+        return {
+          ...entry, title: entry.title ?? original?.title ?? 'Highlight photo',
+          serviceId: entry.serviceId ?? original?.serviceId ?? entry.id.split('/')[0],
+        };
+      }) });
+      refresh = true;
+      await clearPublishedDrafts({ highlights: pending });
+      showStatus(publicationStatus, 'Published. Refresh the public site to see the changes.');
+    } else showStatus(publicationStatus, '');
+  } catch (error) {
+    showStatus(publicationStatus, refresh ? 'Published. Some drafts could not be cleared from this browser.' : error.message);
+  } finally {
+    busy = false;
+    await loadPhotos();
   }
 });
 

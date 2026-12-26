@@ -1,5 +1,5 @@
 import { fetchShowcase, hasSanity, photoUrl, type ShowcaseEntry } from './sanity';
-import { applyPublishedProducts, hasOwnerShowcase, loadPublication } from './published-showcase';
+import { applyPublishedProducts, hasOwnerShowcase, loadPublication, publishedService } from './published-showcase';
 
 export type CatalogEntry = Omit<ShowcaseEntry, 'image'> & {
   image: string;
@@ -58,7 +58,9 @@ export function mountCatalog(
     onCategoryChange?: (id: string) => void;
   } = {},
 ) {
-  const isHome = root.dataset.catalog === 'home';
+  const scope = root.dataset.catalog ?? 'home';
+  const isHome = scope === 'home';
+  const usesPublishedShowcase = hasOwnerShowcase && ['home', 'school-supplies', 'portrait-prints'].includes(scope);
   const search = root.querySelector<HTMLFormElement>('[data-product-search]');
   const searchInput = search?.querySelector<HTMLInputElement>('input[type="search"]');
   const clearSearch = search?.querySelector<HTMLButtonElement>('[data-product-search-clear]');
@@ -240,8 +242,8 @@ export function mountCatalog(
 
     try {
       const [result, publication] = await Promise.all([
-        hasSanity ? fetchShowcase(root.dataset.catalog ?? 'home') : undefined,
-        isHome ? loadPublication(!initializing) : undefined,
+        hasSanity ? fetchShowcase(scope) : undefined,
+        usesPublishedShowcase ? loadPublication(!initializing) : undefined,
       ]);
       const base = result ? result.items.map((entry): CatalogEntry => ({
         ...entry,
@@ -252,9 +254,15 @@ export function mountCatalog(
         result.categories.map(({ id, label }) => [id, label]) :
         initialLabels;
 
-      const merged = publication ? applyPublishedProducts(base, labels, publication) : { items: base, categories: labels };
-      items = merged.items;
-      replaceCategories(merged.categories);
+      if (isHome && publication) {
+        const merged = applyPublishedProducts(base, labels, publication);
+        items = merged.items;
+        replaceCategories(merged.categories);
+      } else {
+        const { photos, removed } = publishedService(publication, scope);
+        items = base.filter(entry => !removed.has(scope + '/' + entry.id)).concat(photos);
+        replaceCategories(labels);
+      }
       state = 'ready';
     } catch {
       state = 'error';
@@ -310,7 +318,7 @@ export function mountCatalog(
     new ResizeObserver(updateShownCount).observe(list);
   }
 
-  if (hasSanity || (isHome && hasOwnerShowcase)) void load(true);
+  if (hasSanity || usesPublishedShowcase) void load(true);
   else {
     render();
     publishCatalogData();
