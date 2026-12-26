@@ -1,5 +1,5 @@
-import { clearPublishedDrafts, readDrafts, updateDrafts } from './product-drafts.js';
-import { publishChanges } from './publish.js';
+import { readDrafts, updateDrafts } from './product-drafts.js';
+import { mountChanges, publishDraft } from './publish.js';
 import { renderBrowseOverview, setBrowseStatus } from './home-overview.js';
 import { browseCategoryColors, renderMetrics, renderPie, sortMetrics } from './overview.js';
 
@@ -27,7 +27,7 @@ const sort = page.querySelector('[data-product-sort]');
 const count = page.querySelector('[data-product-count]');
 const status = page.querySelector('[data-product-status]');
 const retry = page.querySelector('[data-retry-products]');
-const publish = page.querySelector('[data-publish-products]');
+const updateChanges = mountChanges(page.querySelector('[data-product-changes]'), publishProductChange);
 const publicationStatus = page.querySelector('[data-product-publication-status]');
 const selectAll = page.querySelector('[data-select-all]');
 const deleteSelected = page.querySelector('[data-delete-selected]');
@@ -188,10 +188,7 @@ function render() {
   else showStatus(status, '');
   category.disabled = !ready || busy;
   add.disabled = !ready || !storageReady || busy;
-  const pendingChanges = drafts.length + draftCategories.length;
-  publish.disabled = !ready || !storageReady || busy || !pendingChanges;
-  publish.textContent = pendingChanges ? 'Publish changes (' + pendingChanges + ')' : 'Publish changes';
-  publish.classList.toggle('products-button--add', pendingChanges > 0);
+  updateChanges(productChangeRows(), ready && storageReady && !busy);
   updateSelection();
   for (const button of categoryMetrics.querySelectorAll('[data-select-category]')) {
     button.setAttribute('aria-pressed', String(button.dataset.selectCategory === filter));
@@ -270,7 +267,7 @@ async function loadCatalog() {
   clearTimeout(timeout);
   retry.hidden = true;
   ready = false;
-  publish.disabled = true;
+  updateChanges(productChangeRows(), false);
   add.disabled = true;
   setBrowseStatus('Loading products...');
   count.textContent = 'Loading products...';
@@ -390,7 +387,7 @@ function requestDeletion(products) {
   const description = multiple ? products.length + ' selected products' : '"' + products[0].title + '"';
   confirmRemoval(
     multiple ? 'Delete selected products?' : 'Delete product?',
-    'Delete ' + description + ' from the draft catalog? Click Publish changes afterward to apply the removal to the public site.',
+    'Delete ' + description + ' from the draft catalog? Open Changes afterward to publish the removal.',
     'Delete',
     () => deleteProducts(products),
   );
@@ -399,7 +396,7 @@ function requestDeletion(products) {
 function requestCategoryRemoval(id, label) {
   confirmRemoval(
     'Remove category?',
-    'Remove "' + label + '" from the draft catalog? Its products will stay in the catalog. Products with no remaining category will move to Others.',
+    'Remove "' + label + '" from the draft catalog? Its products will stay in the catalog and move to Others if no category remains. Open Changes afterward to publish the removal.',
     'Remove category',
     async () => {
       busy = true;
@@ -413,6 +410,7 @@ function requestCategoryRemoval(id, label) {
         renderCategoryOverview();
         render();
         if (error) showStatus(categoriesStatus, error);
+        else showStatus(publicationStatus, 'Category removal saved as a draft. Open Changes to publish it.');
         addCategory.focus({ preventScroll: true });
       }
     },
@@ -433,7 +431,7 @@ async function deleteProducts(products) {
     render();
     const removesPublishedProduct = products.some(({ id }) => publishedIds.has(id));
     showStatus(publicationStatus, removesPublishedProduct ?
-      'Removal saved as a draft. Click Publish changes to update Browse Products on the public site.' :
+      'Removal saved as a draft. Open Changes to publish it to Browse Products.' :
       'Unpublished draft removed.');
   } catch {
     busy = false;
@@ -565,44 +563,69 @@ form.addEventListener('submit', async event => {
   }
 });
 
-publish.addEventListener('click', async () => {
-  if (busy || !ready || !storageReady) return;
+function productChangeRows() {
+  const names = new Map(published.map(({ id, title }) => [id, title]));
+  const labels = new Map(publishedCategories);
+  const pendingLabels = new Map(draftCategories.filter(entry => !entry.removed && !labels.has(entry.id))
+    .map(({ id, label }) => [id, label]));
+
+  const categoryRows = draftCategories.map(entry => ({
+    key: 'categories:' + entry.id,
+    store: 'categories',
+    part: 'categories',
+    entry,
+    title: entry.label ?? labels.get(entry.id) ?? 'Catalog category',
+    detail: entry.removed ? 'Remove category' : 'Add category',
+  }));
+  const productRows = drafts.map(entry => {
+    const required = (entry.categories ?? []).map(id => pendingLabels.get(id)).filter(Boolean);
+    return {
+      key: 'products:' + entry.id,
+      store: 'drafts',
+      part: 'products',
+      entry,
+      title: entry.title ?? names.get(entry.id) ?? 'Catalog product',
+      detail: entry.removed ? 'Remove product' : 'Add product',
+      blocked: required.length ? 'Publish the category first: ' + required.join(', ') + '.' : '',
+    };
+  });
+  return [...categoryRows, ...productRows];
+}
+
+async function publishProductChange({ store, part, entry, title }) {
   busy = true;
   render();
-  renderCategoryOverview();
-  showStatus(publicationStatus, 'Publishing changes...');
-  let refresh = false;
+  let outcome;
   try {
-    const { products, categories: pendingCategories } = await readDrafts();
-    const names = new Map(published.map(({ id, title }) => [id, title]));
-    const labels = new Map(publishedCategories);
-    const changes = {
-      products: products.map(({ version, ...entry }) => ({
-        ...entry,
-        title: entry.title ?? names.get(entry.id) ?? 'Catalog product',
-      })),
-      categories: pendingCategories.map(({ id, removed, label }) => ({
-        id, removed, title: label ?? labels.get(id) ?? 'Catalog category',
-      })),
-    };
-    if (products.length || pendingCategories.length) {
-      await publishChanges(changes);
-      refresh = true;
-      await clearPublishedDrafts({ drafts: products, categories: pendingCategories });
-      showStatus(publicationStatus, 'Published. Refresh the public site to see the changes.');
-    } else showStatus(publicationStatus, '');
-  } catch (error) {
-    showStatus(publicationStatus, refresh ? 'Published. Some drafts could not be cleared from this browser.' : error.message);
-  } finally {
-    busy = false;
-    if (refresh) void loadCatalog();
-    else {
-      await refreshDrafts().catch(() => {});
-      render();
-      renderCategoryOverview();
+    const saved = await readDrafts();
+    const records = store === 'categories' ? saved.categories : saved.products;
+    const current = records.find(record => record.id === entry.id);
+    const { version, ...fields } = current ?? {};
+    const change = { ...fields, title };
+    if (part === 'products' && !fields.removed && current) {
+      const pending = new Set(saved.categories.filter(category => !category.removed).map(category => category.id));
+      const known = new Set(publishedCategories.map(([id]) => id));
+      if (fields.categories.some(id => pending.has(id) && !known.has(id))) {
+        throw new Error('Publish the product category first.');
+      }
+      change.categories = fields.categories.filter(id => categories.has(id));
+      if (!change.categories.length) change.categories = [othersCategory.id];
     }
+    outcome = await publishDraft({ store, part, expected: entry, current, change });
+    showStatus(publicationStatus, outcome);
+    return outcome;
+  } finally {
+    try {
+      await refreshDrafts();
+    } catch {
+      storageReady = false;
+    }
+    busy = false;
+    render();
+    if (outcome) void loadCatalog();
+    else renderCategoryOverview();
   }
-});
+}
 
 retry.addEventListener('click', loadCatalog);
 function startProducts() {

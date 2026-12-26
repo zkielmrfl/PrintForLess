@@ -418,6 +418,123 @@
   gap: .6rem 1rem;
 }
 
+.changes-trigger [data-changes-count] {
+  display: inline-grid;
+  min-inline-size: 1.35rem;
+  min-block-size: 1.35rem;
+  padding-inline: .25rem;
+  place-items: center;
+  border: 1px solid #c3edaa55;
+  border-radius: 99rem;
+  background: #b9e5a223;
+  color: #e2f7d9;
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.changes-trigger:has([data-changes-count]:not([hidden])) {
+  border-color: #bce6a87a;
+  color: var(--selected);
+}
+
+.changes-dialog {
+  inline-size: min(calc(100% - 2rem), 36rem);
+  max-block-size: min(44rem, calc(100dvh - 2rem));
+  padding: clamp(.95rem, 3.5vw, 1.65rem);
+  background: radial-gradient(ellipse at 18% 0, #dfffd321, transparent 54%),
+    var(--glass-fill), #242925ed;
+  box-shadow: var(--glass-edge), 0 1.3rem 4rem #0008;
+}
+
+.changes-dialog[open] { display: grid; gap: .8rem; }
+
+.changes-dialog::backdrop {
+  background: #121614a8;
+  backdrop-filter: blur(5px);
+}
+
+.changes-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.changes-heading h2 {
+  font: 760 clamp(1.5rem, 5vw, 2rem)/1.15 "Bricolage Grotesque", system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+
+.changes-close { font-size: .85rem; }
+
+.changes-instructions, .changes-feedback, .changes-empty {
+  margin: 0;
+  color: #dde5dc;
+  font-size: .88rem;
+  line-height: 1.5;
+}
+
+.changes-total {
+  margin: 0;
+  padding-block: .65rem .15rem;
+  border-block-start: 1px dashed #ebf9e255;
+  color: #c4e4b8;
+  font: 650 .78rem/1.4 system-ui, sans-serif;
+  letter-spacing: .04em;
+}
+
+.changes-list {
+  min-block-size: 0;
+  margin: 0;
+  padding: .05rem .25rem .05rem 0;
+  list-style: none;
+  overflow: auto;
+  scrollbar-color: #64805e transparent;
+}
+
+.changes-list:empty { display: none; }
+
+.changes-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+  padding-block: .75rem;
+  border-block-end: 1px dashed #ebf9e23d;
+}
+
+.changes-row:first-child { padding-block-start: .25rem; }
+
+.changes-row-details {
+  display: grid;
+  gap: .28rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.changes-row-details strong { font-size: .94rem; }
+
+.changes-row-meta {
+  color: #d2e3cc;
+  font: .75rem/1.4 ui-monospace, "Cascadia Mono", monospace;
+}
+
+.changes-row-hint {
+  margin: 0;
+  color: #e9dbb2;
+  font-size: .77rem;
+  line-height: 1.4;
+}
+
+.changes-row .products-button { padding-inline: .68rem; font-size: .83rem; }
+
+.changes-feedback {
+  padding: .55rem .7rem;
+  border: 1px solid #c3edaa40;
+  border-radius: .7rem;
+  background: #c3edaa0d;
+}
+
 .products-note, .products-status {
   margin-block: .45rem .65rem;
   color: #d2d2d2;

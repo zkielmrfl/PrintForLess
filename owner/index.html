@@ -77,6 +77,21 @@
     </aside>
 
     <main class="owner-content">
+      <template id="owner-changes-dialog">
+        <dialog class="products-dialog changes-dialog" data-changes-dialog>
+          <header class="changes-heading">
+            <h2 data-changes-heading>Changes</h2>
+            <button class="products-button changes-close" type="button" data-changes-close autofocus>Close</button>
+          </header>
+          <p class="changes-instructions" data-changes-instructions>
+            Review drafts saved in this browser. Click <strong>Publish</strong> next to a draft to apply just that change to the public site.
+          </p>
+          <p class="changes-total" data-changes-total></p>
+          <p class="changes-feedback" data-changes-feedback role="status" hidden></p>
+          <ul class="changes-list" aria-label="Pending changes" data-changes-list></ul>
+          <p class="changes-empty" data-changes-empty hidden>No drafts to publish.</p>
+        </dialog>
+      </template>
       <section class="owner-page" id="home" aria-labelledby="home-heading">
         <header class="overview-heading">
           <h1 id="home-heading">Home</h1>
@@ -196,7 +211,9 @@
           </div>
           <div class="products-publication">
             <p class="products-note">Drafts stay in this browser until you publish them.</p>
-            <button class="products-button" type="button" data-publish-products disabled>Publish changes</button>
+            <button class="products-button changes-trigger" type="button" data-product-changes aria-haspopup="dialog" aria-controls="product-changes-dialog" disabled>
+              Changes <span data-changes-count hidden></span>
+            </button>
           </div>
           <p class="products-status" role="status" data-product-publication-status hidden></p>
           <p class="products-status" data-product-status role="status" hidden></p>
