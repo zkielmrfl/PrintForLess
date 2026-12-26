@@ -27,7 +27,12 @@ const sort = page.querySelector('[data-product-sort]');
 const count = page.querySelector('[data-product-count]');
 const status = page.querySelector('[data-product-status]');
 const retry = page.querySelector('[data-retry-products]');
-const updateChanges = mountChanges(page.querySelector('[data-product-changes]'), publishProductChange);
+const updateChanges = mountChanges(page.querySelector('[data-product-changes]'), publishProductChange, async discarded => {
+  await refreshDrafts();
+  renderCategoryOverview();
+  render();
+  if (discarded) showStatus(publicationStatus, 'Draft cancelled.');
+});
 const publicationStatus = page.querySelector('[data-product-publication-status]');
 const selectAll = page.querySelector('[data-select-all]');
 const deleteSelected = page.querySelector('[data-delete-selected]');

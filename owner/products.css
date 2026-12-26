@@ -526,7 +526,22 @@
   line-height: 1.4;
 }
 
-.changes-row .products-button { padding-inline: .68rem; font-size: .83rem; }
+.changes-row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: .4rem;
+}
+
+.changes-row .products-button { padding-inline: .6rem; font-size: .8rem; }
+
+@media (max-width: 24rem) {
+  .changes-row-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .changes-row-actions .products-button { min-block-size: 2.2rem; }
+}
 
 .changes-feedback {
   padding: .55rem .7rem;

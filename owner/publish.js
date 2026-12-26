@@ -1,4 +1,4 @@
-import { clearPublishedDrafts } from './product-drafts.js';
+import { clearPublishedDrafts, discardDraft } from './product-drafts.js';
 
 async function encodePhoto(photo) {
   return new Promise((resolve, reject) => {
@@ -38,7 +38,7 @@ export async function publishDraft({ store, part, expected, current, change }) {
   return 'Published. Refresh the public site to see the change.';
 }
 
-export function mountChanges(trigger, applyDraft) {
+export function mountChanges(trigger, applyDraft, refreshDrafts) {
   const template = document.getElementById('owner-changes-dialog');
   const dialog = template.content.firstElementChild.cloneNode(true);
   const heading = dialog.querySelector('[data-changes-heading]');
@@ -51,7 +51,8 @@ export function mountChanges(trigger, applyDraft) {
   const count = trigger.querySelector('[data-changes-count]');
   let rows = [];
   let ready = false;
-  let publishing = false;
+  let working = false;
+  let confirming = '';
 
   dialog.id = trigger.getAttribute('aria-controls');
   heading.id = dialog.id + '-title';
@@ -63,6 +64,19 @@ export function mountChanges(trigger, applyDraft) {
   function setFeedback(message) {
     feedback.textContent = message;
     feedback.hidden = !message;
+  }
+
+  function makeButton(row, action, label, style, onClick) {
+    const button = document.createElement('button');
+    button.className = 'products-button' + (style ? ' ' + style : '');
+    button.type = 'button';
+    button.dataset.changeRow = row.key;
+    button.dataset.changeAction = action;
+    button.textContent = label;
+    button.setAttribute('aria-label', label + ' draft for ' + row.title);
+    button.disabled = !ready || working;
+    button.addEventListener('click', onClick);
+    return button;
   }
 
   function makeRow(row) {
@@ -77,22 +91,44 @@ export function mountChanges(trigger, applyDraft) {
     metadata.textContent = row.detail;
     details.append(title, metadata);
 
-    if (row.blocked) {
-      const hint = document.createElement('p');
-      hint.className = 'changes-row-hint';
-      hint.textContent = row.blocked;
-      details.append(hint);
-    }
+    const actions = document.createElement('div');
+    actions.className = 'changes-row-actions';
 
-    const button = document.createElement('button');
-    button.className = 'products-button products-button--add';
-    button.type = 'button';
-    button.dataset.changePublish = row.key;
-    button.textContent = 'Publish';
-    button.setAttribute('aria-label', (row.entry.removed ? 'Publish removal of ' : 'Publish addition of ') + row.title);
-    button.disabled = !ready || publishing || Boolean(row.blocked);
-    button.addEventListener('click', () => publishRow(row));
-    item.append(details, button);
+    if (confirming === row.key) {
+      const prompt = document.createElement('p');
+      prompt.className = 'changes-row-hint';
+      prompt.id = dialog.id + '-discard-prompt';
+      prompt.textContent = row.store === 'categories' && !row.entry.removed ?
+        'Discard this category draft? Products using only this category will move to Others.' :
+        'Discard this draft?';
+      details.append(prompt);
+
+      const keep = makeButton(row, 'keep', 'Keep draft', '', () => setConfirmation('', row.key));
+      const discard = makeButton(row, 'discard', 'Discard', 'products-button--danger', () => applyRow(row, 'discard'));
+      keep.setAttribute('aria-label', 'Keep draft for ' + row.title);
+      discard.setAttribute('aria-describedby', prompt.id);
+      actions.append(keep, discard);
+    } else {
+      if (row.blocked) {
+        const hint = document.createElement('p');
+        hint.className = 'changes-row-hint';
+        hint.textContent = row.blocked;
+        details.append(hint);
+      }
+
+      if (refreshDrafts) {
+        const cancel = makeButton(row, 'cancel', 'Cancel', '', () => setConfirmation(row.key, row.key));
+        cancel.dataset.changeCancel = row.key;
+        actions.append(cancel);
+      }
+
+      const publish = makeButton(row, 'publish', 'Publish', 'products-button--add', () => applyRow(row, 'publish'));
+      publish.dataset.changePublish = row.key;
+      publish.setAttribute('aria-label', (row.entry.removed ? 'Publish removal of ' : 'Publish addition of ') + row.title);
+      publish.disabled ||= Boolean(row.blocked);
+      actions.append(publish);
+    }
+    item.append(details, actions);
     return item;
   }
 
@@ -102,48 +138,70 @@ export function mountChanges(trigger, applyDraft) {
     trigger.disabled = !ready;
     if (!dialog.open) return;
 
-    const focused = document.activeElement?.dataset.changePublish;
+    const { changeRow, changeAction } = document.activeElement?.dataset ?? {};
     total.textContent = rows.length + (rows.length === 1 ? ' pending draft' : ' pending drafts');
     empty.hidden = rows.length > 0;
-    close.disabled = publishing;
-    dialog.setAttribute('aria-busy', String(publishing));
+    close.disabled = working;
+    dialog.setAttribute('aria-busy', String(working));
     list.replaceChildren(...rows.map(makeRow));
-    if (focused && !publishing) restoreFocus(focused);
+    if (changeRow && !working) restoreFocus(changeRow, changeAction);
   }
 
-  function restoreFocus(key) {
-    const buttons = [...list.querySelectorAll('[data-change-publish]:enabled')];
-    (buttons.find(button => button.dataset.changePublish === key) ?? buttons[0] ?? close).focus();
+  function restoreFocus(key, action) {
+    const buttons = [...list.querySelectorAll('[data-change-action]:enabled')];
+    const match = buttons.find(button => button.dataset.changeRow === key && button.dataset.changeAction === action);
+    (match ?? buttons[0] ?? close).focus();
   }
 
-  async function publishRow(row) {
-    if (publishing || !ready || row.blocked) return;
-    publishing = true;
-    setFeedback('Publishing ' + row.title + '...');
+  function setConfirmation(next, key) {
+    confirming = next;
     render();
+    restoreFocus(key, next ? 'keep' : 'cancel');
+  }
+
+  async function applyRow(row, action) {
+    const discard = action === 'discard';
+    if (working || !ready || (!discard && row.blocked)) return;
+    working = true;
+    confirming = '';
+    setFeedback((discard ? 'Cancelling ' : 'Publishing ') + row.title + '...');
+    render();
+    let discarded = false;
     try {
-      setFeedback(await applyDraft(row));
+      if (discard) {
+        try {
+          await discardDraft(row.store, row.entry, row.title);
+          discarded = true;
+        } finally {
+          await refreshDrafts(discarded);
+        }
+        setFeedback('Draft cancelled.');
+      } else setFeedback(await applyDraft(row));
     } catch (error) {
-      setFeedback(error.message || 'Could not publish this draft.');
+      setFeedback(discarded ? 'Draft cancelled. Refresh Owner to see the updated list.' :
+        error.message || (discard ? 'Could not cancel this draft.' : 'Could not publish this draft.'));
     } finally {
-      publishing = false;
+      working = false;
       render();
-      restoreFocus(row.key);
+      restoreFocus(row.key, discard ? 'cancel' : 'publish');
     }
   }
 
   trigger.addEventListener('click', () => {
+    confirming = '';
     setFeedback('');
     dialog.showModal();
     render();
   });
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('cancel', event => {
-    if (publishing) event.preventDefault();
+    if (working || confirming) event.preventDefault();
+    if (!working && confirming) setConfirmation('', confirming);
   });
 
   return (nextRows, canPublish) => {
     rows = nextRows;
+    if (confirming && !rows.some(row => row.key === confirming)) confirming = '';
     ready = canPublish;
     render();
   };

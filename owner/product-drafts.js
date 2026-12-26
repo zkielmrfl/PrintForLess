@@ -108,6 +108,55 @@ export async function updateDrafts(changes, categoryChange, activity) {
   });
 }
 
+export async function discardDraft(name, { id, version }, title) {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(name === 'categories' ? [name, 'drafts', 'history'] : [name, 'history'], 'readwrite');
+    const store = transaction.objectStore(name);
+    const request = store.get(id);
+    let discarded = false;
+    request.onsuccess = () => {
+      const draft = request.result;
+      if (!draft || draft.version !== version) return;
+
+      if (name === 'categories' && !draft.removed) {
+        const products = transaction.objectStore('drafts');
+        const pending = products.getAll();
+        pending.onsuccess = () => {
+          for (const product of pending.result) {
+            if (product.removed || !product.categories.includes(id)) continue;
+            products.put({
+              ...product,
+              categories: product.categories.filter(category => category !== id),
+              version: crypto.randomUUID(),
+            });
+          }
+        };
+      }
+
+      store.delete(id);
+      const area = name === 'highlights' ? 'services' : 'products';
+      const subject = name === 'highlights' ? 'highlight photo' : name === 'categories' ? 'category' : 'product';
+      recordActivity(transaction, area, [{
+        action: 'cancel',
+        subject,
+        title,
+        detail: draft.removed ? 'Removal draft' : 'Addition draft',
+      }]);
+      discarded = true;
+    };
+    transaction.oncomplete = () => {
+      if (!discarded) {
+        reject(new Error('This draft changed in another tab. Review the updated list before cancelling.'));
+        return;
+      }
+      window.dispatchEvent(new Event('owner-history-change'));
+      resolve();
+    };
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
 export async function clearPublishedDrafts(groups) {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {

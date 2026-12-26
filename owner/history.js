@@ -10,7 +10,7 @@ const sourceStatus = page.querySelector('[data-history-source-status]');
 const retry = page.querySelector('[data-history-retry]');
 const template = document.getElementById('owner-history-record');
 const areas = { products: 'Products', services: 'Services' };
-const actions = { add: 'Added', remove: 'Removed' };
+const actions = { add: 'Added', remove: 'Removed', cancel: 'Cancelled draft' };
 const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const periods = [
   [0, 'Today'],
