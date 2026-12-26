@@ -4,6 +4,7 @@ import boothPhoto from '../assets/event-booth.webp';
 import glitterBackdrop from '../assets/highlights-glitter-loop.mp4?url';
 import satinBackdrop from '../assets/highlights-satin.webp';
 import { loadLocalProducts } from '../lib/local-products';
+import { hasOwnerShowcase } from '../lib/published-showcase';
 
 const samples = await loadLocalProducts('event');
 const poster = await getImage({ src: boothPhoto, width: 920, format: 'webp', quality: 85 });
@@ -34,7 +35,7 @@ const clips = Object.entries(import.meta.glob<string>('../assets/birthday-booth.
         )}
       </div>
 
-      <div class="event-photo-strip" role="region" aria-label="Event print samples" tabindex="0" data-event-strip hidden={!samples.length}>
+      <div class="event-photo-strip" role="region" aria-label="Event print samples" tabindex="0" data-event-strip hidden={hasOwnerShowcase || !samples.length}>
         <ul class="event-photo-list" role="list" data-event-photo-list>
           {samples.map((photo) => (
             <li data-service-photo-id={'event-booking/' + photo.id}><img src={photo.thumbnail} alt={photo.alt || photo.title} loading="lazy" decoding="async" draggable="false" /></li>

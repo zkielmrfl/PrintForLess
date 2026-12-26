@@ -85,7 +85,7 @@ export function mountCatalog(
   const close = dialog.querySelector<HTMLButtonElement>('.dialog-close')!;
 
   const localItems: CatalogEntry[] = JSON.parse(root.dataset.localProducts ?? '[]');
-  let items = localItems;
+  let items = usesPublishedShowcase ? [] : localItems;
   let active = '';
   let state: 'idle' | 'loading' | 'ready' | 'error' = 'idle';
   let opener: HTMLButtonElement | undefined;
@@ -265,6 +265,7 @@ export function mountCatalog(
       }
       state = 'ready';
     } catch {
+      if (usesPublishedShowcase) items = [];
       state = 'error';
     }
 

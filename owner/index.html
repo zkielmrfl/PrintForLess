@@ -386,7 +386,7 @@
       <section class="owner-page" id="history" aria-labelledby="history-heading" hidden>
         <header class="overview-heading">
           <h1 id="history-heading">History</h1>
-          <p class="overview-note">Changes saved in this browser</p>
+          <p class="overview-note">Draft edits from this browser and publication history</p>
         </header>
         <div class="history-panel">
           <div class="history-toolbar">
@@ -406,6 +406,7 @@
               </button>
             </form>
           </div>
+          <p class="history-status" role="status" data-history-source-status hidden></p>
           <p class="history-status" role="status" data-history-status>Loading history...</p>
           <button class="products-button" type="button" data-history-retry hidden>Retry</button>
           <div class="history-timeline" data-history-records></div>
@@ -417,6 +418,7 @@
             <div class="history-tags">
               <span class="history-tag" data-history-area></span>
               <span class="history-tag" data-history-action></span>
+              <span class="history-tag" data-history-source></span>
               <span class="history-detail" hidden></span>
             </div>
           </li>

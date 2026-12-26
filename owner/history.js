@@ -6,6 +6,7 @@ const search = page.querySelector('.history-search');
 const searchInput = search.elements.query;
 const list = page.querySelector('[data-history-records]');
 const status = page.querySelector('[data-history-status]');
+const sourceStatus = page.querySelector('[data-history-source-status]');
 const retry = page.querySelector('[data-history-retry]');
 const template = document.getElementById('owner-history-record');
 const areas = { products: 'Products', services: 'Services' };
@@ -39,6 +40,7 @@ function makeRecord(record) {
   const action = card.querySelector('[data-history-action]');
   action.dataset.historyAction = record.action;
   action.textContent = actions[record.action];
+  card.querySelector('[data-history-source]').textContent = record.source;
 
   const detail = card.querySelector('.history-detail');
   detail.textContent = record.detail ?? '';
@@ -88,7 +90,7 @@ function matchesSearch(record) {
   if (!searchTerms.length) return true;
   const area = areas[record.area];
   const date = dates.format(record.timestamp);
-  const text = [recordTitle(record), area, record.detail, date, record.action === 'remove' ? 'delete' : ''].join(' ').toLowerCase();
+  const text = [recordTitle(record), area, record.detail, record.source, date, record.action === 'remove' ? 'delete' : ''].join(' ').toLowerCase();
   return searchTerms.every(term => text.includes(term));
 }
 
@@ -104,23 +106,39 @@ function render() {
   else showStatus('No changes recorded for ' + areas[area] + '.');
 }
 
+async function readPublicationHistory() {
+  const response = await fetch('/api/showcase/history', { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error('Publication history unavailable');
+  return response.json();
+}
+
 async function loadHistory() {
   if (page.hidden) return;
   const requestId = ++loadId;
   retry.hidden = true;
   if (!records) showStatus('Loading history...');
-  try {
-    const stored = await readHistory();
-    if (requestId !== loadId) return;
-    records = stored.reverse().sort((a, b) => b.timestamp - a.timestamp);
-    render();
-  } catch {
-    if (requestId !== loadId) return;
+  const [draft, published] = await Promise.allSettled([readHistory(), readPublicationHistory()]);
+  if (requestId !== loadId) return;
+
+  const errors = [];
+  if (draft.status === 'rejected') errors.push('Draft history is unavailable in this browser.');
+  if (published.status === 'rejected') errors.push('Could not load publication history.');
+  sourceStatus.textContent = errors.join(' ');
+  sourceStatus.hidden = !errors.length;
+  retry.hidden = !errors.length;
+
+  if (errors.length === 2) {
     records = null;
     list.replaceChildren();
-    showStatus('Could not load history from this browser.');
-    retry.hidden = false;
+    showStatus('');
+    return;
   }
+
+  records = [
+    ...(draft.value ?? []).map(record => ({ ...record, source: 'Draft' })),
+    ...(published.value ?? []).map(record => ({ ...record, source: 'Published' })),
+  ].reverse().sort((a, b) => b.timestamp - a.timestamp);
+  render();
 }
 
 search.addEventListener('submit', event => {

@@ -27,9 +27,17 @@ Keep the public site's dev server running on port 4321 to see product and servic
 
 Setup is only needed once. Save the generated password from your terminal, then log in as **owner** at http://127.0.0.1:4322. The salt and password hash are saved in the Git-ignored **owner/.env.local**. To rotate the local password, move that file aside, run setup again, and restart the Owner server.
 
-The dashboard uses a single server-side owner account. Sessions last up to eight hours and end at logout or server restart. Product and service drafts and History are stored in the browser on the Owner URL.
+The dashboard uses a single server-side owner account. Sessions last up to eight hours and end at logout or server restart.
 
 For hosting, run **npm run start** from **owner/** on a single Node.js instance behind HTTPS. Supply **OWNER_ORIGIN** (the HTTPS address for the Owner dashboard), **OWNER_PUBLIC_SITE_ORIGIN**, **OWNER_USERNAME**, and **OWNER_PASSWORD_HASH** in the host environment. Set **PORT** and **OWNER_HOST** for the proxy or hosting platform as needed, and preserve the original Host header. The public Astro build and the Owner server deploy separately.
+
+## Publish changes to the public site
+
+With both local servers running, use **Products** or **Services** in the Owner dashboard to add items or stage removals. Review the drafts, click **Publish changes**, and refresh the public site on port 4321 to see the result. Previously saved drafts in the same browser can be published this way too.
+
+The Owner server saves published changes, uploaded photos, and publication history in **owner/.data/showcase.sqlite**. This file is ignored by Git. Drafts and their activity stay in the browser. Back up the database with your deployment data.
+
+For hosting, set **PUBLIC_OWNER_ORIGIN** to the Owner server's HTTPS origin when building the public site. Set **OWNER_PUBLIC_SITE_ORIGIN** on the Owner server and put **OWNER_DATA_DIR** on a persistent volume. The public site reads published changes over HTTP after loading, so normal publishing does not require rebuilding. Preserve the manifest's cross-origin header when hosting the public build. The included **website/public/_headers** rule does this for Cloudflare Workers Static Assets.
 
 ## Website overview
 
@@ -56,7 +64,7 @@ Initial home-page categories supplied by the owner:
 
 School-supply categories: Notebooks, Pens, Practice Materials, Lanyards, Planners, Name Tags, Name Stickers, and Sticky Notes. Category labels and presentation can be refined with the owner.
 
-The owner should be able to manage categories, products, photos, and featured work through the CMS. Current products and examples of previous work should be clearly distinguished.
+The Owner dashboard manages Browse Products, its categories, and photos in the four service galleries. The public site labels current products and past work.
 
 ## Design direction
 
@@ -72,14 +80,14 @@ The owner should be able to manage categories, products, photos, and featured wo
 | Public website | Astro | Pages and website layout |
 | Styling | CSS; Tailwind CSS is optional | Responsive visual design |
 | Interactivity | TypeScript or JavaScript | Navigation, product filters, and interactive elements |
-| Admin dashboard | Sanity Studio | Owner's content management dashboard in admin/ |
-| Content and media | Sanity Content Lake | Product information, categories, images, and other content |
+| Owner dashboard | Node.js and browser JavaScript | Login, catalog drafts, and publishing |
+| Published changes and media | SQLite | Content and photos published through the Owner server |
 | Hosting | Cloudflare Workers Static Assets | Serve the static website |
 | Source control | Git and GitHub | Manage the project code |
 
-The owner is the sole day-to-day content manager; the developer may also have access for setup and maintenance. Confirm Sanity user roles during setup.
+The Owner server uses one account for day-to-day content management.
 
-## Content publishing
+## Optional Sanity catalog
 
 Before Sanity is configured, the homepage displays photos from the category folders in `assets/product-photos/`. Use category names such as `notes` and `personalized_decor`. The website creates smaller gallery images and larger photos for the viewer from those source files.
 

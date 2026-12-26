@@ -216,6 +216,8 @@ export function mountBulkSamples(root: HTMLElement) {
       retry.hidden = true;
       message.textContent = 'Photos of Marfs’ work will appear here as they’re added.';
     } catch {
+      grid.hidden = true;
+      status.hidden = false;
       message.textContent = 'The bulk order samples couldn’t load. Try again in a moment.';
       retry.hidden = false;
     } finally {

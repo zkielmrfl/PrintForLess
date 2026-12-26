@@ -2,9 +2,11 @@
 import paper from '../assets/bulk/samples-paper.webp';
 import { loadLocalBulkSamples } from '../lib/local-products';
 import { hasSanity } from '../lib/sanity';
+import { hasOwnerShowcase } from '../lib/published-showcase';
 import BulkSampleCard from './BulkSampleCard.astro';
 
 const samples = hasSanity ? [] : await loadLocalBulkSamples();
+const showLocal = !hasOwnerShowcase && samples.length > 0;
 ---
 
 <section
@@ -22,10 +24,10 @@ const samples = hasSanity ? [] : await loadLocalBulkSamples();
       <p>See examples of Marfs’ custom printing for gifts, groups, and celebrations.</p>
     </header>
 
-    <ul class="bulk-sample-grid" aria-label="Bulk order samples" role="list" data-bulk-sample-grid hidden={!samples.length}>
-      {samples.map((sample, index) => <BulkSampleCard {sample} {index} />)}
+    <ul class="bulk-sample-grid" aria-label="Bulk order samples" role="list" data-bulk-sample-grid hidden={!showLocal}>
+      {showLocal && samples.map((sample, index) => <BulkSampleCard {sample} {index} />)}
     </ul>
-    <div class="bulk-samples-status" data-bulk-status hidden={samples.length > 0}>
+    <div class="bulk-samples-status" data-bulk-status hidden={showLocal}>
       <p role="status" data-bulk-message>Photos of Marfs’ work will appear here as they’re added.</p>
       <button type="button" class="quiet-button" data-bulk-retry hidden>Retry</button>
     </div>
