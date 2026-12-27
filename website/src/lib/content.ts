@@ -136,7 +136,7 @@ export const contactChannels = [
     detail: '@printforlessbymarfs',
     href: 'https://www.instagram.com/printforlessbymarfs/',
   },
-  { id: 'email', label: 'Email', detail: '', href: '' },
+  { id: 'email', label: 'Email', detail: 'marissamarfil@yahoo.com ', href: 'marissamarfil@yahoo.com' },
   { id: 'phone', label: 'Phone', detail: '', href: '' },
 ] as const;
 
