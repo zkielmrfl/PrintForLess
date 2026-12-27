@@ -138,12 +138,6 @@ h2 { font-size: clamp(2.6rem, 5vw, 4.9rem); font-weight: 720; }
 
 .site-nav a { padding-inline: clamp(.55rem, 1.1vw, 1rem); white-space: nowrap; }
 .site-footer nav a:hover { text-decoration: underline; }
-.site-header-inner > .header-cta {
-  min-height: 2.8rem;
-  justify-self: end;
-  gap: .62rem;
-  padding-block: .5rem;
-}
 
 .section-progress {
   --section-progress-green: #8bab7c;
@@ -1724,7 +1718,7 @@ ul.service-cards {
     padding-block: .45rem;
     border-radius: 1.15rem;
   }
-  .site-nav, .site-header-inner > .header-cta { display: none; }
+  .site-nav { display: none; }
   .mobile-menu { display: block; }
   .brand img { width: 2.85rem; height: 2.85rem; }
   .hero-grid, .service-hero, .notes-layout { grid-template-columns: minmax(0, 1fr); }
