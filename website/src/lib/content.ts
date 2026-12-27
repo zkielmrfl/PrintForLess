@@ -136,8 +136,8 @@ export const contactChannels = [
     detail: '@printforlessbymarfs',
     href: 'https://www.instagram.com/printforlessbymarfs/',
   },
-  { id: 'email', label: 'Email', detail: 'marissamarfil@yahoo.com ', href: 'marissamarfil@yahoo.com' },
-  { id: 'phone', label: 'Phone', detail: '09604749701', href: '09604749701' },
+  { id: 'email', label: 'Email', detail: 'marissamarfil@yahoo.com', href: 'https://mail.google.com/mail/u/0/?view=cm&fs=1&to=marissamarfil%40yahoo.com' },
+  { id: 'phone', label: 'Phone', detail: '09604749701', href: '' },
 ] as const;
 
 export const contactLinks = contactChannels.filter(({ href }) => href);
