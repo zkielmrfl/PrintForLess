@@ -1,0 +1,7 @@
+{
+  "name": "marfs-print-for-less",
+  "compatibility_date": "2026-12-28",
+  "assets": {
+    "directory": "./dist"
+  }
+}
