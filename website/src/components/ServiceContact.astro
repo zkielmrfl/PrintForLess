@@ -39,9 +39,15 @@ const icons = { facebook, instagram, email, phone };
       <ul class="service-inquiry-channels" aria-label="Contact channels" role="list">
         {contactChannels.map(({ id, label, detail, href }) => {
           const Method = href ? 'a' : 'div';
+          const opensInNewTab = href?.startsWith('https://');
           return (
             <li>
-              <Method class="service-inquiry-method" href={href || undefined}>
+              <Method
+                class="service-inquiry-method"
+                href={href || undefined}
+                target={opensInNewTab ? '_blank' : undefined}
+                rel={opensInNewTab ? 'noopener' : undefined}
+              >
                 <img src={icons[id].src} class="service-inquiry-icon" width="192" height="192" alt="" loading="lazy" decoding="async" />
                 <span>{label}</span>
                 {detail && <span class="service-inquiry-detail">{detail}</span>}
